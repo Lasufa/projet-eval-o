@@ -1,0 +1,15 @@
+delete from APPARTENIR;
+delete from ASSOCIER_AU_GROUPE;
+delete from ASSOCIER_AU_COUPLE_CS_ACS;
+delete from ELEMENT;
+delete from RESSOURCE;
+delete from CRITERE;
+delete from APPRENTISSAGE;
+delete from COMPETENCE;
+delete from BONUS;
+delete from EVALUATION;
+delete from GRILLE;
+delete from ENSEIGNANT;
+delete from GROUPE;
+delete from ETUDIANT;
+delete from ACTIVITEGIT;
