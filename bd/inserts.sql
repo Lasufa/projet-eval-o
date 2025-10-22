@@ -11,7 +11,7 @@ insert into COMPETENCE (nomCompetence) values
 -- APPRENTISSAGE
 insert into APPRENTISSAGE (numApprentissage, descriptionApprentissage, numCompetence) values
 ('AC1.01', 'Utiliser un framework web moderne', 1),
-('AC2.03', 'Collaborer sur un projet en équipe', 2),
+('AC2.03', 'Collaborer sur un projet en équipe', 1),
 ('AC3.11', 'Présenter un projet à l’oral', 3);
 
 -- RESSOURCE
