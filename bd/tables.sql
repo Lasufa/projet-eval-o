@@ -4,15 +4,16 @@ create or replace table COMPETENCE(
 );
 
 create or replace table APPRENTISSAGE(
-    numApprentissage int primary key auto_increment,
+    numApprentissage varchar(10) primary key,
     descriptionApprentissage varchar(100) default '',
     numCompetence int
 );
 
 create or replace table RESSOURCE(
     idRessource int primary key auto_increment,
-    nomRessource varchar(20) default '',
-    estSAE boolean default false
+    nomRessource varchar(50) default '',
+    estSAE boolean default false,
+    semestreRessource int check (semestreRessource between 1 and 6)
 );
 
 create or replace table EVALUATION(
@@ -49,8 +50,8 @@ create or replace table GROUPE(
 create or replace table CRITERE(
     idCritere int auto_increment,
     numEvaluation int,
-    nomCritere varchar(30) default '',
-    numApprentissage int default null,
+    nomCritere varchar(100) default '',
+    numApprentissage varchar(10),
     primary key(idCritere, numEvaluation)
 );
 
