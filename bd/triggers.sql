@@ -30,4 +30,14 @@ begin
     call verifierSaeEnGroupeUniquement(new.numEvaluation);
 end|
 
+create or replace trigger nbEtuGroupeDepassePasNbMaxBeforeInsert before insert on APPARTENIR for each row
+begin
+    call verifierNbEtudiantsGroupeDepassePasNbMax(new.idGroupe, new.idEtudiant);
+end|
+
+create or replace trigger nbEtuGroupeDepassePasNbMaxBeforeUpdate before update on APPARTENIR for each row
+begin
+    call verifierNbEtudiantsGroupeDepassePasNbMax(new.idGroupe, new.idEtudiant);
+end|
+
 delimiter ;

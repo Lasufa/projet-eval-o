@@ -120,6 +120,7 @@ create or replace table OBTENIR_TOTAL_GROUPE(
     numEvaluation int,
     idGroupe int,
     noteGroupe decimal(4, 2) check (noteGroupe between 0 and 20),
+    nbEtuMaxGroupe int default 2 check (nbEtuMaxGroupe>0),
     primary key(numEvaluation, idGroupe)
 );
 

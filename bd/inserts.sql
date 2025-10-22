@@ -31,7 +31,7 @@ insert into EVALUATION (nomEvaluation, descriptionEvaluation, dateCreation, prom
 insert into ETUDIANT (nomEtudiant, prenomEtudiant, anneeBUT) values
 ('Durand', 'Alice', 1),
 ('Martin', 'Bob', 1),
-('Nguyen', 'Chloe', 3);
+('Nguyen', 'Vincent', 3);
 
 -- ENSEIGNANT
 insert into ENSEIGNANT (idEnseignant, nomEnseignant, prenomEnseignant) values
@@ -75,12 +75,6 @@ insert into POSSEDER (numCompetence, idRessource, coeffRessource) values
 (1, 1, 2),
 (2, 2, 1),
 (3, 3, 3);
-
--- APPARTENIR
-insert into APPARTENIR (idEtudiant, idGroupe) values
-(1, 1),
-(2, 1),
-(3, 2);
 
 -- ENVOYER
 insert into ENVOYER (numEvaluation, idGroupe, lienGithub) values
@@ -137,9 +131,15 @@ insert into OBTENIR_TOTAL (numEvaluation, idEtudiant, noteEtu, noteAutoEvaluatio
 (3, 3, 18.0, 17.5);
 
 -- OBTENIR_TOTAL_GROUPE
-insert into OBTENIR_TOTAL_GROUPE (numEvaluation, idGroupe, noteGroupe) values
-(4, 1, 15.5),
-(3, 2, 17.5);
+insert into OBTENIR_TOTAL_GROUPE (numEvaluation, idGroupe, noteGroupe, nbEtuMaxGroupe) values
+(4, 1, 15.5, 2),
+(3, 2, 17.5, 4);
+
+-- APPARTENIR
+insert into APPARTENIR (idEtudiant, idGroupe) values
+(1, 1),
+(2, 1),
+(3, 2);
 
 -- RECEVOIR
 insert into RECEVOIR (numEvaluation, idEtudiant, noteFinale) values
