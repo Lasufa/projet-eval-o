@@ -1,0 +1,44 @@
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding-top: 100px; 
+}
+
+li {
+    list-style-type: none;
+}
+
+nav {
+    background-color: #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height : 10vh;
+}
+
+#menu-toggle {
+    cursor: pointer;
+}
+
+
+
+nav h2 {
+    color: #98269c;
+    font-weight: bold;
+}
+
+.container-fluid > img {
+    height: 8vh;
+    width: 15vh;
+}
+
+footer {
+    padding: 10px 0;
+    background-color: #b445af;
+    margin-top: auto;
+    color: #fff;
+    width: 100%;
+}
