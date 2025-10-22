@@ -24,7 +24,8 @@ insert into RESSOURCE (nomRessource, estSAE, semestreRessource) values
 insert into EVALUATION (nomEvaluation, descriptionEvaluation, dateCreation, promoCible, bareme, coefEvaluation, idRessource) values
 ('Eval Flask', 'Projet web avec Flask', '2025-05-10', 1, 20, 1.0, 1),
 ('Eval Agile', 'Rapport Scrum', '2025-06-01', 2, 20, 1.5, 2),
-('SAE WebApp', 'Application complète', '2025-07-15', 3, 40, 2.0, 3);
+('SAE Mobile1', 'Application complète', '2025-07-15', 3, 40, 2.0, 3),
+('SAE Mobile2', 'Décrypter des messages', '2025-08-12', 2, 10, 3.5, 3);
 
 -- ETUDIANT
 insert into ETUDIANT (nomEtudiant, prenomEtudiant, anneeBUT) values
@@ -137,7 +138,7 @@ insert into OBTENIR_TOTAL (numEvaluation, idEtudiant, noteEtu, noteAutoEvaluatio
 
 -- OBTENIR_TOTAL_GROUPE
 insert into OBTENIR_TOTAL_GROUPE (numEvaluation, idGroupe, noteGroupe) values
-(1, 1, 15.5),
+(4, 1, 15.5),
 (3, 2, 17.5);
 
 -- RECEVOIR

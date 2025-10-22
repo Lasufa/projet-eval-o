@@ -1,4 +1,6 @@
 delimiter |
+
+-- Vérifie qu'un étudiant est dans un groupe qui a des étudiants de sa promotion
 create or replace trigger etudiantsGroupeMemePromo before insert on APPARTENIR for each row
 begin
     declare messageErreur varchar(200) default '';
@@ -20,6 +22,7 @@ begin
     end if;
 end|
 
+-- Vérifie qu'un étudiant est inscrit à une évaluation de sa promotion
 create or replace trigger evaluationAvecEtudiantsMemePromo before insert on RECEVOIR for each row
 begin
     declare messageErreur varchar(200) default '';
@@ -32,6 +35,21 @@ begin
     select promoCible, nomEvaluation into promoEval, nomEval from EVALUATION where numEvaluation=new.numEvaluation;
     if promoEval!=promoEtu then
         set messageErreur=concat("L'étudiant ", prenomEtu, " ", nomEtu, " n'est pas dans la promotion de l'évaluation ", nomEval, ". Promotion Etu:", promoEtu, ", Evaluation:", promoEval);
+        signal SQLSTATE '45000' set MESSAGE_TEXT=messageErreur;
+    end if;
+end|
+
+-- Vérifie qu'une évaluation qui n'est pas lié à une SAE ne puisse pas être faite en groupe
+create or replace trigger saeEnGroupeUniquement before insert on OBTENIR_TOTAL_GROUPE for each row
+begin
+    declare messageErreur varchar(200) default '';
+    declare estEnSAE boolean default false;
+    declare nomR varchar(50) default '';
+    declare nomEval varchar(20) default '';
+    select estSAE, nomRessource into estEnSAE, nomR from RESSOURCE where idRessource in (select idRessource from EVALUATION where numEvaluation=new.numEvaluation);
+    if not estEnSAE then
+        select nomEvaluation into nomEval from EVALUATION where numEvaluation=new.numEvaluation;
+        set messageErreur=concat("La ressource ",  nomR, " n'est pas une SAE. Il ne peut pas avoir de groupe pour l'évaluation ", nomEval);
         signal SQLSTATE '45000' set MESSAGE_TEXT=messageErreur;
     end if;
 end|
