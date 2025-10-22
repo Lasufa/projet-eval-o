@@ -1,7 +1,7 @@
 delimiter |
 create or replace trigger etudiantsGroupeMemePromo before insert on APPARTENIR for each row
 begin
-    declare messageErreur varchar(200);
+    declare messageErreur varchar(200) default '';
     declare promoGroupe int;
     declare promoEtu int;
     declare nomEtu varchar(30) default '';
@@ -14,9 +14,25 @@ begin
         select anneeBUT, nomEtudiant, prenomEtudiant into promoEtu, nomEtu, prenomEtu from ETUDIANT where idEtudiant=new.idEtudiant;
         if promoGroupe!=promoEtu then
             select nomGroupe into nomG from GROUPE where idGroupe=new.idGroupe;
-            set messageErreur=concat("L'étudiant ", prenomEtu, " ", nomEtu, " n'est pas dans la même promotion que le groupe ", nomG);
+            set messageErreur=concat("L'étudiant ", prenomEtu, " ", nomEtu, " n'est pas dans la même promotion que le groupe ", nomG, ". Promotion Etu:", promoEtu, ", Groupe:", promoGroupe);
             signal SQLSTATE '45000' set MESSAGE_TEXT=messageErreur;
         end if;
+    end if;
+end|
+
+create or replace trigger evaluationAvecEtudiantsMemePromo before insert on RECEVOIR for each row
+begin
+    declare messageErreur varchar(200) default '';
+    declare promoEval int;
+    declare nomEval varchar(20) default '';
+    declare promoEtu int;
+    declare nomEtu varchar(30) default '';
+    declare prenomEtu varchar(30) default '';
+    select anneeBUT, nomEtudiant, prenomEtudiant into promoEtu, nomEtu, prenomEtu from ETUDIANT where idEtudiant=new.idEtudiant;
+    select promoCible, nomEvaluation into promoEval, nomEval from EVALUATION where numEvaluation=new.numEvaluation;
+    if promoEval!=promoEtu then
+        set messageErreur=concat("L'étudiant ", prenomEtu, " ", nomEtu, " n'est pas dans la promotion de l'évaluation ", nomEval, ". Promotion Etu:", promoEtu, ", Evaluation:", promoEval);
+        signal SQLSTATE '45000' set MESSAGE_TEXT=messageErreur;
     end if;
 end|
 
