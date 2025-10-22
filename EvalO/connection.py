@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 mapper_registry = registry()
 Base = mapper_registry.generate_base()
-#enginePerso=create_engine("mysql+pymysql://alex_travail:alex_travail@localhost/evalo")
-#engineIUT=create_engine("mysql://monet:monet@localhost/DBmonet")
-print(enginePerso!=None)
-print(enginePerso)
+#engine=create_engine("mysql+pymysql://alex_travail:alex_travail@localhost/evalo")
+engine=create_engine("mysql://guihard:guihard@localhost/DBguihard")
+print(engine!=None)
+print(engine)
