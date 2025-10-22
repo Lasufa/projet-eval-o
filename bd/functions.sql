@@ -1,5 +1,6 @@
 delimiter |
 
+-- Renvoie true si une évaluation est associée à une SAE sinon false
 create or replace function evaluationEstEnSAE(numEval int) returns boolean
 begin
     declare estEnSAE boolean default false;
@@ -7,6 +8,7 @@ begin
     return estEnSAE;
 end|
 
+-- Récupère le nom de la ressource associée à une évaluation
 create or replace function getNomRessourceFromNumEval(numEval int) returns varchar(50)
 begin
     declare nomR varchar(50) default '';
@@ -14,6 +16,7 @@ begin
     return nomR;
 end|
 
+-- Récupère le nombre d'étudiants présents dans un groupe
 create or replace function getNbEtuGroupe(idG int) returns int
 begin
     declare nbEtu int default 0;
@@ -21,6 +24,7 @@ begin
     return nbEtu;
 end|
 
+-- Renvoie le prénom et le nom d'un étudiant à partir de son id
 create or replace function getNomCompletEtu(idEtu int) returns varchar(61)
 begin
     declare nomComplet varchar(61) default '';
@@ -28,6 +32,7 @@ begin
     return nomComplet;
 end|
 
+-- Procédures liées aux triggers
 -- Vérifie qu'un étudiant est dans un groupe qui a des étudiants de sa promotion
 create or replace procedure verifierEtudiantsGroupeMemePromo(idEtu int, idG int)
 begin
@@ -77,6 +82,7 @@ begin
     end if;
 end|
 
+-- Vérifie que le groupe dans lequel l'étudiant est n'est pas plein
 create or replace procedure verifierNbEtudiantsGroupeDepassePasNbMax(idG int, idEtu int)
 begin
     declare nomCompletEtu varchar(61) default '';
@@ -92,6 +98,7 @@ begin
     end if;
 end|
 
+-- Méthode appelée pour déclencher un trigger avec un message d'erreur personnalisé
 create or replace procedure signalerErreur(messageErreur varchar(200))
 begin
     signal SQLSTATE '45000' set MESSAGE_TEXT=messageErreur;
