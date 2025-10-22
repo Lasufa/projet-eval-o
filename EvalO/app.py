@@ -9,9 +9,8 @@ app=Flask(__name__)
 app.config.from_object('config')
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
-# db = SQLAlchemy()
+db = SQLAlchemy(app)
 Bootstrap(app)
-# db.init_app(app)
 
 if __name__== "__main__" :
     app.run(debug=True)
