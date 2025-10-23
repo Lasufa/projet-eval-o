@@ -2,11 +2,11 @@
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background-color: #f8f9fa;
+    background-color: #ffffff;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    padding-top: 100px; 
+    padding-top: 100px;
 }
 
 li {
