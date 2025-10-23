@@ -1,2 +1,2 @@
 from .app import app
-from EvalO import views
+from EvalO import views, models
