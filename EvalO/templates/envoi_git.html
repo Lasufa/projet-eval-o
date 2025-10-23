@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block main %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/envoi_git.css') }}">
+    <div class="container-etudiant">
+        <section class="profil-etudiant">
+            <i class="fa-solid fa-user"></i>
+        </section>
+        <section class="infos-etudiant">
+            <p>Ping Pong</p>
+            <p>2ème année de BUT</p>
+        </section>
+    </div>
+    <div class="container-envoi-git">
+        <section class="groupe">
+            <p>Groupe Actuel: </p>
+            <p id="groupe-sae">Sileye, ping pong, Bastien Monet</p>
+        </section>
+        <p>lors de la SAE Web</p>
+        <div class="form-lien-git">
+            {{ form.lien_git.label }}
+            {{ form.lien_git(size=50, class_="form-control") }}
+        </div>
+        <button>Confirmer</button>
+    </div>
+{% endblock %}
