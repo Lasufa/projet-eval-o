@@ -8,3 +8,15 @@ class Etudiant(db.Model):
 
     def __repr__(self):
         return '<Etudiant %s %s de la promotion %d>' % (self.nomEtudiant, self.prenomEtudiant, self.anneeBUT)
+
+    def get_id_etudiant(self):
+        return self.idEtudiant
+
+    def get_nom_etudiant(self):
+        return self.nomEtudiant
+
+    def get_prenom_etudiant(self):
+        return self.prenomEtudiant
+
+    def get_annee_but(self):
+        return self.anneeBUT
