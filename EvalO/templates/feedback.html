@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block main %}
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+    <p>feedback pour Sileye</p>
+    {{ form.feedback.label }}
+    {{ form.feedback(size =150, class_="form-control") }}
+    <div class="container-btn">
+        <button>confirmer</button>
+        <button>retour</button>
+    </div>
+
+{% endblock %}
