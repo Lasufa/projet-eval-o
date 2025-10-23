@@ -1,4 +1,4 @@
-.container-etudiant{
+.container-profil{
     display: flex;
     flex-wrap: wrap;
 }
@@ -7,7 +7,7 @@ i{
     display: block;
 }
 
-.infos-etudiant p{
+.infos-profil p{
     font-weight: bold;
 }
 
