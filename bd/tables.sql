@@ -13,6 +13,7 @@ create or replace table RESSOURCE(
     idRessource int primary key auto_increment,
     nomRessource varchar(50) default '',
     estSAE boolean default false,
+    estEnGroupe boolean default false,
     semestreRessource int check (semestreRessource between 1 and 6)
 );
 
@@ -22,8 +23,9 @@ create or replace table EVALUATION(
     descriptionEvaluation varchar(100) default '',
     dateCreation date default null,
     promoCible int check (promoCible between 1 and 3),
-    bareme int default 0,
+    bareme decimal(4, 2) default 0 check (bareme between 0 and 20),
     coefEvaluation decimal(4, 2) default 1 check (coefEvaluation>0),
+    gitDemande boolean default false,
     idRessource int
 );
 
@@ -52,6 +54,7 @@ create or replace table CRITERE(
     numEvaluation int,
     nomCritere varchar(100) default '',
     numApprentissage varchar(10),
+    critereIndividuel boolean default false,
     primary key(idCritere, numEvaluation)
 );
 
@@ -59,7 +62,7 @@ create or replace table BONUS(
     idBonus int auto_increment,
     numEvaluation int,
     descriptionBonus varchar(100) default '',
-    baremeBonus int default 0,
+    baremeBonus decimal(4, 2) default 0 check (baremeBonus between 0 and 20),
     primary key(idBonus, numEvaluation)
 );
 
@@ -67,7 +70,7 @@ create or replace table LIVRABLE(
     idLivrable int auto_increment,
     numEvaluation int,
     descriptionLivrable varchar(100),
-    baremeLivrable int default 0,
+    baremeLivrable decimal(4, 2) default 0 check (baremeLivrable between 0 and 20),
     primary key(idLivrable, numEvaluation)
 );
 
