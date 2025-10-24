@@ -169,6 +169,8 @@ class Competence(db.Model):
         nomCritere = db.Column(db.String(30))
         baremeCritere = db.Column(db.Double)
         critere_individuel = ""
+        notesEtus = []
+        notesGroupes = []
 
         def __repr__(self):
             return "<Critere (%d) %s>" % (self.idCritere, self.nomCritere)
