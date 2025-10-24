@@ -21,6 +21,18 @@ class Etudiant(db.Model):
     def get_annee_but(self):
         return self.anneeBUT
 
+    def moyenne_generale(self):
+        pass
+
+class Ressource(db.Model):
+    idRessource = db.Column(db.Integer, primary_key=True)
+    nomRessource = db.Column(db.String(30))
+    estSAE = db.Column(db.Boolean)
+    estEnGroupe = db.Column(db.Boolean)
+
+    def __repr__(self):
+        return "Ressource (%d) %s" % (self.idRessource, self.nomRessource)
+
 class Evaluation(db.Model):
     numEvaluation = db.Column(db.Integer, primary_key=True)
     nomEvaluation = db.Column(db.String(20))
@@ -79,3 +91,19 @@ class Note(db.Model):
 
     def note_auto_eval(self):
         return self.noteAutoEval
+
+class Promotion:
+    etudiants = []
+
+    def moyenne_promo(self):
+        moyennes_etudiants=0
+        for etudiant in self.etudiants:
+            moyennes_etudiants+=etudiant.moyenne_generale()
+        return moyennes_etudiants/len(self.etudiants)
+
+class Groupe(db.Model):
+    idGroupe = db.Column(db.Integer, primary_key=True)
+    nomGroupe = db.Column(db.String(30))
+
+    def __repr__(self):
+        return '<Groupe (%d) %s>' % (self.idGroupe, self.nomGroupe)
