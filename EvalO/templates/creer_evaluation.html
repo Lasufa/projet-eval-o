@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/creer_evaluation.css') }}">
+    <div class="container-profil">
+        <section class="icon-profil">
+            <i class="fa-solid fa-user"></i>
+        </section>
+        <section class="infos-profil">
+            <p>Bienvenue professeur </p>
+            <p>{{ professeur }}</p>
+        </section>
+    </div>
+    <div class="btns-creation-evaluation">
+        <button>Créer une évaluation simple</button>
+        <button>Créer une évaluation SAE</button>
+    </div>
+{% endblock %}
