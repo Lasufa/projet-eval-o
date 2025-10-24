@@ -23,7 +23,6 @@ create or replace table EVALUATION(
     descriptionEvaluation varchar(100) default '',
     dateCreation date default null,
     promoCible int check (promoCible between 1 and 3),
-    bareme decimal(4, 2) default 0 check (bareme between 0 and 20),
     coefEvaluation decimal(4, 2) default 1 check (coefEvaluation>0),
     gitDemande boolean default false,
     idRessource int
@@ -54,6 +53,7 @@ create or replace table CRITERE(
     numEvaluation int,
     nomCritere varchar(100) default '',
     numApprentissage varchar(10),
+    baremeCritere decimal(4, 2) default 0 check (baremeCritere between 0 and 20),
     critereIndividuel boolean default false,
     primary key(idCritere, numEvaluation)
 );
@@ -123,7 +123,7 @@ create or replace table OBTENIR_TOTAL_GROUPE(
     numEvaluation int,
     idGroupe int,
     noteGroupe decimal(4, 2) check (noteGroupe between 0 and 20),
-    nbEtuMaxGroupe int default 2 check (nbEtuMaxGroupe>0),
+    nbEtuMaxGroupe int default 2 check (nbEtuMaxGroupe>= 2),
     primary key(numEvaluation, idGroupe)
 );
 

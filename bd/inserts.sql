@@ -22,11 +22,11 @@ insert into RESSOURCE (nomRessource, estSAE, estEnGroupe, semestreRessource) val
 ('SAE Web', true, false, 3);
 
 -- EVALUATION
-insert into EVALUATION (nomEvaluation, descriptionEvaluation, dateCreation, promoCible, bareme, coefEvaluation, gitDemande, idRessource) values
-('Eval Flask', 'Projet web avec Flask', '2025-05-10', 1, 15.25, 1.0, false, 1),
-('Eval Agile', 'Rapport Scrum', '2025-06-01', 2, 2, 1.5, false, 2),
-('SAE Mobile1', 'Application complète', '2025-07-15', 3, 2.5, 2.0, true, 3),
-('SAE Mobile2', 'Décrypter des messages', '2025-08-12', 2, 10, 3.5, true, 3);
+insert into EVALUATION (nomEvaluation, descriptionEvaluation, dateCreation, promoCible, coefEvaluation, gitDemande, idRessource) values
+('Eval Flask', 'Projet web avec Flask', '2025-05-10', 1, 1.0, false, 1),
+('Eval Agile', 'Rapport Scrum', '2025-06-01', 2,1.5, false, 2),
+('SAE Mobile1', 'Application complète', '2025-07-15', 3, 2.0, true, 3),
+('SAE Mobile2', 'Décrypter des messages', '2025-08-12', 2, 3.5, true, 3);
 
 -- ETUDIANT
 insert into ETUDIANT (nomEtudiant, prenomEtudiant, anneeBUT) values
@@ -49,12 +49,12 @@ insert into GROUPE (nomGroupe) values
 -- ======================
 
 -- CRITERE
-insert into CRITERE (numEvaluation, nomCritere, numApprentissage, critereIndividuel) values
-(1, 'Code fonctionnel', 'AC1.01', false),
-(1, 'Respect du framework', 'AC1.01', false),
-(2, 'Clarté du sprint report', 'AC2.03', true),
-(3, 'Application complète et documentée', 'AC1.01', true),
-(3, 'Présentation claire', 'AC3.11', false);
+insert into CRITERE (numEvaluation, nomCritere, numApprentissage, baremeCritere ,critereIndividuel) values
+(1, 'Code fonctionnel', 'AC1.01', 1, false),
+(1, 'Respect du framework', 'AC1.01', 2, false),
+(2, 'Clarté du sprint report', 'AC2.03', 3, true),
+(3, 'Application complète et documentée','AC1.01', 3.5, true),
+(3, 'Présentation claire', 'AC3.11', 10, false);
 
 -- BONUS
 insert into BONUS (numEvaluation, descriptionBonus, baremeBonus) values
