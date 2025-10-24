@@ -24,6 +24,33 @@ class Etudiant(db.Model):
     def moyenne_generale(self):
         pass
 
+class Enseignant(db.Model):
+    idEnseignant = db.Column(db.Integer, primary_key=True)
+    nomEnseignant = db.Column(db.String(30))
+    prenomEnseignant = db.Column(db.String(30))
+    evaluations = []
+
+    def __repr__(self):
+        return "<Enseignant %s %s>" % (self.prenomEnseignant, self.nomEnseignant)
+
+    def grille_to_bd(self, grille):
+        pass
+
+    def bd_to_grille_groupe(self, evaluation, groupe):
+        pass
+
+    def bd_to_grille_etu(self, evaluation, etudiant):
+        pass
+
+    def ajouter_evaluation_simple_BD(self, evaluation):
+        pass
+
+    def grille_note_to_bd(self):
+        pass
+
+    def grille_info_to_bd(self):
+        pass
+
 class Ressource(db.Model):
     idRessource = db.Column(db.Integer, primary_key=True)
     nomRessource = db.Column(db.String(30))
