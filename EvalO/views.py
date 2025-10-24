@@ -1,5 +1,5 @@
 from .app import app
-from EvalO.form import Auto_eval_form
+from EvalO.form import Auto_eval_form, Feedback_form
 
 from flask import render_template, request
 
@@ -25,6 +25,13 @@ def auto_eval():
 @app.route("/professeur")
 def main_professeur():
     return render_template("gerer_evaluations.html", professeur="Cricri", title="Gérer les évaluations", subtitle="")
+
+
+@app.route("/feedback/")
+def feedback():
+    form = Feedback_form()
+    return render_template("feedback.html", title="Noter les elèves", form=form)
+
 
 @app.route("/professeur/evaluation/creer")
 def creer_evaluation():
