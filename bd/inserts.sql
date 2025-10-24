@@ -23,9 +23,9 @@ insert into RESSOURCE (nomRessource, estSAE, estEnGroupe, semestreRessource) val
 
 -- EVALUATION
 insert into EVALUATION (nomEvaluation, descriptionEvaluation, dateCreation, promoCible, bareme, coefEvaluation, gitDemande, idRessource) values
-('Eval Flask', 'Projet web avec Flask', '2025-05-10', 1, 20, 1.0, false, 1),
-('Eval Agile', 'Rapport Scrum', '2025-06-01', 2, 20, 1.5, false, 2),
-('SAE Mobile1', 'Application complète', '2025-07-15', 3, 40, 2.0, true, 3),
+('Eval Flask', 'Projet web avec Flask', '2025-05-10', 1, 15.25, 1.0, false, 1),
+('Eval Agile', 'Rapport Scrum', '2025-06-01', 2, 2, 1.5, false, 2),
+('SAE Mobile1', 'Application complète', '2025-07-15', 3, 2.5, 2.0, true, 3),
 ('SAE Mobile2', 'Décrypter des messages', '2025-08-12', 2, 10, 3.5, true, 3);
 
 -- ETUDIANT
