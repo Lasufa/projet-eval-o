@@ -134,3 +134,57 @@ class Groupe(db.Model):
 
     def __repr__(self):
         return '<Groupe (%d) %s>' % (self.idGroupe, self.nomGroupe)
+
+class Competence(db.Model):
+    numCompetence = db.Column(db.Integer, primary_key=True)
+    nomCompetence = db.Column(db.String(30))
+    acs = []
+
+    def __repr__(self):
+        return "<Compétence (%d) %s>" % (self.numCompetence, self.nomCompetence)
+
+    def ressource_associes(self):
+        pass
+
+    def coefficient_ressource(self, ressource):
+        pass
+
+    class ACS(db.Model):
+        numApprentissage = db.Column(db.String(10), primary_key=True)
+        nomApprentissage = db.Column(db.String(30))
+        competence = None
+        criteres = []
+
+        def ajouter_critere(self, critere):
+            self.criteres.append(critere)
+
+        def retirer_critere(self, index):
+            self.criteres.pop(index)
+
+        def __repr__(self):
+            return "<Apprnetissage (%s) %s>" % (self.numApprentissage, self.nomApprentissage)
+
+    class Critere(db.Model):
+        idCritere = db.Column(db.Integer, primary_key=True)
+        nomCritere = db.Column(db.String(30))
+        baremeCritere = db.Column(db.Double)
+        critere_individuel = ""
+
+        def __repr__(self):
+            return "<Critere (%d) %s>" % (self.idCritere, self.nomCritere)
+
+    class NoteCritereEtudiant(db.Model):
+        idEtudiant = db.Column(db.Integer)
+        idCritere = db.Column(db.Integer)
+        note_critere_etudiant = db.Column(db.Integer)
+
+        def __repr__(self):
+            return "<Note Etudiant %d>" % self.idEtudiant
+
+    class NoteCritereGroupe(db.Model):
+        idGroupe = db.Column(db.Integer)
+        idCritere = db.Column(db.Integer)
+        note_critere_groupe = db.Column(db.Integer)
+
+        def __repr__(self):
+            return "<Note Groupe %d>" % self.idGroupe
