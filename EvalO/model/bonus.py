@@ -14,6 +14,8 @@ class Bonus(db.Model):
     num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
 
     relation_evaluation = relationship("Evaluation", back_populates="relation_bonus")
+    relation_obtenir_bonus = relationship("ObtenirBonus", back_populates="relation_bonus")
+    relation_obtenir_bonus_groupe = relationship("ObtenirBonusGroupe", back_populates="relation_bonus")
 
     def __init__(self, description_bonus: str, bareme_bonus: float, num_evaluation: int):
         self.description_bonus = description_bonus

@@ -17,6 +17,9 @@ class Groupe(db.Model):
 
     relation_appartenir = relationship("Appartenir", back_populates="relation_groupe")
     relation_evaluation = relationship("Evaluation", back_populates="relation_groupe")
+    relation_obtenir_bonus_groupe = relationship("ObtenirBonusGroupe", back_populates="relation_groupe")
+    relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_groupe")
+    relation_obtenir_livrable_groupe = relationship("ObtenirLivrableGroupe", back_populates="relation_groupe")
 
     def __init__(self, nom_groupe : str, note_groupe : float, nb_etu_max_groupe : int, num_evaluation : int):
         self.nom_groupe = nom_groupe
