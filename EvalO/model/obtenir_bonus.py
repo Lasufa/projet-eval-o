@@ -11,10 +11,8 @@ class ObtenirBonus(db.Model):
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_bonus")
     relation_bonus = relationship("Bonus", back_populates="relation_obtenir_bonus")
 
-    def __init__(self, id_etudiant: int, note_bonus_etudiant: float, id_evaluation: int) -> None:
-        self.id_etudiant = id_etudiant
+    def __init__(self, note_bonus_etudiant: float):
         self.note_bonus_etudiant = note_bonus_etudiant
-        self.id_evaluation = id_evaluation
 
     def get_note_bonus_etudiant(self) -> float:
         return self.note_bonus_etudiant

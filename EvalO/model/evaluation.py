@@ -28,7 +28,7 @@ class Evaluation(db.Model):
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
-    def __init__(self, nom_evaluation : str, description_evaluation : str, date_creation : DateTime, promo_cible : int, bareme : float, coef_evaluation : int, git_demande : bool, ressource : int) -> None:
+    def __init__(self, nom_evaluation : str, description_evaluation : str, date_creation : DateTime, promo_cible : int, bareme : float, coef_evaluation : int, git_demande : bool, ressource : int):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
         self.date_creation = date_creation

@@ -17,9 +17,7 @@ class ObtenirTotal(db.Model):
     relation_evaluation = relationship("Evaluation", back_populates="relation_obtenir_total")
 
 
-    def __init__(self, id_etudiant , id_evaluation, note_etu=None, note_auto_eval=None):
-        self.id_etudiant = id_etudiant
-        self.id_evaluation = id_evaluation
+    def __init__(self, note_etu = None, note_auto_eval = None):
         self.note_etu = note_etu
         self.note_auto_eval = note_auto_eval
 

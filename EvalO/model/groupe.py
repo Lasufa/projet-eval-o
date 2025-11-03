@@ -18,7 +18,7 @@ class Groupe(db.Model):
     relation_appartenir = relationship("Appartenir", back_populates="relation_groupe")
     relation_evaluation = relationship("Evaluation", back_populates="relation_groupe")
 
-    def __init__(self, nom_groupe : str, note_groupe : float, nb_etu_max_groupe : int, num_evaluation : int) -> None:
+    def __init__(self, nom_groupe : str, note_groupe : float, nb_etu_max_groupe : int, num_evaluation : int):
         self.nom_groupe = nom_groupe
         self.note_groupe = note_groupe
         self.nb_etu_max_groupe = nb_etu_max_groupe
@@ -35,3 +35,6 @@ class Groupe(db.Model):
 
     def get_etudiants(self) -> float:
         pass
+
+    def __repr__(self) -> str:
+        return '<Groupe %s %s %s %s>' % (self.nom_groupe, self.note_groupe, self.nb_etu_max_groupe, self.num_evaluation)

@@ -11,9 +11,7 @@ class ObtenirLivrableGroupe(db.Model):
     relation_groupe = relationship("Groupe", back_populates="relation_obtenir_livrable_groupe")
     relation_livrable = relationship("Livrable", back_populates="relation_obtenir_livrable_groupe")
 
-    def __init__(self, id_groupe : int, id_evaluation : int, note_livrable_groupe : float):
-        self.id_groupe = id_groupe
-        self.id_evaluation = id_evaluation
+    def __init__(self, note_livrable_groupe : float):
         self.note_livrable_groupe = note_livrable_groupe
 
     def get_note_livrable_groupe(self) -> int:

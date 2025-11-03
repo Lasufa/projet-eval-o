@@ -16,7 +16,7 @@ class Livrable(db.Model):
     
     relation_evaluation = relationship("Evaluation", back_populates="relation_livrables")
 
-    def __init__(self, nom_livrable: str, description_livrable: str, bareme_livrable: float, num_evaluation: int) -> None:
+    def __init__(self, nom_livrable: str, description_livrable: str, bareme_livrable: float, num_evaluation: int):
         self.nom_livrable = nom_livrable
         self.description_livrable = description_livrable
         self.bareme_livrable = bareme_livrable

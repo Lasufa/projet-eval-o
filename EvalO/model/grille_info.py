@@ -13,7 +13,7 @@ class GrilleInfo:
     livrables = []
 
 
-    def __init__(self) -> None:
+    def __init__(self):
         pass
 
     def get_competences(self, ACS : Apprentissage) -> Competence:

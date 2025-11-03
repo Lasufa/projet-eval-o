@@ -18,7 +18,7 @@ class Etudiant(db.Model):
     relation_recevoir = relationship("Recevoir", back_populates="relation_etudiant")
     relation_remplir = relationship("Remplir", back_populates="relation_etudiant")
 
-    def __init__(self, nom_etudiant : str, prenom_etudiant : str, annee_but : int, id_etudiant=None) -> None:
+    def __init__(self, nom_etudiant : str, prenom_etudiant : str, annee_but : int, id_etudiant=None):
         self.id_etudiant = id_etudiant
         self.nom_etudiant = nom_etudiant
         self.prenom_etudiant = prenom_etudiant

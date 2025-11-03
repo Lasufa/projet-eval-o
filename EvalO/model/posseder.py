@@ -15,9 +15,7 @@ class Posseder(db.Model):
     relation_ressource = relationship("Ressource", back_populates="relation_posseder")
     relation_competence = relationship("Competence", back_populates="relation_posseder")
 
-    def __init__(self, id_ressource : int, num_competence : int, coeff_ressource : float = 1.0) -> None:
-        self.id_ressource = id_ressource
-        self.num_competence = num_competence
+    def __init__(self, coeff_ressource : float = 1.0) -> None:
         self.coeff_ressource = coeff_ressource
 
     def __repr__(self) -> str:

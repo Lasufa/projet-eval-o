@@ -18,7 +18,7 @@ class Critere(db.Model):
     relation_apprentissage = relationship("Apprentissage", back_populates="relation_critere")
     relation_evaluation = relationship("Evaluation", back_populates="relation_critere")
 
-    def __init__(self, nom_critere: str, bareme_critere: float, critere_individuel: str, num_apprentissage: str, num_evaluation: int) -> None:
+    def __init__(self, nom_critere: str, bareme_critere: float, critere_individuel: str, num_apprentissage: str, num_evaluation: int):
         self.nom_critere = nom_critere
         self.bareme_critere = bareme_critere
         self.critere_individuel = critere_individuel

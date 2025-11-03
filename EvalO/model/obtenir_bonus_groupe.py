@@ -11,9 +11,7 @@ class ObtenirBonusGroupe(db.Model):
     relation_groupe = relationship("Groupe", back_populates="relation_obtenir_bonus_groupe")
     relation_bonus = relationship("Bonus", back_populates="relation_obtenir_bonus_groupe")
 
-    def __init__(self, id_groupe : int, id_evaluation : int, note_bonus_groupe : float):
-        self.id_groupe = id_groupe
-        self.id_evaluation = id_evaluation
+    def __init__(self, note_bonus_groupe : float):
         self.note_bonus_groupe = note_bonus_groupe
 
     def get_note_bonus_groupe(self) -> float:

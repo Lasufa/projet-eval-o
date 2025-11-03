@@ -15,7 +15,7 @@ class Bonus(db.Model):
 
     relation_evaluation = relationship("Evaluation", back_populates="relation_bonus")
 
-    def __init__(self, description_bonus: str, bareme_bonus: float, num_evaluation: int) -> None:
+    def __init__(self, description_bonus: str, bareme_bonus: float, num_evaluation: int):
         self.description_bonus = description_bonus
         self.bareme_bonus = bareme_bonus
         self.num_evaluation = num_evaluation
