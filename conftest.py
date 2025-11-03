@@ -9,11 +9,9 @@ def testapp():
     with app.app_context():
         db.drop_all()
         db.create_all()
-        # Ajouter un Etudiant test
         etu1 = Etudiant('Doe', 'John', 2)
         db.session.add(etu1)
         db.session.commit()
-        # Ajouter un Enseignant test
         ens1 = Enseignant('Cricri', 'DAL')
         db.session.add(ens1)
         db.session.commit()
