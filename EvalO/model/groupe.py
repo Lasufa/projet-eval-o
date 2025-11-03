@@ -1,0 +1,38 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from grilleInfo import GrilleInfo
+
+
+class Groupe(db.Model):
+
+    __tablename__ = 'groupe'
+
+    id_groupe = db.Column(db.Integer, primary_key=True)
+    nom_groupe = db.Column(db.String(30))
+    note_groupe = db.Column(db.Float)
+    nb_etu_max_groupe = db.Column(db.Integer)
+    lien_git = db.Column(db.String(100), default=None)
+    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.numEvaluation'))
+
+    relation_appartenir = relationship("Appartenir", back_populates="relation_groupe")
+
+    def __init__(self, id_groupe, nom_groupe, note_groupe, nb_etu_max_groupe, num_evaluation):
+        self.id_groupe = id_groupe
+        self.nom_groupe = nom_groupe
+        self.note_groupe = note_groupe
+        self.nb_etu_max_groupe = nb_etu_max_groupe
+        self.num_evaluation = num_evaluation
+
+    def bd_to_grille_groupe(self) -> GrilleInfo:
+        pass
+
+    def get_id_groupe(self) -> int:
+        return self.id_groupe
+    
+    def get_nom_groupe(self) -> str:
+        return self.nom_groupe
+
+    def get_etudiants(self) -> float:
+        pass

@@ -1,5 +1,5 @@
 from .app import app
-from EvalO.form import Auto_eval_form, Feedback_form
+from EvalO.forms import Auto_eval_form, Feedback_form
 
 from flask import render_template, request
 

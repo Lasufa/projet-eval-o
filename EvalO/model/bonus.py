@@ -1,0 +1,22 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+
+
+class Bonus(db.Model):
+
+    __tablename__ = 'bonus'
+
+    id_bonus = db.Column(db.Integer, primary_key=True)
+    description_bonus = db.Column(db.String(100))
+    bareme_bonus = db.Column(db.Float)
+    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+
+    def __init__(self, description_bonus: str, bareme_bonus: float, num_evaluation: int) -> None:
+        self.description_bonus = description_bonus
+        self.bareme_bonus = bareme_bonus
+        self.num_evaluation = num_evaluation
+
+    def __repr__(self):
+        return '<Bonus %s>' % (self.description_bonus)

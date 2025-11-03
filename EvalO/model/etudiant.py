@@ -1,0 +1,43 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+
+
+class Etudiant(db.Model):
+
+    __tablename__ = 'etudiant'
+
+    id_etudiant = db.Column(db.Integer, primary_key=True)
+    nom_etudiant = db.Column(db.String(30))
+    prenom_etudiant = db.Column(db.String(30))
+    annee_but = db.Column(db.Integer)
+
+    relation_appartenir = relationship("Appartenir", back_populates="relation_etudiant")
+    # relation_obtenir_t = relationship("Obtenir_total", back_populates="relation_etudiant")
+    # relation_recevoir = relationship("Recevoir", back_populates="relation_etudiant")
+    # relation_remplir = relationship("Remplir", back_populates="relation_etudiant")
+
+    def __init__(self, nom_etudiant, prenom_etudiant, annee_but, id_etudiant=None):
+        self.id_etudiant = id_etudiant
+        self.nom_etudiant = nom_etudiant
+        self.prenom_etudiant = prenom_etudiant
+        self.annee_but = annee_but
+
+        if id_etudiant is not None:
+            self.id_etudiant = id_etudiant    
+
+    def __repr__(self):
+        return '<Etudiant %s %s de la promotion %d>' % (self.nom_etudiant, self.prenom_etudiant, self.annee_but)
+
+    def get_id_etudiant(self):
+        return self.id_etudiant
+
+    def get_nom_etudiant(self):
+        return self.nom_etudiant
+
+    def get_prenom_etudiant(self):
+        return self.prenom_etudiant
+
+    def get_annee_but(self):
+        return self.annee_but

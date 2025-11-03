@@ -1,0 +1,24 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+
+
+class Apprentissage(db.Model):
+
+    __tablename__ = 'apprentissage'
+
+    num_apprentissage = db.Column(db.String(10), primary_key=True)
+    desc_apprentissage = db.Column(db.String(50))
+    num_competence = db.Column(db.Integer, ForeignKey('competence.num_competence'))
+
+
+    def ajouter_critere(self, critere):
+        self.criteres.append(critere)
+
+    def retirer_critere(self, index):
+        self.criteres.pop(index)
+
+    def __repr__(self):
+        return "<Apprentissage (%s) %s>" % (self.num_apprentissage, self.desc_apprentissage)
+
