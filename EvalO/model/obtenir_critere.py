@@ -1,0 +1,15 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+
+class ObtenirCritere(db.Model):
+    id_etudiant = db.Column(db.Integer)
+    id_critere = db.Column(db.Integer)
+    note_critere_etudiant = db.Column(db.Integer)
+
+    relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_critere")
+    relation_critere = relationship("Critere", back_populates="relation_obtenir_critere")
+
+    def __repr__(self):
+        return "<Note Etudiant %d>" % self.id_etudiant
