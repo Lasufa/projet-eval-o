@@ -14,7 +14,7 @@ from EvalO.model.appartenir import Appartenir
 from EvalO.model.recevoir import Recevoir
 from EvalO.model.remplir import Remplir
 from EvalO.model.posseder import Posseder
-from EvalO.model.obtenir_total import Obtenir_total
+from EvalO.model.obtenir_total import ObtenirTotal
 
 
 
