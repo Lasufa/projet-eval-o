@@ -18,7 +18,7 @@ class Etudiant(db.Model):
     relation_recevoir = relationship("Recevoir", back_populates="relation_etudiant")
     relation_remplir = relationship("Remplir", back_populates="relation_etudiant")
 
-    def __init__(self, nom_etudiant, prenom_etudiant, annee_but, id_etudiant=None):
+    def __init__(self, nom_etudiant : str, prenom_etudiant : str, annee_but : int, id_etudiant=None) -> None:
         self.id_etudiant = id_etudiant
         self.nom_etudiant = nom_etudiant
         self.prenom_etudiant = prenom_etudiant
@@ -27,17 +27,17 @@ class Etudiant(db.Model):
         if id_etudiant is not None:
             self.id_etudiant = id_etudiant    
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return '<Etudiant %s %s de la promotion %d>' % (self.nom_etudiant, self.prenom_etudiant, self.annee_but)
 
-    def get_id_etudiant(self):
+    def get_id_etudiant(self) -> int:
         return self.id_etudiant
 
-    def get_nom_etudiant(self):
+    def get_nom_etudiant(self) -> str:
         return self.nom_etudiant
 
-    def get_prenom_etudiant(self):
+    def get_prenom_etudiant(self) -> str:
         return self.prenom_etudiant
 
-    def get_annee_but(self):
+    def get_annee_but(self) -> int:
         return self.annee_but

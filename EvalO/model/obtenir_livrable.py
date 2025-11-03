@@ -11,9 +11,14 @@ class ObtenirLivrable(db.Model):
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_livrable")
     relation_livrable = relationship("Livrable", back_populates="relation_obtenir_livrable")
 
+    def __init__(self, id_etudiant: int, note_livrable_etudiant: float, id_evaluation: int) -> None:
+        self.id_etudiant = id_etudiant
+        self.note_livrable_etudiant = note_livrable_etudiant
+        self.id_evaluation = id_evaluation
+
     def get_note_livrable_etudiant(self) -> float:
         return self.note_livrable_etudiant
 
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return '<NoteLivrableEtudiant %d>' % (self.note_livrable_etudiant)

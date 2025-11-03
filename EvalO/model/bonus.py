@@ -20,5 +20,5 @@ class Bonus(db.Model):
         self.bareme_bonus = bareme_bonus
         self.num_evaluation = num_evaluation
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return '<Bonus %s>' % (self.description_bonus)

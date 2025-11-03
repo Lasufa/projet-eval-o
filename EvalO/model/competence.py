@@ -14,14 +14,14 @@ class Competence(db.Model):
     relation_posseder = relationship("Posseder", back_populates="relation_competence")
     relation_apprentissage = relationship("Apprentissage", back_populates="relation_competence")
 
-    def __init__(self, nom_competence):
+    def __init__(self, nom_competence: str) -> None:
         self.nom_competence = nom_competence
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "<Compétence (%d) %s>" % (self.num_competence, self.nom_competence)
 
-    def ressource_associes(self):
+    def ressource_associes(self) -> list:
         pass
 
-    def coefficient_ressource(self, ressource):
+    def coefficient_ressource(self, ressource) -> float:
         pass

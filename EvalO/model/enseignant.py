@@ -1,8 +1,15 @@
+from EvalO.model.groupe import Groupe
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from EvalO.model.evaluation import Evaluation
+from EvalO.model.etudiant import Etudiant
+from EvalO.model.groupe import Groupe
+from EvalO.model.grille import Grille
+from EvalO.model.grille_info import GrilleInfo
+from EvalO.model.grille_note import GrilleNote
+
 
 class Enseignant(db.Model):
 
@@ -14,7 +21,7 @@ class Enseignant(db.Model):
 
     relation_remplir = relationship("Remplir", back_populates="relation_enseignant")
 
-    def __init__(self, nom_enseignant: str, prenom_enseignant: str):
+    def __init__(self, nom_enseignant: str, prenom_enseignant: str) -> None:
         self.nom_enseignant = nom_enseignant
         self.prenom_enseignant = prenom_enseignant
 
@@ -27,23 +34,23 @@ class Enseignant(db.Model):
     def get_prenom_enseignant(self) -> str:
         return self.prenom_enseignant
 
-    def grille_to_bd(self, grille):
+    def grille_to_bd(self, grille : Grille) -> None:
         pass
 
-    def bd_to_grille_groupe(self, evaluation, groupe):
+    def bd_to_grille_groupe(self, evaluation: Evaluation, groupe: Groupe) -> None:
         pass
 
-    def bd_to_grille_etu(self, evaluation, etudiant):
+    def bd_to_grille_etu(self, evaluation: Evaluation, etudiant: Etudiant) -> None:
         pass
 
-    def ajouter_evaluation_simple_bd(self, evaluation):
+    def ajouter_evaluation_simple_bd(self, evaluation: Evaluation) -> None:
         pass
 
-    def grille_note_to_bd(self):
+    def grille_note_to_bd(self) -> GrilleNote:
         pass
 
-    def grille_info_to_bd(self):
+    def grille_info_to_bd(self) -> GrilleInfo:
         pass
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return '<Enseignant %s %s>' % (self.nom_enseignant, self.prenom_enseignant)
