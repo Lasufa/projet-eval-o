@@ -11,9 +11,7 @@ class ObtenirCritere(db.Model):
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_critere")
     relation_critere = relationship("Critere", back_populates="relation_obtenir_critere")
 
-    def __init__(self, id_etudiant: int, id_critere: int, note_critere_etudiant: int) -> None:
-        self.id_etudiant = id_etudiant
-        self.id_critere = id_critere
+    def __init__(self, note_critere_etudiant: int):
         self.note_critere_etudiant = note_critere_etudiant
 
     def __repr__(self) -> str:

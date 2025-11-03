@@ -14,7 +14,7 @@ class Competence(db.Model):
     relation_posseder = relationship("Posseder", back_populates="relation_competence")
     relation_apprentissage = relationship("Apprentissage", back_populates="relation_competence")
 
-    def __init__(self, nom_competence: str) -> None:
+    def __init__(self, nom_competence: str):
         self.nom_competence = nom_competence
 
     def __repr__(self) -> str:

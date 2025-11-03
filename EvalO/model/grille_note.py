@@ -17,7 +17,7 @@ class GrilleNote:
     etudiants : list[Etudiant] = None
     groupe : Groupe = None
 
-    def __init__(self, evaluation: Evaluation, livrables: list[Livrable], bonus: list[Bonus], competences: list[Competence], etudiants: list[Etudiant] = None, groupe: Groupe = None) -> None:
+    def __init__(self, evaluation: Evaluation, livrables: list[Livrable], bonus: list[Bonus], competences: list[Competence], etudiants: list[Etudiant] = None, groupe: Groupe = None):
         self.evaluation = evaluation
         self.livrables = livrables
         self.bonus = bonus
