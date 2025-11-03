@@ -14,3 +14,11 @@ class Posseder(db.Model):
 
     relation_ressource = relationship("Ressource", back_populates="relation_posseder")
     relation_competence = relationship("Competence", back_populates="relation_posseder")
+
+    def __init__(self, id_ressource, num_competence, coeff_ressource=1.0):
+        self.id_ressource = id_ressource
+        self.num_competence = num_competence
+        self.coeff_ressource = coeff_ressource
+
+    def __repr__(self):
+        return "<Posseder Ressource (%d) pour Compétence (%d) avec coefficient %.2f>" % (self.id_ressource, self.num_competence, self.coeff_ressource)

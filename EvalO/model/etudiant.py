@@ -14,9 +14,9 @@ class Etudiant(db.Model):
     annee_but = db.Column(db.Integer)
 
     relation_appartenir = relationship("Appartenir", back_populates="relation_etudiant")
-    # relation_obtenir_t = relationship("Obtenir_total", back_populates="relation_etudiant")
-    # relation_recevoir = relationship("Recevoir", back_populates="relation_etudiant")
-    # relation_remplir = relationship("Remplir", back_populates="relation_etudiant")
+    relation_obtenir_total = relationship("Obtenir_total", back_populates="relation_etudiant")
+    relation_recevoir = relationship("Recevoir", back_populates="relation_etudiant")
+    relation_remplir = relationship("Remplir", back_populates="relation_etudiant")
 
     def __init__(self, nom_etudiant, prenom_etudiant, annee_but, id_etudiant=None):
         self.id_etudiant = id_etudiant

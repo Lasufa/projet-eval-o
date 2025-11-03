@@ -16,13 +16,17 @@ class Evaluation(db.Model):
     bareme = db.Column(db.Double)
     coef_evaluation = db.Column(db.Integer)
     git_demande = db.Column(db.Boolean)
-    ressource = db.Column(db.Integer, ForeignKey('ressource.idRessource'))
-
-    relation_associer = relationship("Associer", back_populates="relation_evaluation")
-    relation_obtenir_t = relationship("Obtenir_total", back_populates="relation_evaluation")
+    ressource = db.Column(db.Integer, ForeignKey('ressource.id_ressource'))
+    
+    relation_obtenir_total = relationship("Obtenir_total", back_populates="relation_evaluation")
     relation_recevoir = relationship("Recevoir", back_populates="relation_evaluation")
     relation_remplir = relationship("Remplir", back_populates="relation_evaluation")
-    relation_obtenir_total_groupe = relationship("Obtenir_total_groupe", back_populates="relation_evaluation")
+    relation_obtenir_total = relationship("Obtenir_total", back_populates="relation_evaluation")
+    relation_bonus = relationship("Bonus", back_populates="relation_evaluation")
+    relation_critere = relationship("Critere", back_populates="relation_evaluation")
+    relation_ressource = relationship("Ressource", back_populates="relation_evaluation")
+    relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
+    relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
     def __init__(self, nom_evaluation, description_evaluation, date_creation, promo_cible, bareme, coef_evaluation, git_demande, ressource):
         self.nom_evaluation = nom_evaluation

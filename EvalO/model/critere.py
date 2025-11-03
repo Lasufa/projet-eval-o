@@ -12,8 +12,11 @@ class Critere(db.Model):
     nom_critere = db.Column(db.String(30))
     bareme_critere = db.Column(db.Double)
     critere_individuel = db.Column(db.String(1))
-    num_apprentissage = db.Column(db.String(10), ForeignKey('apprentissage.numApprentissage'))
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.numEvaluation'), primary_key=True)
+    num_apprentissage = db.Column(db.String(10), ForeignKey('apprentissage.num_apprentissage'))
+    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+
+    relation_apprentissage = relationship("Apprentissage", back_populates="relation_critere")
+    relation_evaluation = relationship("Evaluation", back_populates="relation_critere")
 
     def __init__(self, nom_critere, bareme_critere, critere_individuel, num_apprentissage, num_evaluation):
         self.nom_critere = nom_critere

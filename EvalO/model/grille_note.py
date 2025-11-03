@@ -1,11 +1,11 @@
 
-from evaluation import Evaluation
-from apprentissage import Apprentissage
-from competence import Competence
-from bonus import Bonus
-from livrable import Livrable
-from etudiant import Etudiant
-from groupe import Groupe
+from EvalO.model.evaluation import Evaluation
+from EvalO.model.apprentissage import Apprentissage
+from EvalO.model.competence import Competence
+from EvalO.model.bonus import Bonus
+from EvalO.model.livrable import Livrable
+from EvalO.model.etudiant import Etudiant
+from EvalO.model.groupe import Groupe
 
 
 

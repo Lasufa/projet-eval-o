@@ -12,8 +12,14 @@ class Remplir(db.Model):
     num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
     id_enseignant = db.Column(db.Integer, ForeignKey('enseignant.id_enseignant'))
 
-    note_individuelle_choisi = db.Column(db.Float, default=None)
+    note_individuelle_choisi = db.Column(db.Float, default=True)
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_remplir")
     relation_evaluation = relationship("Evaluation", back_populates="relation_remplir")
     relation_enseignant = relationship("Enseignant", back_populates="relation_remplir")
+
+    def __init__(self, id_etudiant, num_evaluation, id_enseignant, note_individuelle_choisi=True):
+        self.id_etudiant = id_etudiant
+        self.num_evaluation = num_evaluation
+        self.id_enseignant = id_enseignant
+        self.note_individuelle_choisi = note_individuelle_choisi

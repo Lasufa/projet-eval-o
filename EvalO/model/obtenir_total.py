@@ -4,7 +4,7 @@ from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 
-class ObtenirTotal(db.Model):
+class Obtenir_total(db.Model):
 
     __tablename__ = 'obtenir_total'
 
@@ -13,5 +13,12 @@ class ObtenirTotal(db.Model):
     note_etu = db.Column(db.Float, default=None)
     note_auto_eval = db.Column(db.Float, default=None)
 
-    relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_t")
-    relation_evaluation = relationship("Evaluation", back_populates="relation_obtenir_t")
+    relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_total")
+    relation_evaluation = relationship("Evaluation", back_populates="relation_obtenir_total")
+
+
+    def __init__(self, id_etudiant, id_evaluation, note_etu=None, note_auto_eval=None):
+        self.id_etudiant = id_etudiant
+        self.id_evaluation = id_evaluation
+        self.note_etu = note_etu
+        self.note_auto_eval = note_auto_eval

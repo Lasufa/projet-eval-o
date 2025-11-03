@@ -3,7 +3,6 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
-
 class Apprentissage(db.Model):
 
     __tablename__ = 'apprentissage'
@@ -12,6 +11,13 @@ class Apprentissage(db.Model):
     desc_apprentissage = db.Column(db.String(50))
     num_competence = db.Column(db.Integer, ForeignKey('competence.num_competence'))
 
+    relation_competence = relationship("Competence", back_populates="relation_apprentissage")
+    relation_critere = relationship("Critere", back_populates="relation_apprentissage")
+
+    def __init__(self, num_apprentissage, desc_apprentissage, num_competence):
+        self.num_apprentissage = num_apprentissage
+        self.desc_apprentissage = desc_apprentissage
+        self.num_competence = num_competence
 
     def ajouter_critere(self, critere):
         self.criteres.append(critere)

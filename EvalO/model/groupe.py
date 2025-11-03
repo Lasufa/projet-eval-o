@@ -2,8 +2,7 @@ from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from grilleInfo import GrilleInfo
-
+from EvalO.model.grille_info import GrilleInfo
 
 class Groupe(db.Model):
 
@@ -14,9 +13,10 @@ class Groupe(db.Model):
     note_groupe = db.Column(db.Float)
     nb_etu_max_groupe = db.Column(db.Integer)
     lien_git = db.Column(db.String(100), default=None)
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.numEvaluation'))
+    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'))
 
     relation_appartenir = relationship("Appartenir", back_populates="relation_groupe")
+    relation_evaluation = relationship("Evaluation", back_populates="relation_groupe")
 
     def __init__(self, id_groupe, nom_groupe, note_groupe, nb_etu_max_groupe, num_evaluation):
         self.id_groupe = id_groupe

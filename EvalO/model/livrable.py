@@ -12,8 +12,9 @@ class Livrable(db.Model):
     description_livrable = db.Column(db.String(100))
     bareme_livrable = db.Column(db.Float)
 
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.numEvaluation'), primary_key=True)
-
+    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+    
+    relation_evaluation = relationship("Evaluation", back_populates="relation_livrables")
 
     def __init__(self, nom_livrable: str, description_livrable: str, bareme_livrable: float, num_evaluation: int) -> None:
         self.nom_livrable = nom_livrable

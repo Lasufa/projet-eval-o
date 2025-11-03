@@ -2,8 +2,7 @@ from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from .evaluation import Evaluation
-
+from EvalO.model.evaluation import Evaluation
 
 class Enseignant(db.Model):
 
@@ -15,6 +14,10 @@ class Enseignant(db.Model):
 
     relation_remplir = relationship("Remplir", back_populates="relation_enseignant")
 
+    def __init__(self, nom_enseignant: str, prenom_enseignant: str):
+        self.nom_enseignant = nom_enseignant
+        self.prenom_enseignant = prenom_enseignant
+
     def get_id_enseignant(self) -> int:
         return self.id_enseignant
     
@@ -23,12 +26,6 @@ class Enseignant(db.Model):
     
     def get_prenom_enseignant(self) -> str:
         return self.prenom_enseignant
-    
-    def get_evaluations(self) -> list[Evaluation]:
-        return self.evaluations
-    
-    def ajouter_evaluation(self, evaluation: Evaluation) -> None:
-        self.evaluations.append(evaluation)
 
     def grille_to_bd(self, grille):
         pass
