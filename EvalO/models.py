@@ -266,7 +266,7 @@ class GrilleInfo:
     def retirer_ACS(self, ACS : ACS) -> bool:
         pass
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         pass
 
 
@@ -344,3 +344,59 @@ class NoteCritereGroupe(db.Model):
 
     def __repr__(self):
         return "<Note Groupe %d>" % self.idGroupe
+    
+class GrilleNote:
+    evaluation = None
+    livrables = []
+    bonus = []
+    competences = []
+    etudiant = None
+    groupe = None
+
+    def __init__(self) -> None:
+        pass
+
+    def get_evaluation(self) -> None:
+        pass
+
+    def get_livrables(self) -> None:
+        pass
+
+    def get_bonus(self) -> None:
+        pass
+
+    def get_competences(self) -> None:
+        pass
+
+    def get_etudiant(self) -> None:
+        pass
+
+    def get_groupe(self) -> None:
+        pass
+
+    def total_point(self) -> None:
+        pass
+
+    def total_points_etu(self, etudiant: Etudiant) -> float:
+        pass
+
+    def total_points_groupe(self, groupe: Groupe) -> float:
+        pass
+
+    def total_points_sur_20_etu(self) -> float:
+        pass
+
+    def total_points_sur_20_groupe(self) -> float:
+        pass
+
+    def get_competence(self, ACS : ACS) -> int:
+        pass
+
+    def attribuer_note_etu(self, etudiant : Etudiant) -> None:
+        pass
+
+    def attribuer_note_groupe(self, etudiant : Etudiant) -> None:
+        pass
+
+    def __repr__(self) -> str:
+        pass
