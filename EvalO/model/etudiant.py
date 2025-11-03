@@ -17,6 +17,9 @@ class Etudiant(db.Model):
     relation_obtenir_total = relationship("ObtenirTotal", back_populates="relation_etudiant")
     relation_recevoir = relationship("Recevoir", back_populates="relation_etudiant")
     relation_remplir = relationship("Remplir", back_populates="relation_etudiant")
+    relation_obtenir_bonus = relationship("ObtenirBonus", back_populates="relation_etudiant")
+    relation_obtenir_critere = relationship("ObtenirCritere", back_populates="relation_etudiant")
+    relation_obtenir_livrable = relationship("ObtenirLivrable", back_populates="relation_etudiant")
 
     def __init__(self, nom_etudiant : str, prenom_etudiant : str, annee_but : int, id_etudiant=None):
         self.id_etudiant = id_etudiant

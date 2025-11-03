@@ -6,7 +6,6 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from EvalO.model.evaluation import Evaluation
 from EvalO.model.etudiant import Etudiant
 from EvalO.model.groupe import Groupe
-from EvalO.model.grille import Grille
 from EvalO.model.grille_info import GrilleInfo
 from EvalO.model.grille_note import GrilleNote
 
@@ -34,7 +33,7 @@ class Enseignant(db.Model):
     def get_prenom_enseignant(self) -> str:
         return self.prenom_enseignant
 
-    def grille_to_bd(self, grille : Grille) -> None:
+    def grille_to_bd(self, grille : GrilleNote) -> None:
         pass
 
     def bd_to_grille_groupe(self, evaluation: Evaluation, groupe: Groupe) -> None:

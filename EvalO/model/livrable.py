@@ -15,6 +15,10 @@ class Livrable(db.Model):
     num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
     
     relation_evaluation = relationship("Evaluation", back_populates="relation_livrables")
+    relation_obtenir_livrable = relationship("ObtenirLivrable", back_populates="relation_livrable")
+    relation_obtenir_livrable_groupe = relationship("ObtenirLivrableGroupe", back_populates="relation_livrable")
+
+
 
     def __init__(self, nom_livrable: str, description_livrable: str, bareme_livrable: float, num_evaluation: int):
         self.nom_livrable = nom_livrable
