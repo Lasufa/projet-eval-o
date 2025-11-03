@@ -4,7 +4,7 @@ from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 
-class Obtenir_total(db.Model):
+class ObtenirTotal(db.Model):
 
     __tablename__ = 'obtenir_total'
 

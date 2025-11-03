@@ -8,10 +8,10 @@ class FormLienGit(FlaskForm):
 
 
 
-class Auto_eval_form(FlaskForm):
+class AutoEvalForm(FlaskForm):
     note = FloatField('Predire la note', validators=[DataRequired()])
 
 
-class Feedback_form(FlaskForm):
+class FeedbackForm(FlaskForm):
     feedback = TextAreaField('Votre feedback', validators=[DataRequired()],
                              render_kw={"class": "form-control", "rows": 6, "placeholder": "Écrivez votre feedback..."})

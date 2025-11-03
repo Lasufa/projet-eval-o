@@ -14,7 +14,7 @@ class Etudiant(db.Model):
     annee_but = db.Column(db.Integer)
 
     relation_appartenir = relationship("Appartenir", back_populates="relation_etudiant")
-    relation_obtenir_total = relationship("Obtenir_total", back_populates="relation_etudiant")
+    relation_obtenir_total = relationship("ObtenirTotal", back_populates="relation_etudiant")
     relation_recevoir = relationship("Recevoir", back_populates="relation_etudiant")
     relation_remplir = relationship("Remplir", back_populates="relation_etudiant")
 

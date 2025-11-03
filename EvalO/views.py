@@ -1,5 +1,5 @@
 from .app import app
-from EvalO.forms import Auto_eval_form, Feedback_form
+from EvalO.forms import AutoEvalForm, FeedbackForm
 
 from flask import render_template, request
 
@@ -19,7 +19,7 @@ def envoi_git():
 
 @app.route("/auto-eval/")
 def auto_eval():
-    form = Auto_eval_form()
+    form = AutoEvalForm()
     return render_template("auto_eval.html", title="Auto Evaluation", form=form)
 
 @app.route("/professeur")
@@ -29,7 +29,7 @@ def main_professeur():
 
 @app.route("/feedback/")
 def feedback():
-    form = Feedback_form()
+    form = FeedbackForm()
     return render_template("feedback.html", title="Noter les elèves", form=form)
 
 

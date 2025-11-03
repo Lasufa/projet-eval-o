@@ -1,4 +1,6 @@
+from EvalO.app import db
 from EvalO.model.etudiant import Etudiant
+
 def test_etudiant_init():
     etu = Etudiant('Cricri', 'DAL', 3)
     assert etu.nom_etudiant == 'Cricri'
@@ -7,5 +9,5 @@ def test_etudiant_init():
 
 def test_etudiant_repr(testapp): 
     with testapp.app_context():
-        etu=Etudiant.query.get(1)
+        etu = db.session.get(Etudiant, 1)
         assert repr(etu) == "<Etudiant Doe John de la promotion 2>"

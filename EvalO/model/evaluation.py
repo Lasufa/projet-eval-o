@@ -18,10 +18,10 @@ class Evaluation(db.Model):
     git_demande = db.Column(db.Boolean)
     ressource = db.Column(db.Integer, ForeignKey('ressource.id_ressource'))
     
-    relation_obtenir_total = relationship("Obtenir_total", back_populates="relation_evaluation")
+    relation_obtenir_total = relationship("ObtenirTotal", back_populates="relation_evaluation")
     relation_recevoir = relationship("Recevoir", back_populates="relation_evaluation")
     relation_remplir = relationship("Remplir", back_populates="relation_evaluation")
-    relation_obtenir_total = relationship("Obtenir_total", back_populates="relation_evaluation")
+    relation_obtenir_total = relationship("ObtenirTotal", back_populates="relation_evaluation")
     relation_bonus = relationship("Bonus", back_populates="relation_evaluation")
     relation_critere = relationship("Critere", back_populates="relation_evaluation")
     relation_ressource = relationship("Ressource", back_populates="relation_evaluation")
