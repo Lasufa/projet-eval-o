@@ -8,7 +8,7 @@ class Competence(db.Model):
 
     __tablename__ = 'competence'
 
-    num_competence = db.Column(db.Integer, primary_key=True)
+    num_competence = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_competence = db.Column(db.String(30))
 
     relation_posseder = relationship("Posseder", back_populates="relation_competence")

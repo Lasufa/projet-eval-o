@@ -2,7 +2,15 @@ from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from sqlalchemy.orm import Session
 
+
+def autoincrement_critere():
+    session = Session(db.engine)
+    for i in range(1, 1000):
+        critere = session.query(Critere).filter_by(id_critere=i).first()
+        if not critere:
+            return i
 
 class Critere(db.Model):
 
@@ -19,6 +27,7 @@ class Critere(db.Model):
     relation_evaluation = relationship("Evaluation", back_populates="relation_critere")
 
     def __init__(self, nom_critere, bareme_critere, critere_individuel, num_apprentissage, num_evaluation):
+        self.id_critere = autoincrement_critere()
         self.nom_critere = nom_critere
         self.bareme_critere = bareme_critere
         self.critere_individuel = critere_individuel

@@ -8,12 +8,11 @@ class Evaluation(db.Model):
 
     __tablename__ = 'evaluation'
 
-    num_evaluation = db.Column(db.Integer, primary_key=True)
+    num_evaluation = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_evaluation = db.Column(db.String(20))
     description_evaluation = db.Column(db.String(100))
-    date_creation = db.Column(db.DateTime)
+    date_creation = db.Column(db.String(20))
     promo_cible = db.Column(db.Integer)
-    bareme = db.Column(db.Double)
     coef_evaluation = db.Column(db.Integer)
     git_demande = db.Column(db.Boolean)
     ressource = db.Column(db.Integer, ForeignKey('ressource.id_ressource'))
@@ -28,12 +27,11 @@ class Evaluation(db.Model):
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
-    def __init__(self, nom_evaluation, description_evaluation, date_creation, promo_cible, bareme, coef_evaluation, git_demande, ressource):
+    def __init__(self, nom_evaluation, description_evaluation, date_creation, promo_cible, coef_evaluation, git_demande, ressource):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
         self.date_creation = date_creation
         self.promo_cible = promo_cible
-        self.bareme = bareme
         self.coef_evaluation = coef_evaluation
         self.git_demande = git_demande
         self.ressource = ressource

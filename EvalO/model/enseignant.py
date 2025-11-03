@@ -8,7 +8,7 @@ class Enseignant(db.Model):
 
     tablename__ = 'enseignant'
 
-    id_enseignant = db.Column(db.Integer, primary_key=True)
+    id_enseignant = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_enseignant = db.Column(db.String(30))
     prenom_enseignant = db.Column(db.String(30))
 
