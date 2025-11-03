@@ -28,7 +28,7 @@ class Evaluation(db.Model):
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
-    def __init__(self, nom_evaluation, description_evaluation, date_creation, promo_cible, bareme, coef_evaluation, git_demande, ressource):
+    def __init__(self, nom_evaluation : str, description_evaluation : str, date_creation : DateTime, promo_cible : int, bareme : float, coef_evaluation : int, git_demande : bool, ressource : int) -> None:
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
         self.date_creation = date_creation
@@ -38,27 +38,27 @@ class Evaluation(db.Model):
         self.git_demande = git_demande
         self.ressource = ressource
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return '<Evaluation (%d) %s>' % (self.num_evaluation, self.nom_evaluation)
 
-    def moyenne_promo(self):
+    def moyenne_promo(self) -> float:
         somme_notes = 0
         nb_notes = len(self.notes)
         for note in self.notes:
             somme_notes += note
         return somme_notes / nb_notes
 
-    def min_promo(self):
+    def min_promo(self) -> float:
         return min(self.notes)
 
-    def max_promo(self):
+    def max_promo(self) -> float:
         return max(self.notes)
 
-    def est_sae(self):
+    def est_sae(self) -> bool:
         return self.ressource.est_sae()
 
-    def ecart_type_promo(self):
+    def ecart_type_promo(self) -> float:
         pass
 
-    def est_en_groupe(self):
+    def est_en_groupe(self) -> bool:
         return self.ressource.est_en_groupe()

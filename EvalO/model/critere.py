@@ -18,12 +18,12 @@ class Critere(db.Model):
     relation_apprentissage = relationship("Apprentissage", back_populates="relation_critere")
     relation_evaluation = relationship("Evaluation", back_populates="relation_critere")
 
-    def __init__(self, nom_critere, bareme_critere, critere_individuel, num_apprentissage, num_evaluation):
+    def __init__(self, nom_critere: str, bareme_critere: float, critere_individuel: str, num_apprentissage: str, num_evaluation: int) -> None:
         self.nom_critere = nom_critere
         self.bareme_critere = bareme_critere
         self.critere_individuel = critere_individuel
         self.num_apprentissage = num_apprentissage
         self.num_evaluation = num_evaluation
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "<Critere (%d) %s>" % (self.id_critere, self.nom_critere)

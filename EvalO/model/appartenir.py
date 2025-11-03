@@ -13,9 +13,9 @@ class Appartenir(db.Model):
     relation_etudiant = relationship("Etudiant", back_populates="relation_appartenir")
     relation_groupe = relationship("Groupe", back_populates="relation_appartenir")
 
-    def __init__(self, id_etudiant, id_groupe):
+    def __init__(self, id_etudiant: int, id_groupe: int) -> None:
         self.id_etudiant = id_etudiant
         self.id_groupe = id_groupe
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return '<Appartenance Etudiant %d au Groupe %d>' % (self.id_etudiant, self.id_groupe)

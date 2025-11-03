@@ -22,5 +22,5 @@ class Livrable(db.Model):
         self.bareme_livrable = bareme_livrable
         self.num_evaluation = num_evaluation
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return '<Livrable %s>' % (self.nom_livrable)
