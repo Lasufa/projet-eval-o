@@ -17,9 +17,11 @@ def envoi_git():
     form_lien_git = FormLienGit()
     return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="")
 
-@app.route("/etudiant/notes_par_competences/")
-def notes_par_competences():
-    return render_template("notes_par_competences.html", etudiant="Le Serpent", promo="BUT2", title="Notes par compétences", subtitle="")
+@app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
+def notes_par_competences(id_etudiant):
+    etudiant = session.get(Etudiant, id_etudiant)
+    les_competences = session.query(Competence).all()
+    return render_template("notes_par_competences.html", etudiant=etudiant, competences=les_competences, title="Notes par compétences", subtitle="")
 
 @app.route("/auto-eval/")
 def auto_eval():
@@ -31,12 +33,10 @@ def main_professeur():
     return render_template("gerer_evaluations.html", professeur="Cricri", title="Gérer les évaluations", subtitle="")
 
 
-@app.route("/professeur/noter-evaluation/<int:promo_cible>")
+@app.route("/professeur/noter-evaluation/<int:promo_cible>/")
 def noter_evaluation_menu(promo_cible):
-    lesRessources = session.query(Ressource).all()
-    for ress in lesRessources:
-        print(ress)
-    return render_template("noter_evaluation_menu.html", ressources=lesRessources, title="Noter une évaluation", subtitle="Choisir une evaluation", promo_cible=promo_cible)
+    les_ressources = session.query(Ressource).all()
+    return render_template("noter_evaluation_menu.html", ressources=les_ressources, title="Noter une évaluation", subtitle="Choisir une evaluation", promo_cible=promo_cible)
 
 @app.route("/feedback/")
 def feedback():
