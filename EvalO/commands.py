@@ -53,7 +53,6 @@ def loaddb(filename):
                         nom_evaluation=row['nomEvaluation'],
                         description_evaluation=row['descriptionEvaluation'],
                         date_creation=row['dateCreation'],
-                        promo_cible=row['promoCible'],
                         coef_evaluation=row['coefEvaluation'],
                         git_demande=row['gitDemande'],
                         ressource=row['idRessource']
@@ -80,6 +79,7 @@ def loaddb(filename):
                 for row in rows:
                     res = Ressource(
                         nom_ressource=row['nomRessource'],
+                        promo_cible=row['promoCible'],
                         est_sae=row['estSAE'],
                         est_en_groupe=row['estEnGroupe'],
                         semsestre_ressource=row['semestreRessource']
