@@ -23,6 +23,11 @@ def envoi_git():
     form_lien_git = FormLienGit()
     return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="")
 
+@app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/")
+def rejoindre_groupe(id_etudiant):
+    form_rejoindre_un_groupe = RejoindreUnGroupeForm()
+    return render_template("rejoindre_un_groupe.html", form=form_rejoindre_un_groupe, title="Rejoindre un groupe", subtitle="")
+
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
 def notes_par_competences(id_etudiant):
     etudiant = session.get(Etudiant, id_etudiant)
@@ -31,16 +36,16 @@ def notes_par_competences(id_etudiant):
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
-    lesEvaluation = session.query(Evaluation).all()
-    evaluations = [e for e in lesEvaluation if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    les_evaluations = session.query(Evaluation).all()
+    evaluations = [e for e in les_evaluations if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
     non_sae = [e for e in evaluations if e.get_ressource().est_sae == False]
     sae = [e for e in evaluations if e.get_ressource().est_sae == True]
     return render_template("dernieres_notes.html",eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 def notes_par_ressource(id_etudiant):
-    lesRessources = session.query(Ressource).all()
-    return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
+    les_ressources = session.query(Ressource).all()
+    return render_template("notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
 
 @app.route("/auto-eval/")
