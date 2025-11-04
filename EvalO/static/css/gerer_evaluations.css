@@ -12,7 +12,7 @@ i{
     font-weight: bold;
 }
 
-.btns-gestion-evaluations{
+.btns-gestion-evaluations {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -20,7 +20,7 @@ i{
     margin-top: 40px;
 }
 
-.btns-gestion-evaluations button{
+.btn-lien {
     display: block;
     background-color: #ac8da5;
     color: white;
@@ -31,12 +31,13 @@ i{
     font-weight: bold;
     cursor: pointer;
     width: 300px;
+    text-align: center;
+    text-decoration: none;
 }
 
-.btns-gestion-evaluations a {
-    text-decoration: none;
-    color: inherit;
-    display: block;
-    width: 100%;
-    height: 100%;
+.btn-lien:hover {
+    background-color: #9a7c93;
+    transform: scale(1.02);
+    transition: 0.2s ease;
 }
+
