@@ -4,14 +4,11 @@ COMPETENCE:
   - nomCompetence: "Communication"
 
 APPRENTISSAGE:
-  - numApprentissage: "AC1.01"
-    descriptionApprentissage: "Utiliser un framework web moderne"
+  - descriptionApprentissage: "Utiliser un framework web moderne"
     numCompetence: 1
-  - numApprentissage: "AC2.03"
-    descriptionApprentissage: "Collaborer sur un projet en équipe"
+  - descriptionApprentissage: "Collaborer sur un projet en équipe"
     numCompetence: 1
-  - numApprentissage: "AC3.11"
-    descriptionApprentissage: "Présenter un projet à l’oral"
+  - descriptionApprentissage: "Présenter un projet à l’oral"
     numCompetence: 3
 
 RESSOURCE:
@@ -83,7 +80,15 @@ ENSEIGNANT:
 
 GROUPE:
   - nomGroupe: "Groupe A"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 1
+    lienGithub: "https://github.com/groupeA/flask-project"
+    noteGroupe: 12.0
   - nomGroupe: "Groupe B"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 1
+    lienGithub: "https://github.com/groupeB/webapp-sae"
+    noteGroupe: 13.0
 
 CRITERE:
   - numEvaluation: 1
@@ -269,9 +274,12 @@ RECEVOIR:
   - numEvaluation: 1
     idEtudiant: 1
     noteFinale: 16.5
+    feedback: "bien"
   - numEvaluation: 1
     idEtudiant: 2
     noteFinale: 14.0
+    feedback: "peut mieux faire"
   - numEvaluation: 3
     idEtudiant: 3
     noteFinale: 18.0
+    feedback: "t'est un ouf toi"
