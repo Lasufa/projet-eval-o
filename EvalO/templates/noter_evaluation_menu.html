@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block main %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
+<div class="container-btn-promo">
+    <button>BUT-1</button>
+    <button>BUT-2</button>
+    <button>BUT-3</button>
+</div>
+
+<div class="container-ressource">
+    {% for r in ressources %}
+    <div class="title-block">{{r.nom_ressource}}</div>
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Evaluation</th>
+                <th>action disponible</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in r.relation_evaluation %}
+            <tr>
+                {% if e.promo_cible == promo_cible %}
+                <td> {{e.nom_evaluation}}</td>
+                <td><a href="">voir les élèves inscrits</a></td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+</div>
+    
+
+
+{% endblock %}
