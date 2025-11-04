@@ -252,16 +252,6 @@ OBTENIR_TOTAL:
     noteEtu: 18.0
     noteAutoEvaluation: 17.5
 
-OBTENIR_TOTAL_GROUPE:
-  - numEvaluation: 4
-    idGroupe: 1
-    noteGroupe: 15.5
-    nbEtuMaxGroupe: 2
-  - numEvaluation: 3
-    idGroupe: 2
-    noteGroupe: 17.5
-    nbEtuMaxGroupe: 4
-
 APPARTENIR:
   - idEtudiant: 1
     idGroupe: 1
