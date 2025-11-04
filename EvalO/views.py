@@ -70,4 +70,5 @@ def creer_evaluation():
 @app.route("/etudiant/<int:id_etudiant>/note_par_sae/")
 def notes_par_sae(id_etudiant):
     les_sae = session.query(Ressource).all()
-    return render_template("notes_par_sae.html", ressources=les_sae, id_etudiant=id_etudiant, subtitle="", )
+    etudiant = session.get(Etudiant, id_etudiant)
+    return render_template("notes_par_sae.html", ressources=les_sae, etudiant=etudiant, subtitle="",)
