@@ -28,15 +28,24 @@ def envoi_git():
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
-    lesEvaluation = session.query(Evaluation).all()
-    evaluations = [e for e in lesEvaluation if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
-    non_sae = [e for e in evaluations if e.get_ressource().est_sae == False]
-    sae = [e for e in evaluations if e.get_ressource().est_sae == True]
+
+    lesEvaluation = session.query(Evaluation).filter_by().all()
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    list_evals_bonne_annee = []
+    for e in lesEvaluation:
+        ressource = e.get_ressource()
+        if ressource.promo_cible == etudiant.annee_but:
+            list_evals_bonne_annee.append(e)
+    evaluations = [e for e in list_evals_bonne_annee if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
+    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
     return render_template("dernieres_notes.html",eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 def notes_par_ressource(id_etudiant):
-    lesRessources = session.query(Ressource).all()
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    annee_but = etudiant.annee_but
+    lesRessources = session.query(Ressource).filter_by(promo_cible = annee_but).all()
     return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
 
@@ -46,9 +55,9 @@ def creer_evaluation_menu(promo_cible):
     return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible)
 
 
-@app.route ('/creer-evaluation/', methods =("POST" ,))
-def insert_eval_simple():
-    unForm = CreerEvaluationForm()
+@app.route ('/creer-evaluation/<int:promo_cible>', methods =("POST" ,))
+def insert_eval_simple(promo_cible):
+    unForm = CreerEvaluationForm(promo_cible)
     if unForm.validate_on_submit():
         try :
             insertedEvaluation = Evaluation(nom_evaluation=unForm.nom_evaluation.data,
@@ -66,7 +75,7 @@ def insert_eval_simple():
             flash("Erreur lors de l'insertion de l'évaluation : " + str(e), "danger")
 
         return redirect(url_for('main_professeur'))
-    return render_template("creer_eval_simple.html", form=unForm)
+    return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=unForm, promo_cible=promo_cible)
 
 @app.route("/auto-eval/")
 def auto_eval():
