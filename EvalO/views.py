@@ -1,10 +1,16 @@
 from .app import app, session
 from EvalO.forms import AutoEvalForm, FeedbackForm
 from EvalO.model import *
+from EvalO.tools import *
 
 from flask import render_template, request
 
 from .forms import *
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
+
+
+
 
 
 @app.route("/")
@@ -22,6 +28,20 @@ def notes_par_competences(id_etudiant):
     etudiant = session.get(Etudiant, id_etudiant)
     les_competences = session.query(Competence).all()
     return render_template("notes_par_competences.html", etudiant=etudiant, competences=les_competences, title="Notes par compétences", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
+def dernieres_notes(id_etudiant):
+    lesEvaluation = session.query(Evaluation).all()
+    evaluations = [e for e in lesEvaluation if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [e for e in evaluations if e.get_ressource().est_sae == False]
+    sae = [e for e in evaluations if e.get_ressource().est_sae == True]
+    return render_template("dernieres_notes.html",eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
+def notes_par_ressource(id_etudiant):
+    lesRessources = session.query(Ressource).all()
+    return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
+
 
 @app.route("/auto-eval/")
 def auto_eval():

@@ -2,7 +2,8 @@ from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-
+from EvalO.app import session
+from EvalO.model.ressource import Ressource
 
 class Evaluation(db.Model):
 
@@ -37,36 +38,8 @@ class Evaluation(db.Model):
     def __repr__(self) -> str:
         return '<Evaluation (%d) %s>' % (self.num_evaluation, self.nom_evaluation)
 
-    def moyenne_promo(self) -> float:
-        somme_notes = 0
-        nb_notes = len(self.notes)
-        for note in self.notes:
-            somme_notes += note
-        return somme_notes / nb_notes
-    
-    def get_num_evaluation(self):
-        return self.num_evaluation
-    
-    def get_nom_evaluation(self):
-        return self.nom_evaluation
-    
-    def get_description_evaluation(self):
-        return self.description_evaluation
-    
-    def get_date_creation(self):
-        return self.date_creation
-    
-    def get_promo_cible(self):
-        return self.promo_cible
-    
-    def get_coef_evaluation(self):
-        return self.coef_evaluation
-    
-    def get_git_demande(self):
-        return self.git_demande
-    
     def get_ressource(self):
-        return self.ressource
+        return session.query(Ressource).filter_by(id_ressource=self.ressource).first()
 
     def min_promo(self) -> float:
         return min(self.notes)

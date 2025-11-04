@@ -1,0 +1,78 @@
+{% extends "base.html"%}
+{% block main%}
+    <div class="title-block">Dernières Evaluation</div>
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Evaluation</th>
+                <th>Note Eleve</th>
+                <th>Moyenne</th>
+                <th>action disponible</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ens in eval_non_sae%}
+            <tr> 
+                <td>{{ ens.nom_evaluation }}</td>
+                <td>
+                    {% set ns = namespace(found=False) %}
+                    {% for rr in ens.relation_recevoir %}
+                        {%if rr.id_etudiant == id_etudiant%}
+                        {% set ns.found = True %}
+                        <strong>{{ rr.note_finale }}</strong>
+                        {% endif %}
+                    {% endfor %}
+                    {% if ns.found == False %}
+                    <strong>~</strong>
+                    {% endif %}
+                </td>
+                <td></td>
+                <td>
+                    {% if ns.found == True %}
+                    <a href="" class="btn btn-violet">Statistique</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="title-block">Dernières SAE</div>
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Evaluation</th>
+                <th>Note Eleve</th>
+                <th>Moyenne</th>
+                <th>action disponible</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ens in eval_sae%}
+            <tr> 
+                <td>{{ ens.nom_evaluation }}</td>
+                <td>
+                    {% set ns = namespace(found=False) %}
+                    {% for rot in ens.relation_obtenir_total %}
+                        {%if rot.id_etudiant == id_etudiant%}
+                        {% set ns.found = True %}
+                        <strong>{{ rot.note_etu }}</strong>
+                        {% endif %}
+                    {% endfor %}
+                    {% if ns.found == False %}
+                    <strong>~</strong>
+                    {% endif %}
+                </td>
+                <td></td>
+                <td>
+                    {% if ns.found == True %}
+                    <a href="" class="btn btn-violet">Statistique</a>
+                    <a href="" class="btn btn-blanc">afficher barème</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+{% endblock %}
