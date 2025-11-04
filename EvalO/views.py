@@ -1,9 +1,9 @@
-from .app import app, session
-from EvalO.forms import AutoEvalForm, FeedbackForm
+from .app import app, session, db
+from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluationForm
 from EvalO.model import *
 from EvalO.tools import *
 
-from flask import render_template, request
+from flask import render_template, request, redirect, url_for, flash
 
 from .forms import *
 from datetime import datetime
@@ -39,6 +39,34 @@ def notes_par_ressource(id_etudiant):
     lesRessources = session.query(Ressource).all()
     return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
+
+@app.route("/professeur/creer-evaluation/<int:promo_cible>/")
+def creer_evaluation_menu(promo_cible):
+    form = CreerEvaluationForm(promo_cible)
+    return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible)
+
+
+@app.route ('/creer-evaluation/', methods =("POST" ,))
+def insert_eval_simple():
+    unForm = CreerEvaluationForm()
+    if unForm.validate_on_submit():
+        try :
+            insertedEvaluation = Evaluation(nom_evaluation=unForm.nom_evaluation.data,
+                                   coef_evaluation=unForm.coef_evaluation.data,
+                                   ressource=unForm.combo_box_ressource.data,
+                                   description_evaluation="",
+                                   date_creation=str(datetime.now().date()),
+                                   git_demande=False)
+            db.session.add(insertedEvaluation)
+            db.session.commit()
+            flash("Opération réussie.", "success")
+
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion de l'évaluation : " + str(e), "danger")
+
+        return redirect(url_for('main_professeur'))
+    return render_template("creer_eval_simple.html", form=unForm)
 
 @app.route("/auto-eval/")
 def auto_eval():
