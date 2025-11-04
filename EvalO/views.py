@@ -72,3 +72,8 @@ def feedback():
 @app.route("/professeur/evaluation/creer/")
 def creer_evaluation():
     return render_template("creer_evaluation.html", professeur="Cricri", title="Gérer les Evaluations", subtitle="Créer une évaluation")
+
+@app.route("/etudiant/<int:id_etudiant>/note_par_sae/")
+def notes_par_sae(id_etudiant):
+    les_sae = session.query(Ressource).all()
+    return render_template("notes_par_sae.html", ressources=les_sae, id_etudiant=id_etudiant, subtitle="", )
