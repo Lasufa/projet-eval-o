@@ -16,7 +16,9 @@ class Recevoir(db.Model):
     relation_etudiant = relationship("Etudiant", back_populates="relation_recevoir")
     relation_evaluation = relationship("Evaluation", back_populates="relation_recevoir")
 
-    def __init__(self, note_finale: float = None, feedback: str = None) -> None:
+    def __init__(self, id_etudiant : int, num_evaluation : int , note_finale: float = None, feedback: str = None) -> None:
+        self.id_etudiant = id_etudiant
+        self.num_evaluation = num_evaluation
         self.note_finale = note_finale
         self.feedback = feedback
 

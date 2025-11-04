@@ -122,7 +122,7 @@ def loaddb(filename):
                     db.session.commit()
             case 'OBTENIR_TOTAL':
                 for row in rows:
-                    obt = Obtenir_total(
+                    obt = ObtenirTotal(
                         id_etudiant=row['idEtudiant'],
                         id_evaluation=row['numEvaluation'],
                         note_etu=row['noteEtu'],
@@ -154,9 +154,9 @@ def loaddb(filename):
             case 'RECEVOIR':
                 for row in rows:
                     rec = Recevoir(
-                        id_etuidant=row['idEtudiant'],
+                        id_etudiant=row['idEtudiant'],
                         num_evaluation=row['numEvaluation'],
-                        noteFinale=row['noteFinale'],
+                        note_finale=row['noteFinale'],
                         feedback=row['feedback']
                     )
                     db.session.add(rec)

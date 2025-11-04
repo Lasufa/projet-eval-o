@@ -6,7 +6,7 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 class ObtenirLivrable(db.Model):
     id_etudiant = db.Column(db.Integer, ForeignKey("etudiant.id_etudiant"), primary_key=True)
     note_livrable_etudiant = db.Column(db.Float)
-    id_livrable = db.Column(db.Integer, db.ForeignKey("livrable.nom_livrable"), primary_key=True)
+    id_livrable = db.Column(db.Integer, db.ForeignKey("livrable.id_livrable"), primary_key=True)
     
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_livrable")
     relation_livrable = relationship("Livrable", back_populates="relation_obtenir_livrable")
