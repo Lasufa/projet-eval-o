@@ -8,10 +8,10 @@ class Groupe(db.Model):
 
     __tablename__ = 'groupe'
 
-    id_groupe = db.Column(db.Integer, primary_key=True)
+    id_groupe = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_groupe = db.Column(db.String(30))
-    note_groupe = db.Column(db.Float)
-    nb_etu_max_groupe = db.Column(db.Integer)
+    note_groupe = db.Column(db.Float, default=None)
+    nb_etu_max_groupe = db.Column(db.Integer, default=3)
     lien_git = db.Column(db.String(100), default=None)
     num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'))
 
@@ -21,11 +21,12 @@ class Groupe(db.Model):
     relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_groupe")
     relation_obtenir_livrable_groupe = relationship("ObtenirLivrableGroupe", back_populates="relation_groupe")
 
-    def __init__(self, nom_groupe : str, note_groupe : float, nb_etu_max_groupe : int, num_evaluation : int):
+    def __init__(self, nom_groupe : str, nb_etu_max_groupe :int, num_evaluation :str, lien_git: str=None, note_groupe: float = None):
         self.nom_groupe = nom_groupe
         self.note_groupe = note_groupe
         self.nb_etu_max_groupe = nb_etu_max_groupe
         self.num_evaluation = num_evaluation
+        self.lien_git = lien_git
 
     def bd_to_grille_groupe(self) -> GrilleInfo:
         pass

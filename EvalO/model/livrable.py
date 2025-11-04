@@ -2,13 +2,22 @@ from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from sqlalchemy.orm import Session
+
+
+def autoincrement_livrable():
+    session = Session(db.engine)
+    for i in range(1000):
+        livrable = session.query(Livrable).filter_by(id_livrable=i).first()
+        if not livrable:
+            return i
 
 
 class Livrable(db.Model):
 
     __tablename__ = 'livrable'
 
-    nom_livrable = db.Column(db.String(30), primary_key=True)
+    id_livrable = db.Column(db.Integer, primary_key=True)
     description_livrable = db.Column(db.String(100))
     bareme_livrable = db.Column(db.Float)
 
@@ -20,8 +29,8 @@ class Livrable(db.Model):
 
 
 
-    def __init__(self, nom_livrable: str, description_livrable: str, bareme_livrable: float, num_evaluation: int):
-        self.nom_livrable = nom_livrable
+    def __init__(self, description_livrable: str, bareme_livrable: float, num_evaluation: int) -> None:
+        self.id_livrable = autoincrement_livrable()
         self.description_livrable = description_livrable
         self.bareme_livrable = bareme_livrable
         self.num_evaluation = num_evaluation

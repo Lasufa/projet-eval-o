@@ -8,7 +8,7 @@ class Etudiant(db.Model):
 
     __tablename__ = 'etudiant'
 
-    id_etudiant = db.Column(db.Integer, primary_key=True)
+    id_etudiant = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_etudiant = db.Column(db.String(30))
     prenom_etudiant = db.Column(db.String(30))
     annee_but = db.Column(db.Integer)
