@@ -1,6 +1,14 @@
 {% extends "base.html" %}
 {% block main %}
 
+ <div class="container-profil">
+        <section class="icon-profil">
+            <i class="fa-solid fa-user"></i>
+        </section>
+        <section class="infos-profil">
+            <p>{{ etudiant.prenom_etudiant }} {{ etudiant.nom_etudiant }}</p>
+            <p>BUT {{ etudiant.annee_but }}</p>
+        </section>
 {% for r in ressources%}
     {%if r.est_sae == True%}
         <div class="title-block">{{r.nom_ressource}}</div>
