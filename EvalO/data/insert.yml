@@ -13,18 +13,22 @@ APPRENTISSAGE:
 
 RESSOURCE:
   - nomRessource: "R3.01 Dev Web"
+    promoCible: 1
     estSAE: false
     estEnGroupe: false
     semestreRessource: 3
   - nomRessource: "R1.01 Initiation au développement"
+    promoCible: 2
     estSAE: false
     estEnGroupe: false
     semestreRessource: 1
   - nomRessource: "SAE Mobile"
+    promoCible: 3
     estSAE: true
     estEnGroupe: true
     semestreRessource: 4
   - nomRessource: "SAE Web"
+    promoCible: 2
     estSAE: true
     estEnGroupe: false
     semestreRessource: 3
@@ -33,28 +37,24 @@ EVALUATION:
   - nomEvaluation: "Eval Flask"
     descriptionEvaluation: "Projet web avec Flask"
     dateCreation: "2025-05-10"
-    promoCible: 1
     coefEvaluation: 1.0
     gitDemande: false
     idRessource: 1
   - nomEvaluation: "Eval Agile"
     descriptionEvaluation: "Rapport Scrum"
     dateCreation: "2025-06-01"
-    promoCible: 2
     coefEvaluation: 1.5
     gitDemande: false
     idRessource: 2
   - nomEvaluation: "SAE Mobile1"
     descriptionEvaluation: "Application complète"
     dateCreation: "2025-07-15"
-    promoCible: 3
     coefEvaluation: 2.0
     gitDemande: true
     idRessource: 3
   - nomEvaluation: "SAE Mobile2"
     descriptionEvaluation: "Décrypter des messages"
     dateCreation: "2025-08-12"
-    promoCible: 2
     coefEvaluation: 3.5
     gitDemande: true
     idRessource: 3

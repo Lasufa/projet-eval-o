@@ -1,5 +1,6 @@
-from .app import app
+from .app import app, session
 from EvalO.forms import AutoEvalForm, FeedbackForm
+from EvalO.model import *
 
 from flask import render_template, request
 
@@ -29,6 +30,13 @@ def auto_eval():
 def main_professeur():
     return render_template("gerer_evaluations.html", professeur="Cricri", title="Gérer les évaluations", subtitle="")
 
+
+@app.route("/professeur/noter-evaluation/<int:promo_cible>")
+def noter_evaluation_menu(promo_cible):
+    lesRessources = session.query(Ressource).all()
+    for ress in lesRessources:
+        print(ress)
+    return render_template("noter_evaluation_menu.html", ressources=lesRessources, title="Noter une évaluation", subtitle="Choisir une evaluation", promo_cible=promo_cible)
 
 @app.route("/feedback/")
 def feedback():

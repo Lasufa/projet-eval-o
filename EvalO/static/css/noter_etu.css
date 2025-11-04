@@ -1,0 +1,29 @@
+
+
+.container-btn-promo {
+    display: flex;
+    justify-content: space-between;
+}
+
+.title-block {
+    text-align: center;
+    margin-bottom: 20px;
+    color: white;
+    background-color : #98269c;
+}
+
+.btn-promo {
+    background-color: #c17eca;
+    color: white;
+    border-radius: 10%;
+    margin-top: 5px;
+}
+
+.btn-violet {
+    background-color: #98269c;
+    color: white;
+    border-color: white;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
