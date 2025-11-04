@@ -1,13 +1,18 @@
 from .app import app, session
 from EvalO.forms import AutoEvalForm, FeedbackForm
 from EvalO.model import *
+from EvalO.tools import *
 
 from flask import render_template, request
 
 from .forms import *
+from datetime import datetime
+from dateutil.relativedelta import relativedelta
 
 
-@app.route("/")
+
+
+
 @app.route("/index")
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
@@ -16,6 +21,15 @@ def hello_world():
 def envoi_git():
     form_lien_git = FormLienGit()
     return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="")
+
+
+@app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
+def dernieres_notes(id_etudiant):
+    lesEvaluation = session.query(Evaluation).all()
+    [e for e in lesEvaluation if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    return render_template("dernieres_notes.html", evaluations=lesEvaluation, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
+
+
 
 
 @app.route("/auto-eval/")
