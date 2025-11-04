@@ -15,3 +15,6 @@ class AutoEvalForm(FlaskForm):
 class FeedbackForm(FlaskForm):
     feedback = TextAreaField('Votre feedback', validators=[DataRequired()],
                              render_kw={"class": "form-control", "rows": 6, "placeholder": "Écrivez votre feedback..."})
+
+class RejoindreUnGroupeForm(FlaskForm):
+    nom_groupe = StringField('Nom de groupe', validators=[DataRequired()])

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block main %}
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+    <div class="container-profil">
+        <section class="icon-profil">
+            <i class="fa-solid fa-user"></i>
+        </section>
+        <section class="infos-profil">
+            <p>Ping Pong</p>
+            <p>2ème année de BUT</p>
+        </section>
+    </div>
+    <p>Rechercher un groupe existant</p>
+    {{ form.nom_groupe.label }}
+    {{ form.nom_groupe(size =150, class_="form-control") }}
+    <div class="container-btn">
+        <button>Rechercher le groupe</button>
+    </div>
+    <p>Créer un nouveau groupe</p>
+    <div class="container-btn">
+        <button>Créer le groupe</button>
+    </div>
+
+{% endblock %}
