@@ -13,6 +13,9 @@ from dateutil.relativedelta import relativedelta
 
 
 
+@app.route("/")
+
+
 @app.route("/index")
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
@@ -26,8 +29,10 @@ def envoi_git():
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
     lesEvaluation = session.query(Evaluation).all()
-    [e for e in lesEvaluation if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
-    return render_template("dernieres_notes.html", evaluations=lesEvaluation, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
+    evaluations = [e for e in lesEvaluation if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [e for e in evaluations if e.get_ressource().est_sae == False]
+    sae = [e for e in evaluations if e.get_ressource().est_sae == True]
+    return render_template("dernieres_notes.html",eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
 
 
 
