@@ -12,7 +12,6 @@ class Evaluation(db.Model):
     nom_evaluation = db.Column(db.String(20))
     description_evaluation = db.Column(db.String(100))
     date_creation = db.Column(db.String(20))
-    promo_cible = db.Column(db.Integer)
     coef_evaluation = db.Column(db.Integer)
     git_demande = db.Column(db.Boolean)
     ressource = db.Column(db.Integer, ForeignKey('ressource.id_ressource'))
@@ -27,11 +26,10 @@ class Evaluation(db.Model):
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
-    def __init__(self, nom_evaluation : str, description_evaluation : str, date_creation: str, promo_cible : int, coef_evaluation : int, git_demande : bool, ressource : int):
+    def __init__(self, nom_evaluation : str, description_evaluation : str, date_creation: str, coef_evaluation : int, git_demande : bool, ressource : int):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
         self.date_creation = date_creation
-        self.promo_cible = promo_cible
         self.coef_evaluation = coef_evaluation
         self.git_demande = git_demande
         self.ressource = ressource
@@ -45,6 +43,30 @@ class Evaluation(db.Model):
         for note in self.notes:
             somme_notes += note
         return somme_notes / nb_notes
+    
+    def get_num_evaluation(self):
+        return self.num_evaluation
+    
+    def get_nom_evaluation(self):
+        return self.nom_evaluation
+    
+    def get_description_evaluation(self):
+        return self.description_evaluation
+    
+    def get_date_creation(self):
+        return self.date_creation
+    
+    def get_promo_cible(self):
+        return self.promo_cible
+    
+    def get_coef_evaluation(self):
+        return self.coef_evaluation
+    
+    def get_git_demande(self):
+        return self.git_demande
+    
+    def get_ressource(self):
+        return self.ressource
 
     def min_promo(self) -> float:
         return min(self.notes)
