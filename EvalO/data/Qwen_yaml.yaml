@@ -454,27 +454,83 @@ APPARTENIR:
     idGroupe: 4
 
 RECEVOIR:
-  - numEvaluation: 1
+  - numEvaluation: 2
     idEtudiant: 1
-    noteFinale: 16.5
-    feedback: "bien"
-  - numEvaluation: 1
-    idEtudiant: 2
-    noteFinale: 14.0
-    feedback: "peut mieux faire"
-  - numEvaluation: 3
+    noteFinale: 15.0
+    feedback: "bonne initiative"
+  - numEvaluation: 2
     idEtudiant: 3
-    noteFinale: 18.0
-    feedback: "t'est un ouf toi"
-  - numEvaluation: 5
-    idEtudiant: 6
-    noteFinale: 19.0
-    feedback: "excellent travail en sécurité"
-  - numEvaluation: 6
+    noteFinale: 17.5
+    feedback: "très clair dans les explications"
+  - numEvaluation: 3
+    idEtudiant: 2
+    noteFinale: 13.5
+    feedback: "à approfondir pour la prochaine"
+  - numEvaluation: 4
     idEtudiant: 4
-    noteFinale: 16.0
-    feedback: "bonne maîtrise des jointures"
-  - numEvaluation: 7
+    noteFinale: 16.5
+    feedback: "bonne gestion des erreurs"
+  - numEvaluation: 4
     idEtudiant: 5
+    noteFinale: 18.0
+    feedback: "code propre et efficace"
+  - numEvaluation: 5
+    idEtudiant: 1
+    noteFinale: 17.0
+    feedback: "bien structuré"
+  - numEvaluation: 5
+    idEtudiant: 2
+    noteFinale: 15.5
+    feedback: "progrès notables"
+  - numEvaluation: 6
+    idEtudiant: 1
+    noteFinale: 19.0
+    feedback: "excellente documentation"
+  - numEvaluation: 6
+    idEtudiant: 2
+    noteFinale: 14.5
+    feedback: "relire les consignes attentivement"
+  - numEvaluation: 6
+    idEtudiant: 5
+    noteFinale: 20.0
+    feedback: "parfait, sans faute !"
+  - numEvaluation: 7
+    idEtudiant: 1
+    noteFinale: 20.0
+    feedback: "innovation remarquable, bonus mérité"
+  - numEvaluation: 7
+    idEtudiant: 2
+    noteFinale: 18.5
+    feedback: "très bonne autonomie"
+  - numEvaluation: 7
+    idEtudiant: 3
+    noteFinale: 19.5
+    feedback: "solution élégante"
+  - numEvaluation: 8
+    idEtudiant: 6
+    noteFinale: 17.0
+    feedback: "bonne gestion du temps"
+  - numEvaluation: 8
+    idEtudiant: 4
+    noteFinale: 15.0
+    feedback: "à revoir sur les requêtes complexes"
+  - numEvaluation: 9
+    idEtudiant: 3
+    noteFinale: 20.0
+    feedback: "maîtrise totale du sujet"
+  - numEvaluation: 9
+    idEtudiant: 1
+    noteFinale: 18.0
+    feedback: "très bon raisonnement"
+  - numEvaluation: 10
+    idEtudiant: 2
+    noteFinale: 16.0
+    feedback: "solide, mais manque de créativité"
+  - numEvaluation: 10
+    idEtudiant: 5
+    noteFinale: 19.0
+    feedback: "travail soigné et complet"
+  - numEvaluation: 10
+    idEtudiant: 6
     noteFinale: 21.0
-    feedback: "déploiement pro, bravo !"
+    feedback: "dépasse les attentes, bravo !"

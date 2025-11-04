@@ -16,10 +16,10 @@
                 <td>{{ ens.nom_evaluation }}</td>
                 <td>
                     {% set ns = namespace(found=False) %}
-                    {% for rot in ens.relation_obtenir_total %}
-                        {%if rot.id_etudiant == id_etudiant%}
+                    {% for rr in ens.relation_recevoir %}
+                        {%if rr.id_etudiant == id_etudiant%}
                         {% set ns.found = True %}
-                        <strong>{{ rot.note_etu }}</strong>
+                        <strong>{{ rr.note_finale }}</strong>
                         {% endif %}
                     {% endfor %}
                     {% if ns.found == False %}

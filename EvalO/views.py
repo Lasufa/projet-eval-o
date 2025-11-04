@@ -34,7 +34,10 @@ def dernieres_notes(id_etudiant):
     sae = [e for e in evaluations if e.get_ressource().est_sae == True]
     return render_template("dernieres_notes.html",eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
 
-
+@app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
+def notes_par_ressource(id_etudiant):
+    lesRessources = session.query(Ressource).all()
+    return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
 
 @app.route("/auto-eval/")
