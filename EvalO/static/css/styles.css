@@ -42,3 +42,24 @@ footer {
     color: #fff;
     width: 100%;
 }
+
+.btn-default-lien {
+    display: block;
+    background-color: #ac8da5;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 300px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn-default-lien:hover {
+    background-color: #9a7c93;
+    transform: scale(1.02);
+    transition: 0.2s ease;
+}

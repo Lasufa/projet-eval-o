@@ -161,8 +161,60 @@ def loaddb(filename):
                     )
                     db.session.add(rec)
                     db.session.commit()
-                
-
+            case 'OBTENIR_CRITERE':
+                for row in rows:
+                    obtc = ObtenirCritere(
+                        id_etudiant=row['idEtudiant'],
+                        id_critere=row['idCritere'],
+                        note_critere_etudiant=row['noteCritere']
+                    )
+                    db.session.add(obtc)
+                    db.session.commit()
+            case 'OBTENIR_BONUS':
+                for row in rows:
+                    obtb = ObtenirBonus(
+                        id_etudiant=row['idEtudiant'],
+                        id_bonus=row['idBonus'],
+                        note_bonus_etudiant=row['noteBonus']
+                    )
+                    db.session.add(obtb)
+                    db.session.commit()
+            case 'OBTENIR_LIVRABLE':
+                for row in rows:
+                    obtl = ObtenirLivrable(
+                        id_etudiant=row['idEtudiant'],
+                        id_livrable=row['idLivrable'],
+                        note_livrable_etudiant=row['noteLivrable']
+                    )
+                    db.session.add(obtl)
+                    db.session.commit()
+            case 'OBTENIR_LIVRABLE_GROUPE':
+                for row in rows:
+                    obtlg = ObtenirLivrableGroupe(
+                        id_groupe=row['idGroupe'],
+                        id_livrable=row['idLivrable'],
+                        note_livrable_groupe=row['noteLivrableGroupe']
+                    )
+                    db.session.add(obtlg)
+                    db.session.commit()
+            case 'OBTENIR_CRITERE_GROUPE':
+                for row in rows:
+                    obtcg = ObtenirCritereGroupe(
+                        id_groupe=row['idGroupe'],
+                        id_critere=row['idCritere'],
+                        note_critere_groupe=row['noteCritereGroupe']
+                    )
+                    db.session.add(obtcg)
+                    db.session.commit()
+            case 'OBTENIR_BONUS_GROUPE':
+                for row in rows:
+                    obtbg = ObtenirBonusGroupe(
+                        id_groupe=row['idGroupe'],
+                        id_bonus=row['idBonus'],
+                        note_bonus_groupe=row['noteBonusGroupe']
+                    )
+                    db.session.add(obtbg)
+                    db.session.commit()
     db.session.commit()
 
     lg.warning('Database initialized!')
