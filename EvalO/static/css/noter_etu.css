@@ -1,0 +1,13 @@
+
+
+.container-btn-promo {
+    display: flex;
+    justify-content: space-between;
+}
+
+.btn-promo {
+    background-color: #c17eca;
+    color: white;
+    border-radius: 10%;
+    margin-top: 5px;
+}
