@@ -26,7 +26,8 @@ def envoi_git():
 @app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/")
 def rejoindre_groupe(id_etudiant):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm()
-    return render_template("rejoindre_un_groupe.html", form=form_rejoindre_un_groupe, title="Rejoindre un groupe", subtitle="")
+    etudiant = session.get(Etudiant, id_etudiant)
+    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe, title="Rejoindre un groupe", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
 def notes_par_competences(id_etudiant):
