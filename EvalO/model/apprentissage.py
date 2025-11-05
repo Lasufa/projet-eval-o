@@ -1,4 +1,3 @@
-from EvalO.model.critere import Critere
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
@@ -15,11 +14,11 @@ class Apprentissage(db.Model):
     relation_competence = relationship("Competence", back_populates="relation_apprentissage")
     relation_critere = relationship("Critere", back_populates="relation_apprentissage")
 
-    def __init__(self, desc_apprentissage: str, num_competence : str):
+    def __init__(self, desc_apprentissage: str, num_competence : int):
         self.desc_apprentissage = desc_apprentissage
         self.num_competence = num_competence
 
-    def ajouter_critere(self, critere: Critere) -> None:
+    def ajouter_critere(self, critere) -> None:
         self.criteres.append(critere)
 
     def retirer_critere(self, index: int) -> None:
@@ -28,3 +27,8 @@ class Apprentissage(db.Model):
     def __repr__(self) -> str:
         return "<Apprentissage (%s) %s>" % (self.num_apprentissage, self.desc_apprentissage)
 
+    def get_num_competence(self):
+        return self.num_competence
+
+    def get_num_apprentissage(self):
+        return self.num_apprentissage

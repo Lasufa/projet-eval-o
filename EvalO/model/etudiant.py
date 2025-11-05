@@ -1,7 +1,10 @@
-from ..app import db
+from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from EvalO.model.evaluation import Evaluation
+from EvalO.model.ressource import Ressource
+from EvalO.model.competence import Competence
 
 
 class Etudiant(db.Model):
@@ -44,3 +47,41 @@ class Etudiant(db.Model):
 
     def get_annee_but(self) -> int:
         return self.annee_but
+
+    def get_notes_evaluations_ressource(self, id_ressource: int) -> dict[Evaluation, float]:
+        evaluations={}
+        for reception_note in self.relation_recevoir:
+            evaluation=Evaluation.query.get(reception_note.get_num_evaluation())
+            if evaluation.get_ressource()==id_ressource and evaluation.est_note():
+                evaluations[evaluation]=reception_note.get_note_finale()
+        return evaluations
+
+    def moyenne_ressource(self, ressource: Ressource) -> float:
+        evaluations_ressource=self.get_notes_evaluations_ressource(ressource.get_id_ressource())
+        somme_coefs=0
+        notes=0
+        for evaluation in evaluations_ressource:
+            notes+=(evaluations_ressource[evaluation]*evaluation.get_coef())
+            somme_coefs+=evaluation.get_coef()
+        return notes/somme_coefs
+
+    def moyenne_competence(self, competence: Competence) -> float:
+        ressources_competence=competence.get_ressources()
+        moyennes_ressources={} # dict[Ressource, tuple[note_ressource, coef_ressource]]
+        for ressource in ressources_competence:
+            moyennes_ressources[ressource]=(self.moyenne_ressource(ressource), ressource.get_coef_ressource(competence.get_num_competence()))
+
+        somme_coefs=0
+        notes=0
+        for moyenne in moyennes_ressources.values():
+            notes+=moyenne[0]*moyenne[1]
+            somme_coefs+=moyenne[1]
+        return notes/somme_coefs
+
+    def moyenne_generale(self):
+        competences_but=Competence.query.all()
+        notes=0
+        nb_notes=len(competences_but)
+        for competence in competences_but:
+            notes+=self.moyenne_competence(competence)
+        return notes/nb_notes

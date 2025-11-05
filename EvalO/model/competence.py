@@ -2,6 +2,7 @@ from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from EvalO.model.ressource import Ressource
 
 
 class Competence(db.Model):
@@ -20,8 +21,11 @@ class Competence(db.Model):
     def __repr__(self) -> str:
         return "<Compétence (%d) %s>" % (self.num_competence, self.nom_competence)
 
-    def ressource_associes(self) -> list:
-        pass
+    def get_num_competence(self):
+        return self.num_competence
 
-    def coefficient_ressource(self, ressource) -> float:
-        pass
+    def get_ressources(self) -> list[Ressource]:
+        ressources=[]
+        for possede_ressources in self.relation_posseder:
+            ressources.append(Ressource.query.get(possede_ressources.get_id_ressource()))
+        return ressources

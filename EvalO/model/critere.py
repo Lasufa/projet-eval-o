@@ -3,6 +3,8 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from sqlalchemy.orm import Session
+from EvalO.model.apprentissage import Apprentissage
+from EvalO.model.competence import Competence
 
 
 def autoincrement_critere():
@@ -38,3 +40,12 @@ class Critere(db.Model):
 
     def __repr__(self) -> str:
         return "<Critere (%d) %s>" % (self.id_critere, self.nom_critere)
+
+    def get_relation_obtenir_critere_etudiant(self):
+        return self.relation_obtenir_critere
+
+    def get_relation_obtenir_critere_groupe(self):
+        return self.relation_obtenir_critere_groupe
+
+    def get_num_apprentissage(self):
+        return self.num_apprentissage

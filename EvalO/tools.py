@@ -1,5 +1,33 @@
 from datetime import datetime
+from EvalO.app import session
+from EvalO.model.ressource import Ressource
+from EvalO.model.apprentissage import Apprentissage
+from EvalO.model.competence import Competence
+from sqlalchemy import and_, or_
+
 
 
 def str_to_date(str_obj: str) -> datetime:
     return datetime.strptime(str_obj, '%Y-%m-%d').date()
+
+
+def liste_ressource(promo_cible: int) -> list:
+    les_ressources = session.query(Ressource).filter(and_(Ressource.promo_cible==promo_cible, Ressource.est_sae==False)).all()
+    liste_des_ressources = []
+    for res in les_ressources:
+        liste_des_ressources.append((res.id_ressource, res.nom_ressource))
+    return liste_des_ressources
+
+def liste_acs() -> list:
+    les_acs = session.query(Apprentissage).all()
+    liste_des_acs = []
+    for ac in les_acs:
+        liste_des_acs.append((ac.num_apprentissage, ac.desc_apprentissage))
+    return liste_des_acs
+
+def liste_competences() -> list:
+    les_competences = session.query(Competence).all()
+    liste_des_competences = []
+    for comp in les_competences:
+        liste_des_competences.append((comp.num_competence, comp.nom_competence))
+    return liste_des_competences

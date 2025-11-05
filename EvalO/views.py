@@ -1,27 +1,45 @@
-from .app import app, session
-from EvalO.forms import AutoEvalForm, FeedbackForm
+from .app import app, session, db
+from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluationForm
 from EvalO.model import *
 from EvalO.tools import *
 
-from flask import render_template, request
+from flask import render_template, request, redirect, url_for, flash
 
 from .forms import *
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
-
-
-
-
 @app.route("/")
+def main_page():
+    return redirect(url_for("main_professeur"))
+
 @app.route("/index/")
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
 
-@app.route("/etudiant/sae/git/")
-def envoi_git():
+@app.route("/etudiant/sae/<int:id_etudiant>/git/", methods=("POST", "GET"))
+def envoi_git(id_etudiant):
     form_lien_git = FormLienGit()
-    return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="")
+    etudiant = db.session.query(Etudiant).get(id_etudiant)  
+    groupes = etudiant.relation_appartenir
+    appartenances = etudiant.relation_appartenir
+    if form_lien_git.validate_on_submit():
+        try:
+            if appartenances:
+                groupe = appartenances[0].relation_groupe
+                groupe.lien_git = form_lien_git.lien_git.data
+                db.session.commit()
+            flash("Opération réussie.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
+    return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant)
+
+@app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/")
+def rejoindre_groupe(id_etudiant):
+    form_rejoindre_un_groupe = RejoindreUnGroupeForm()
+    etudiant = session.get(Etudiant, id_etudiant)
+    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe, title="Rejoindre un groupe", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
 def notes_par_competences(id_etudiant):
@@ -31,17 +49,125 @@ def notes_par_competences(id_etudiant):
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
-    lesEvaluation = session.query(Evaluation).all()
-    evaluations = [e for e in lesEvaluation if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
-    non_sae = [e for e in evaluations if e.get_ressource().est_sae == False]
-    sae = [e for e in evaluations if e.get_ressource().est_sae == True]
+
+    les_evaluations = session.query(Evaluation).filter_by().all()
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    list_evals_bonne_annee = []
+    for e in les_evaluations:
+        ressource = e.get_ressource()
+        if ressource.promo_cible == etudiant.annee_but:
+            list_evals_bonne_annee.append(e)
+    evaluations = [e for e in list_evals_bonne_annee if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
+    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
     return render_template("dernieres_notes.html",eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 def notes_par_ressource(id_etudiant):
-    lesRessources = session.query(Ressource).all()
-    return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    annee_but = etudiant.annee_but
+    les_ressources = session.query(Ressource).filter_by(promo_cible = annee_but).all()
+    return render_template("notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
+
+
+
+
+@app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
+def update_evaluation(promo_cible, id_evaluation):
+    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    form = CreerEvaluationForm(promo_cible, nom_evaluation=eval.nom_evaluation,
+                               coef_evaluation=eval.coef_evaluation,
+                               combo_box_ressource=eval.get_ressource().nom_ressource)
+    return render_template("update_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible, id_evaluation=id_evaluation)
+
+
+@app.route("/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST",))
+def save_eval_simple(id_evaluation, promo_cible):
+    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    form = CreerEvaluationForm(promo_cible)
+    if form.validate_on_submit():
+        try:
+            eval.nom_evaluation = form.nom_evaluation.data
+            eval.coef_evaluation = form.coef_evaluation.data
+            eval.ressource = form.combo_box_ressource.data
+            db.session.commit()
+            flash("Opération réussie.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de la mise à jour de l'évaluation : " + str(e), "danger")
+        return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
+    return render_template("update_eval_simple.html", title="Gérer les évaluations", subtitle="Mettre à jour une évaluation simple", form=form, promo_cible=promo_cible, id_evaluation=id_evaluation)
+
+
+@app.route("/delete-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
+def delete_evaluation(id_evaluation, promo_cible):
+    les_ressources = session.query(Ressource).all()
+    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    return render_template("pop_up_supprimer_eval_simple.html", title="Gérer les évaluations",ressources=les_ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible, eval=eval)
+    
+
+@app.route("/erase-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST","GET"))
+def erase_evaluation(id_evaluation, promo_cible):
+    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    try:
+        db.session.query(ObtenirTotal).filter_by(id_evaluation=id_evaluation).delete()
+        db.session.query(Remplir).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(Critere).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(Bonus).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(Livrable).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.commit()
+
+        db.session.delete(eval) 
+        db.session.commit()
+        flash("Évaluation supprimée avec succès.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la suppression de l'évaluation : " + str(e), "danger")
+    return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
+
+
+@app.route("/professeur/creer-evaluation/<int:promo_cible>/")
+def creer_evaluation_menu(promo_cible):
+    form = CreerEvaluationForm(promo_cible)
+    return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible)
+
+@app.route('/creer-evaluation/<int:promo_cible>', methods =("POST" ,))
+def insert_eval_simple(promo_cible):
+    un_form = CreerEvaluationForm(promo_cible)
+    if un_form.validate_on_submit():
+        try :
+            inserted_evaluation = Evaluation(nom_evaluation=un_form.nom_evaluation.data,
+                                   coef_evaluation=un_form.coef_evaluation.data,
+                                   ressource=un_form.combo_box_ressource.data,
+                                   description_evaluation="",
+                                   date_creation=str(datetime.now().date()),
+                                   git_demande=False)
+            db.session.add(inserted_evaluation)
+            db.session.commit()
+            flash("Opération réussie.", "success")
+
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion de l'évaluation : " + str(e), "danger")
+
+        return redirect(url_for('main_professeur'))
+    return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=un_form, promo_cible=promo_cible)
+
+@app.route("/professeur/creer-sae/<int:promo_cible>/")
+def creer_sae_menu(promo_cible):
+    form_creer_sae = CreerSaeForm(promo_cible)
+    form_rechercher_acs = RechercherACSForm()
+    form_creer_acs = CreerACSForm()
+    form_ajouter_critere = AjouterCritereForm()
+    form_ajouter_livrable = AjouterLivrableForm()
+    form_ajouter_bonus = AjouterBonusForm()
+    form_ajouter_description = AjouterDescriptionSAEForm()
+    return render_template("creer_sae.html", title="Gérer les évaluations", subtitle="Créer une SAE", form_creer_sae=form_creer_sae,
+                           form_rechercher_acs=form_rechercher_acs, form_creer_acs=form_creer_acs, form_ajouter_critere=form_ajouter_critere,
+                           form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus, form_ajouter_description=form_ajouter_description,
+                           promo_cible=promo_cible)
 
 @app.route("/auto-eval/")
 def auto_eval():
@@ -58,6 +184,14 @@ def noter_evaluation_menu(promo_cible):
     les_ressources = session.query(Ressource).all()
     return render_template("noter_evaluation_menu.html", ressources=les_ressources, title="Noter une évaluation", subtitle="Choisir une evaluation", promo_cible=promo_cible)
 
+
+@app.route("/professeur/rechercher-evaluation/<int:promo_cible>/")
+def rechercher_evaluation(promo_cible):
+    les_ressources = session.query(Ressource).all()
+    return render_template("rechercher_evaluation_menu.html", ressources=les_ressources, title="gérer les évaluations", subtitle="rechercher une evaluation", promo_cible=promo_cible)
+
+
+
 @app.route("/feedback/")
 def feedback():
     form = FeedbackForm()
@@ -67,3 +201,9 @@ def feedback():
 @app.route("/professeur/evaluation/creer/")
 def creer_evaluation():
     return render_template("creer_evaluation.html", professeur="Cricri", title="Gérer les Evaluations", subtitle="Créer une évaluation")
+
+@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
+def notes_par_sae(id_etudiant):
+    les_sae = session.query(Ressource).all()
+    etudiant = session.get(Etudiant, id_etudiant)
+    return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, title="Notes par SAE", subtitle="")
