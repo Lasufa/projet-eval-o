@@ -26,3 +26,15 @@ class Ressource(db.Model):
 
     def __repr__(self) -> str:
         return "Ressource (%d) %s" % (self.id_ressource, self.nom_ressource)
+
+    def get_id_ressource(self):
+        return self.id_ressource
+
+    def get_relation_posseder(self):
+        return self.relation_posseder
+
+    def get_coef_ressource(self, num_competence: int) -> float:
+        for possede_ressources in self.relation_posseder:
+            if possede_ressources.get_num_competence()==num_competence:
+                return possede_ressources.get_coef_ressource()
+        return None

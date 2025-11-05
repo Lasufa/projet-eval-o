@@ -22,3 +22,12 @@ class Posseder(db.Model):
 
     def __repr__(self) -> str:
         return "<Posseder Ressource (%d) pour Compétence (%d) avec coefficient %.2f>" % (self.id_ressource, self.num_competence, self.coeff_ressource)
+
+    def get_id_ressource(self):
+        return self.id_ressource
+
+    def get_coef_ressource(self):
+        return self.coeff_ressource
+
+    def get_num_competence(self):
+        return self.num_competence
