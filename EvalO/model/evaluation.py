@@ -41,11 +41,24 @@ class Evaluation(db.Model):
     def get_ressource(self):
         return session.query(Ressource).filter_by(id_ressource=self.ressource).first()
 
+    def est_note(self):
+        return len(self.relation_recevoir)>0
+
+    def get_notes(self) -> list[float]:
+        notes = []
+        for reception_note in self.relation_recevoir:
+            notes.append(reception_note.get_note_finale())
+        return notes
+
     def min_promo(self) -> float:
-        return min(self.notes)
+        if not self.est_note():
+            return None
+        return min(self.get_notes())
 
     def max_promo(self) -> float:
-        return max(self.notes)
+        if not self.est_note():
+            return None
+        return max(self.get_notes())
 
     def est_sae(self) -> bool:
         return self.ressource.est_sae()
@@ -56,13 +69,12 @@ class Evaluation(db.Model):
     def est_en_groupe(self) -> bool:
         return self.ressource.est_en_groupe()
 
-    def moyenne_evaluation(self):
-        moyenne=None
+    def moyenne_evaluation(self) -> float:
         notes=0
         nb_notes=len(self.relation_recevoir)
-        if nb_notes==0:
+        if not self.est_note():
             return None
 
-        for reception_note_etudiant in self.relation_recevoir:
-            notes+=reception_note_etudiant.get_note_finale()
+        for note in self.get_notes():
+            notes+=note
         return notes/nb_notes
