@@ -25,3 +25,6 @@ class Competence(db.Model):
 
     def coefficient_ressource(self, ressource) -> float:
         pass
+
+    def get_num_competence(self):
+        return self.num_competence
