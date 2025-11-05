@@ -147,14 +147,6 @@ POSSEDER:
     idRessource: 3
     coeffRessource: 3
 
-ENVOYER:
-  - numEvaluation: 1
-    idGroupe: 1
-    lienGithub: "https://github.com/groupeA/flask-project"
-  - numEvaluation: 3
-    idGroupe: 2
-    lienGithub: "https://github.com/groupeB/webapp-sae"
-
 REMPLIR:
   - numEvaluation: 1
     idEtudiant: 1
