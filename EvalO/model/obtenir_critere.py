@@ -18,3 +18,6 @@ class ObtenirCritere(db.Model):
 
     def __repr__(self) -> str:
         return "<Note Etudiant %d>" % self.id_etudiant
+
+    def get_id_etudiant(self):
+        return self.id_etudiant
