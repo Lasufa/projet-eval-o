@@ -14,6 +14,9 @@ from dateutil.relativedelta import relativedelta
 
 
 @app.route("/")
+def main_page():
+    return redirect(url_for("main_professeur"))
+
 @app.route("/index/")
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
@@ -58,6 +61,56 @@ def notes_par_ressource(id_etudiant):
     return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
 
+
+
+
+@app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
+def update_evaluation(promo_cible, id_evaluation):
+    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    form = CreerEvaluationForm(promo_cible, nom_evaluation=eval.nom_evaluation,
+                               coef_evaluation=eval.coef_evaluation,
+                               combo_box_ressource=eval.get_ressource().nom_ressource)
+    return render_template("update_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible, id_evaluation=id_evaluation)
+
+
+@app.route("/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST",))
+def save_eval_simple(id_evaluation, promo_cible):
+    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    form = CreerEvaluationForm(promo_cible)
+    if form.validate_on_submit():
+        try:
+            eval.nom_evaluation = form.nom_evaluation.data
+            eval.coef_evaluation = form.coef_evaluation.data
+            eval.ressource = form.combo_box_ressource.data
+            db.session.commit()
+            flash("Opération réussie.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de la mise à jour de l'évaluation : " + str(e), "danger")
+        return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
+    return render_template("update_eval_simple.html", title="Gérer les évaluations", subtitle="Mettre à jour une évaluation simple", form=form, promo_cible=promo_cible, id_evaluation=id_evaluation)
+
+
+@app.route("/delete-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
+def delete_evaluation(id_evaluation, promo_cible):
+    les_ressources = session.query(Ressource).all()
+    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    return render_template("pop_up_supprimer_eval_simple.html", title="Gérer les évaluations",ressources=les_ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible, eval=eval)
+    
+
+@app.route("/erase-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST","GET"))
+def erase_evaluation(id_evaluation, promo_cible):
+    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    try:
+        db.session.delete(eval)
+        db.session.commit()
+        flash("Évaluation supprimée avec succès.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la suppression de l'évaluation : " + str(e), "danger")
+    return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
+
+
 @app.route("/professeur/creer-evaluation/<int:promo_cible>/")
 def creer_evaluation_menu(promo_cible):
     form = CreerEvaluationForm(promo_cible)
@@ -100,6 +153,14 @@ def main_professeur():
 def noter_evaluation_menu(promo_cible):
     les_ressources = session.query(Ressource).all()
     return render_template("noter_evaluation_menu.html", ressources=les_ressources, title="Noter une évaluation", subtitle="Choisir une evaluation", promo_cible=promo_cible)
+
+
+@app.route("/professeur/rechercher-evaluation/<int:promo_cible>/")
+def rechercher_evaluation(promo_cible):
+    les_ressources = session.query(Ressource).all()
+    return render_template("rechercher_evaluation_menu.html", ressources=les_ressources, title="gérer les évaluations", subtitle="rechercher une evaluation", promo_cible=promo_cible)
+
+
 
 @app.route("/feedback/")
 def feedback():
