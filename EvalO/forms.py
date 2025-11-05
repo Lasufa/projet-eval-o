@@ -41,7 +41,7 @@ class CreerSaeForm(FlaskForm):
 
     nombre_max_eleves_par_groupe = IntegerField('Nombre maximum d\'élèves par groupe :')
 
-class AjouterACSForm(FlaskForm):
+class RechercherACSForm(FlaskForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -63,7 +63,7 @@ class AjouterCritereForm(FlaskForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.combo_box_acs.choices = liste_acs()
+        self.acs_associe.choices = liste_acs()
 
     nom_critere = StringField('Nom du critère', validators=[DataRequired()])
     nbr_points_critere = IntegerField('Nombre de points du critère', validators=[DataRequired()])
