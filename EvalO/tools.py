@@ -34,3 +34,7 @@ def liste_etudiant(promo_cible: int, etudiants_a_retirer) -> list:
         if etu not in etudiants_a_retirer:
             liste.append( (etu.id_etudiant, etu.nom_etudiant + " " + etu.prenom_etudiant))
     return liste
+
+def get_etudiant(id_etudiant):
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    return etudiant.nom_etudiant + " " + etudiant.prenom_etudiant

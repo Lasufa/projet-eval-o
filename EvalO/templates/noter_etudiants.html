@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base_professeur.html" %}
 {% block main %}
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
@@ -51,8 +51,8 @@
                         <strong> {{recevoir.note_finale}}</strong>
                     </td>
                     <td>
-                        <a href="" class="btn btn-violet">faire un feedback</a> 
-                        <a href="" class="btn btn-danger">-</a>
+                        <a href="{{url_for('feedback', id_evaluation=evaluation.num_evaluation, id_etudiant=recevoir.id_etudiant)}}" class="btn btn-violet"> {% if recevoir.feedback == None%} faire un feedback {% else %} modifier feedback {% endif%}</a> 
+                        <a href="{{url_for('erase_note', id_evaluation=evaluation.num_evaluation, id_etudiant=recevoir.id_etudiant)}}" class="btn btn-danger">X</a>
                     </td>
                 </tr>
                 {% endfor %}

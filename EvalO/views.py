@@ -17,12 +17,8 @@ from dateutil.relativedelta import relativedelta
 def main_page():
     return redirect(url_for("main_professeur"))
 
-@app.route("/index/")
-def hello_world():
-    return render_template("base.html", title="Hello World", subtitle="")
-
-@app.route("/etudiant/sae/git/")
-def envoi_git():
+@app.route("/etudiant/<int:id_etudiant>/sae/git/")
+def envoi_git(id_etudiant):
     form_lien_git = FormLienGit()
     return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="")
 
@@ -36,7 +32,7 @@ def rejoindre_groupe(id_etudiant):
 def notes_par_competences(id_etudiant):
     etudiant = session.get(Etudiant, id_etudiant)
     les_competences = session.query(Competence).all()
-    return render_template("notes_par_competences.html", etudiant=etudiant, competences=les_competences, title="Notes par compétences", subtitle="")
+    return render_template("notes_par_competences.html", etudiant=etudiant, id_etudiant=id_etudiant ,competences=les_competences, title="Notes par compétences", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
@@ -152,14 +148,16 @@ def noter_etudiant(id_evaluation):
     form_noter_etudiant = NoterEtuidantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
     return render_template("noter_etudiants.html", form=form_noter_etudiant, etudiants_note=all_recevoir, evaluation=evaluation, title="Noter les étudiants", subtitle="")
 
-@app.route("/noter-etudiant/<int:id_evaluation>/", methods=("POST",))
+@app.route("/noter-etudiant/ajouter/<int:id_evaluation>/", methods=("POST",))
 def insert_note(id_evaluation):
     evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
     etudiants_note = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.id_etudiant) for etudiant_note in etudiants_note}
     form_noter_etudiant = NoterEtuidantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
     if form_noter_etudiant.validate_on_submit():
-        if form_noter_etudiant.note.data >= 0 and form_noter_etudiant.note.data <= 20:
+        if form_noter_etudiant.note.data < 0 or form_noter_etudiant.note.data > 20:
+            flash("La note doit être comprise entre 0 et 20.", "warning")
+        else:
             try:
                 nouvelle_note = Recevoir(id_etudiant=form_noter_etudiant.combo_box_etudiant.data,
                                         num_evaluation=id_evaluation,
@@ -169,10 +167,43 @@ def insert_note(id_evaluation):
             except Exception as e:
                 db.session.rollback()
                 flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
-        else:
-            flash("La note doit être comprise entre 0 et 20.", "warning")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
+@app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>", methods=("POST","GET"))
+def erase_note(id_evaluation, id_etudiant):
+    try:
+        db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).delete()
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la suppression de la note : " + str(e), "danger")
+    return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
+
+
+@app.route("/feedback/<int:id_evaluation>/etudiant/<int:id_etudiant>/")
+def feedback(id_evaluation, id_etudiant):
+    evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).first()
+    if recevoir.feedback is not None:
+        form_feedback = FeedbackForm(feedback=recevoir.feedback)
+    else:
+        form_feedback = FeedbackForm()
+    return render_template("feedback.html", form=form_feedback, evaluation=evaluation, etudiant=etudiant, title="Donner un feedback", subtitle="")
+
+@app.route("/feedback/submit/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST",))
+def submit_feedback(id_evaluation, id_etudiant):
+    form_feedback = FeedbackForm()
+    if form_feedback.validate_on_submit():
+        try:
+            recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).first()
+            recevoir.feedback = form_feedback.feedback.data
+            db.session.commit()
+            flash("Feedback enregistré avec succès.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'enregistrement du feedback : " + str(e), "danger")
+    return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
 @app.route("/auto-eval/")
 def auto_eval():
@@ -194,14 +225,6 @@ def noter_evaluation_menu(promo_cible):
 def rechercher_evaluation(promo_cible):
     les_ressources = session.query(Ressource).all()
     return render_template("rechercher_evaluation_menu.html", ressources=les_ressources, title="gérer les évaluations", subtitle="rechercher une evaluation", promo_cible=promo_cible)
-
-
-
-@app.route("/feedback/")
-def feedback():
-    form = FeedbackForm()
-    return render_template("feedback.html", title="Noter les elèves", form=form)
-
 
 @app.route("/professeur/evaluation/creer/")
 def creer_evaluation():
