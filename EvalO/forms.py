@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, FloatField, TextAreaField, SelectField
+from wtforms import StringField, FloatField, TextAreaField, SelectField, BooleanField, IntegerField
 from wtforms.validators import DataRequired
-from EvalO.tools import liste_ressource, liste_etudiant
+from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences
 
 class FormLienGit(FlaskForm):
     lien_git=StringField("Lien Github", validators=[DataRequired()])
@@ -36,6 +36,62 @@ class NoterEtuidantForm(FlaskForm):
     combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
     note = FloatField('Note', validators=[DataRequired()])
     
+
+class CreerSaeForm(FlaskForm):
+
+    def __init__(self, promo_cible=None, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_ressource.choices = liste_ressource(promo_cible)
+
+    nom_sae = StringField('Nom de la SAE', validators=[DataRequired()])
+    combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
+    coef_sae = FloatField('Coefficient de la SAE', validators=[DataRequired()])
+
+    checkbox_demander_git = BooleanField('Demander un dépôt Git')
+
+    nombre_max_eleves_par_groupe = IntegerField('Nombre maximum d\'élèves par groupe :')
+
+class RechercherACSForm(FlaskForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_acs.choices = liste_acs()
+
+    combo_box_acs = SelectField('Choisir un ACS' ,validators=[DataRequired()])
+
+class CreerACSForm(FlaskForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_competences.choices = liste_competences()
+
+    nom_acs = StringField('Nom de l\'ACS', validators=[DataRequired()])
+    combo_box_competences = SelectField('Compétence associée' ,validators=[DataRequired()])
+    description_acs = TextAreaField('Description de l\'ACS', validators=[DataRequired()])
+
+class AjouterCritereForm(FlaskForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.acs_associe.choices = liste_acs()
+
+    nom_critere = StringField('Nom du critère', validators=[DataRequired()])
+    nbr_points_critere = IntegerField('Nombre de points du critère', validators=[DataRequired()])
+    acs_associe = SelectField('ACS associé' ,validators=[DataRequired()])
+    checkbox_en_groupe = BooleanField('Note de groupe')
+
+class AjouterLivrableForm(FlaskForm):
+    nom_livrable = StringField('Nom du livrable', validators=[DataRequired()])
+    nbr_points_livrable = IntegerField('Nombre de points du livrable', validators=[DataRequired()])
+    checkbox_en_groupe = BooleanField('Note de groupe')
+
+class AjouterBonusForm(FlaskForm):
+    nom_bonus = StringField('Nom du bonus', validators=[DataRequired()])
+    nbr_points_bonus = IntegerField('Nombre de points du bonus', validators=[DataRequired()])
+    checkbox_en_groupe = BooleanField('Note de groupe')
+
+class AjouterDescriptionSAEForm(FlaskForm):
+    description = TextAreaField('Description/Consignes de la SAE', validators=[DataRequired()])
 
 class RejoindreUnGroupeForm(FlaskForm):
     nom_groupe = StringField('Nom de groupe', validators=[DataRequired()])
