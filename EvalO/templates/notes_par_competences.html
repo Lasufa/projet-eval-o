@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block main %}
+
+    <div class="container-profil">
+        <section class="icon-profil">
+            <i class="fa-solid fa-user"></i>
+        </section>
+        <section class="infos-profil">
+            <p>{{ etudiant.nom_etudiant }} {{etudiant.prenom_etudiant }}</p>
+            <p>{{ etudiant.annee_but }}</p>
+        </section>
+    </div>
+    {% for c in competences %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>{{c.nom_competence}}</th>
+                <th>moyenne :<br/>rang :</th>
+                <th>oui</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for posseder in c.relation_posseder %}
+                {% if posseder.num_competence == c.num_competence and posseder.relation_ressource.promo_cible == etudiant.annee_but %}
+                <tr>
+                    <td>{{ posseder.relation_ressource.nom_ressource }}</td>
+                    <td>note/20</td>
+                    <td>{{ posseder.coeff_ressource }}</td>
+                </tr>
+                {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endfor %}
+
+{% endblock %}

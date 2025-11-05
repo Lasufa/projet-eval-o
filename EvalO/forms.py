@@ -26,3 +26,6 @@ class CreerEvaluationForm(FlaskForm):
     nom_evaluation = StringField('Nom de l\'évaluation', validators=[DataRequired()])
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
     coef_evaluation = FloatField('Coefficient de l\'évaluation', validators=[DataRequired()])
+
+class RejoindreUnGroupeForm(FlaskForm):
+    nom_groupe = StringField('Nom de groupe', validators=[DataRequired()])
