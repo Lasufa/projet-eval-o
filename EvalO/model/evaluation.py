@@ -55,3 +55,14 @@ class Evaluation(db.Model):
 
     def est_en_groupe(self) -> bool:
         return self.ressource.est_en_groupe()
+
+    def moyenne_evaluation(self):
+        moyenne=None
+        notes=0
+        nb_notes=len(self.relation_recevoir)
+        if nb_notes==0:
+            return None
+
+        for reception_note_etudiant in self.relation_recevoir:
+            notes+=reception_note_etudiant.get_note_finale()
+        return notes/nb_notes
