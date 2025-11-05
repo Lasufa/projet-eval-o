@@ -111,8 +111,8 @@ def feedback():
 def creer_evaluation():
     return render_template("creer_evaluation.html", professeur="Cricri", title="Gérer les Evaluations", subtitle="Créer une évaluation")
 
-@app.route("/etudiant/<int:id_etudiant>/note_par_sae/")
+@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
 def notes_par_sae(id_etudiant):
     les_sae = session.query(Ressource).all()
     etudiant = session.get(Etudiant, id_etudiant)
-    return render_template("notes_par_sae.html", ressources=les_sae, etudiant=etudiant, subtitle="",)
+    return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, title="Notes par SAE", subtitle="")

@@ -32,6 +32,33 @@ nav {
     margin-top: 5px;
 }
 
+.btn-vert {
+    background-color: #47d31d;
+    color: white;
+    border-color: white;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
+
+.btn-violet-blanc {
+    background-color: #ffffff;
+    color: #98269c;
+    border-color: #98269c;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
+
+.btn-lavande {
+    background-color: #d4c9e3;
+    color: black;
+    border-color: black;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
+
 .btn-blanc {
     background-color: #ffffff;
     color: 98269c;
