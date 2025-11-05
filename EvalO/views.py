@@ -9,10 +9,6 @@ from .forms import *
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
-
-
-
-
 @app.route("/")
 def main_page():
     return redirect(url_for("main_professeur"))
@@ -41,10 +37,10 @@ def notes_par_competences(id_etudiant):
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
 
-    lesEvaluation = session.query(Evaluation).filter_by().all()
+    les_evaluations = session.query(Evaluation).filter_by().all()
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     list_evals_bonne_annee = []
-    for e in lesEvaluation:
+    for e in les_evaluations:
         ressource = e.get_ressource()
         if ressource.promo_cible == etudiant.annee_but:
             list_evals_bonne_annee.append(e)
@@ -57,8 +53,8 @@ def dernieres_notes(id_etudiant):
 def notes_par_ressource(id_etudiant):
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     annee_but = etudiant.annee_but
-    lesRessources = session.query(Ressource).filter_by(promo_cible = annee_but).all()
-    return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
+    les_ressources = session.query(Ressource).filter_by(promo_cible = annee_but).all()
+    return render_template("notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
 
 
@@ -124,19 +120,18 @@ def creer_evaluation_menu(promo_cible):
     form = CreerEvaluationForm(promo_cible)
     return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible)
 
-
-@app.route ('/creer-evaluation/<int:promo_cible>', methods =("POST" ,))
+@app.route('/creer-evaluation/<int:promo_cible>', methods =("POST" ,))
 def insert_eval_simple(promo_cible):
-    unForm = CreerEvaluationForm(promo_cible)
-    if unForm.validate_on_submit():
+    un_form = CreerEvaluationForm(promo_cible)
+    if un_form.validate_on_submit():
         try :
-            insertedEvaluation = Evaluation(nom_evaluation=unForm.nom_evaluation.data,
-                                   coef_evaluation=unForm.coef_evaluation.data,
-                                   ressource=unForm.combo_box_ressource.data,
+            inserted_evaluation = Evaluation(nom_evaluation=un_form.nom_evaluation.data,
+                                   coef_evaluation=un_form.coef_evaluation.data,
+                                   ressource=un_form.combo_box_ressource.data,
                                    description_evaluation="",
                                    date_creation=str(datetime.now().date()),
                                    git_demande=False)
-            db.session.add(insertedEvaluation)
+            db.session.add(inserted_evaluation)
             db.session.commit()
             flash("Opération réussie.", "success")
 
@@ -145,7 +140,21 @@ def insert_eval_simple(promo_cible):
             flash("Erreur lors de l'insertion de l'évaluation : " + str(e), "danger")
 
         return redirect(url_for('main_professeur'))
-    return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=unForm, promo_cible=promo_cible)
+    return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=un_form, promo_cible=promo_cible)
+
+@app.route("/professeur/creer-sae/<int:promo_cible>/")
+def creer_sae_menu(promo_cible):
+    form_creer_sae = CreerSaeForm(promo_cible)
+    form_rechercher_acs = RechercherACSForm()
+    form_creer_acs = CreerACSForm()
+    form_ajouter_critere = AjouterCritereForm()
+    form_ajouter_livrable = AjouterLivrableForm()
+    form_ajouter_bonus = AjouterBonusForm()
+    form_ajouter_description = AjouterDescriptionSAEForm()
+    return render_template("creer_sae.html", title="Gérer les évaluations", subtitle="Créer une SAE", form_creer_sae=form_creer_sae,
+                           form_rechercher_acs=form_rechercher_acs, form_creer_acs=form_creer_acs, form_ajouter_critere=form_ajouter_critere,
+                           form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus, form_ajouter_description=form_ajouter_description,
+                           promo_cible=promo_cible)
 
 @app.route("/auto-eval/")
 def auto_eval():
