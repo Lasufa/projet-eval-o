@@ -102,6 +102,14 @@ def delete_evaluation(id_evaluation, promo_cible):
 def erase_evaluation(id_evaluation, promo_cible):
     eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
     try:
+        db.session.query(ObtenirTotal).filter_by(id_evaluation=id_evaluation).delete()
+        db.session.query(Remplir).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(Critere).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(Bonus).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(Livrable).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.commit()
+
         db.session.delete(eval)
         db.session.commit()
         flash("Évaluation supprimée avec succès.", "success")
