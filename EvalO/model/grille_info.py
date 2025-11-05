@@ -3,9 +3,6 @@ from EvalO.model.apprentissage import Apprentissage
 from EvalO.model.competence import Competence
 
 
-
-
-
 class GrilleInfo:
     evaluation : Evaluation = None
     bonus = []

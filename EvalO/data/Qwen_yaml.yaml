@@ -265,20 +265,6 @@ POSSEDER:
     idRessource: 7
     coeffRessource: 1.5
 
-ENVOYER:
-  - numEvaluation: 1
-    idGroupe: 1
-    lienGithub: "https://github.com/groupeA/flask-project"
-  - numEvaluation: 3
-    idGroupe: 2
-    lienGithub: "https://github.com/groupeB/webapp-sae"
-  - numEvaluation: 7
-    idGroupe: 3
-    lienGithub: "https://github.com/cloud-team/aws-deploy"
-  - numEvaluation: 3
-    idGroupe: 4
-    lienGithub: "https://github.com/mobile-elite/app-final"
-
 REMPLIR:
   - numEvaluation: 1
     idEtudiant: 1
