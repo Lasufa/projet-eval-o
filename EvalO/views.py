@@ -110,7 +110,7 @@ def erase_evaluation(id_evaluation, promo_cible):
         db.session.query(Livrable).filter_by(num_evaluation=id_evaluation).delete()
         db.session.commit()
 
-        db.session.delete(eval)
+        db.session.delete(eval) 
         db.session.commit()
         flash("Évaluation supprimée avec succès.", "success")
     except Exception as e:
