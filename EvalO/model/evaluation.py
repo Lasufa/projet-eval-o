@@ -78,3 +78,6 @@ class Evaluation(db.Model):
         for note in self.get_notes():
             notes+=note
         return notes/nb_notes
+
+    def get_coef(self):
+        return self.coef_evaluation

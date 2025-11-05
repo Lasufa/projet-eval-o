@@ -27,3 +27,9 @@ class Recevoir(db.Model):
 
     def get_note_finale(self):
         return self.note_finale
+
+    def get_num_evaluation(self):
+        return self.num_evaluation
+
+    def get_id_etudiant(self):
+        return self.id_etudiant
