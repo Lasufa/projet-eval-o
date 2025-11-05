@@ -18,10 +18,23 @@ from dateutil.relativedelta import relativedelta
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
 
-@app.route("/etudiant/sae/git/")
-def envoi_git():
+@app.route("/etudiant/sae/<int:id_etudiant>/git/", methods=("POST", "GET"))
+def envoi_git(id_etudiant):
     form_lien_git = FormLienGit()
-    return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="")
+    etudiant = db.session.query(Etudiant).get(id_etudiant)  
+    groupes = etudiant.relation_appartenir
+    appartenances = etudiant.relation_appartenir
+    if form_lien_git.validate_on_submit():
+        try:
+            if appartenances:
+                groupe = appartenances[0].relation_groupe
+                groupe.lien_git = form_lien_git.lien_git.data
+                db.session.commit()
+            flash("Opération réussie.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
+    return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant)
 
 @app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/")
 def rejoindre_groupe(id_etudiant):
