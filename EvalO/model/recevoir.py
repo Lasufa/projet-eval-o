@@ -1,7 +1,8 @@
-from ..app import db
+from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from EvalO.model.etudiant import Etudiant
 
 
 class Recevoir(db.Model):
@@ -24,3 +25,7 @@ class Recevoir(db.Model):
 
     def __repr__(self) -> str:
         return "<Recevoir Etudiant %d Evaluation %d> " % (self.id_etudiant, self.num_evaluation)
+    
+
+    def get_etudiant(self, id_etudiant):
+        return session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()

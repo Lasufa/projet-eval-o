@@ -2,6 +2,7 @@ from datetime import datetime
 from EvalO.app import session
 from EvalO.model.ressource import Ressource
 from sqlalchemy import and_, or_
+from EvalO.model.etudiant import Etudiant
 
 
 
@@ -14,4 +15,22 @@ def liste_ressource(promo_cible: int) -> list:
     liste = []
     for res in lesRessources:
         liste.append( (res.id_ressource, res.nom_ressource))
+    return liste
+
+
+def liste_etudiant(promo_cible: int, etudiants_a_retirer) -> list:
+    """_summary_
+
+    Args:
+        promo_cible (int): _description_
+        etudiants_a_retirer (_type_): _description_
+
+    Returns:
+        list: revoie la liste des etudiants de la promo cible n'appartenant pas a id_etudiants
+    """
+    lesEtudiants = session.query(Etudiant).filter(or_(Etudiant.annee_but==promo_cible)).all()
+    liste = []
+    for etu in lesEtudiants:
+        if etu not in etudiants_a_retirer:
+            liste.append( (etu.id_etudiant, etu.nom_etudiant + " " + etu.prenom_etudiant))
     return liste

@@ -61,9 +61,6 @@ def notes_par_ressource(id_etudiant):
     return render_template("notes_par_ressources.html", ressources=lesRessources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
 
-
-
-
 @app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
 def update_evaluation(promo_cible, id_evaluation):
     eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
@@ -146,6 +143,36 @@ def insert_eval_simple(promo_cible):
 
         return redirect(url_for('main_professeur'))
     return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=unForm, promo_cible=promo_cible)
+
+@app.route("/professeur/noter-etudiant/<int:id_evaluation>/")
+def noter_etudiant(id_evaluation):
+    evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
+    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.id_etudiant) for etudiant_note in all_recevoir}
+    form_noter_etudiant = NoterEtuidantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
+    return render_template("noter_etudiants.html", form=form_noter_etudiant, etudiants_note=all_recevoir, evaluation=evaluation, title="Noter les étudiants", subtitle="")
+
+@app.route("/noter-etudiant/<int:id_evaluation>/", methods=("POST",))
+def insert_note(id_evaluation):
+    evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    etudiants_note = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
+    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.id_etudiant) for etudiant_note in etudiants_note}
+    form_noter_etudiant = NoterEtuidantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
+    if form_noter_etudiant.validate_on_submit():
+        if form_noter_etudiant.note.data >= 0 and form_noter_etudiant.note.data <= 20:
+            try:
+                nouvelle_note = Recevoir(id_etudiant=form_noter_etudiant.combo_box_etudiant.data,
+                                        num_evaluation=id_evaluation,
+                                        note_finale=form_noter_etudiant.note.data)
+                db.session.add(nouvelle_note)
+                db.session.commit()
+            except Exception as e:
+                db.session.rollback()
+                flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
+        else:
+            flash("La note doit être comprise entre 0 et 20.", "warning")
+    return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
+
 
 @app.route("/auto-eval/")
 def auto_eval():
