@@ -138,7 +138,7 @@ def notes_par_competences(id_etudiant):
         else:
             c["rang"] = "~"
 
-    return render_template("notes_par_competences.html", etudiant=etudiant, competences=data, moyenne_generale=moyenne_generale,
+    return render_template("notes_par_competences.html", etudiant=etudiant, id_etudiant=etudiant.id_etudiant, competences=data, moyenne_generale=moyenne_generale,
         moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, title="Notes par compétences", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
