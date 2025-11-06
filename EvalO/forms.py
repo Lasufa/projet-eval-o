@@ -28,7 +28,7 @@ class CreerEvaluationForm(FlaskForm):
     coef_evaluation = FloatField('Coefficient de l\'évaluation', validators=[DataRequired()])
 
 
-class NoterEtuidantForm(FlaskForm):
+class NoterEtudiantForm(FlaskForm):
     def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.combo_box_etudiant.choices = liste_etudiant(promo_cible, etudiants_a_retirer)

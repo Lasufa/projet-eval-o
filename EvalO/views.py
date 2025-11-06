@@ -265,7 +265,7 @@ def noter_etudiant(id_evaluation):
     evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
     all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.id_etudiant) for etudiant_note in all_recevoir}
-    form_noter_etudiant = NoterEtuidantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
+    form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
     return render_template("noter_etudiants.html", form=form_noter_etudiant, etudiants_note=all_recevoir, evaluation=evaluation, title="Noter les étudiants", subtitle="")
 
 @app.route("/noter-etudiant/ajouter/<int:id_evaluation>/", methods=("POST",))
@@ -273,7 +273,7 @@ def insert_note(id_evaluation):
     evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
     etudiants_note = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.id_etudiant) for etudiant_note in etudiants_note}
-    form_noter_etudiant = NoterEtuidantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
+    form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
     if form_noter_etudiant.validate_on_submit():
         if form_noter_etudiant.note.data < 0 or form_noter_etudiant.note.data > 20:
             flash("La note doit être comprise entre 0 et 20.", "warning")
