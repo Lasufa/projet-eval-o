@@ -4,6 +4,7 @@ from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from EvalO.app import session
 from EvalO.model.ressource import Ressource
+from EvalO.model.competence import Competence
 
 class Evaluation(db.Model):
 
@@ -63,9 +64,6 @@ class Evaluation(db.Model):
     def est_sae(self) -> bool:
         return self.ressource.est_sae()
 
-    def ecart_type_promo(self) -> float:
-        pass
-
     def est_en_groupe(self) -> bool:
         return self.ressource.est_en_groupe()
 
@@ -81,3 +79,23 @@ class Evaluation(db.Model):
 
     def get_coef(self):
         return self.coef_evaluation
+
+    def note_etudiant(self, id_etudiant: int) -> float:
+        if not self.est_note():
+            return None
+
+        for reception_note in self.relation_recevoir:
+            if reception_note.get_id_etudiant() == id_etudiant:
+                return reception_note.get_note_finale()
+
+    def ecart_type_evaluation(self):
+        pass
+
+    def competences_evaluation(self):
+        competences=[]
+        for competence_ressource in self.get_ressource().get_relation_posseder():
+            competences.append(Competence.query.get(competence_ressource.get_num_competence()))
+        return competences
+
+    def get_id_ressource(self):
+        return self.ressource
