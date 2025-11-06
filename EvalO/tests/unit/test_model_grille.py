@@ -1,5 +1,5 @@
 from EvalO.app import db
-from EvalO.model.criteres import Criteres
+from EvalO.model.grille import Grille
 from EvalO.model.critere import Critere
 from EvalO.model.apprentissage import Apprentissage
 from EvalO.model.competence import Competence
@@ -9,11 +9,13 @@ from EvalO.model.note_critere import NoteCritere
 from EvalO.model.groupe import Groupe
 from EvalO.model.etudiant import Etudiant
 from EvalO.model.appartenir import Appartenir
+from EvalO.model.grille_note import GrilleNote
+from EvalO.model.grille_info import GrilleInfo
 
 
-def test_put_critere_etudiant(testapp):
+def test_put_in_grille_notes_etudiant(testapp):
     with testapp.app_context():
-        c = Criteres()
+        grille = GrilleNote()
         c1 = Competence("Réaliser"); c1.num_competence = 1
         c2 = Competence("Optimiser"); c2.num_competence = 2
         c3 = Competence("Traiter"); c3.num_competence = 3
@@ -21,7 +23,7 @@ def test_put_critere_etudiant(testapp):
         a1 = Apprentissage("Boucles", num_competence=1); a1.num_apprentissage = "A1"
         a2 = Apprentissage("Arbres", num_competence=2); a2.num_apprentissage = "A2"
 
-        c.criteres = {
+        grille.grille_notes = {
             c1.get_num_competence(): {a1.get_num_apprentissage(): {}},
             c2.get_num_competence(): {a2.get_num_apprentissage(): {}},
             c3.get_num_competence(): {}
@@ -37,18 +39,18 @@ def test_put_critere_etudiant(testapp):
 
         critere.relation_obtenir_critere = [obtention]
 
-        Criteres.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a1])
-        Criteres.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c1])
+        Grille.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a1])
+        Grille.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c1])
 
-        c.put_critere_etudiant_in_criteres(10, critere)
+        grille.put_in_grille_notes_etudiant(10, critere)
 
-        assert 1 in c.criteres
-        assert "A1" in c.criteres[1]
-        assert len(c.criteres[1]["A1"]) == 1
-        assert c.criteres[1]["A1"][critere].get_note_etudiant(obtention.get_id_etudiant()) == note_critere_etudiant.get_note_etudiant(obtention.get_id_etudiant())
+        assert 1 in grille.get_grille_notes()
+        assert "A1" in grille.get_grille_notes()[1]
+        assert len(grille.get_grille_notes()[1]["A1"]) == 1
+        assert grille.get_grille_notes()[1]["A1"][critere].get_note_etudiant(obtention.get_id_etudiant()) == note_critere_etudiant.get_note_etudiant(obtention.get_id_etudiant())
 
 
-def test_put_critere_groupe(testapp):
+def test_put_in_grille_notes_groupe(testapp):
     with testapp.app_context():
         g = Groupe("GroupeTest", nb_etu_max_groupe=3, num_evaluation=2)
         db.session.add(g)
@@ -65,12 +67,12 @@ def test_put_critere_groupe(testapp):
         ])
         db.session.commit()
 
-        c = Criteres()
+        grille = GrilleNote()
         c1 = Competence("Réaliser"); c1.num_competence = 1
         c2 = Competence("Optimiser"); c2.num_competence = 2
         a2 = Apprentissage("Arbres", num_competence=2); a2.num_apprentissage = "A2"
 
-        c.criteres = {c1.get_num_competence(): {}, c2.get_num_competence(): {a2.get_num_apprentissage(): {}}}
+        grille.grille_notes = {c1.get_num_competence(): {}, c2.get_num_competence(): {a2.get_num_apprentissage(): {}}}
 
         critere = Critere("Structure", 5.0, "N", num_apprentissage="A2", num_evaluation=2)
         db.session.add(critere)
@@ -95,12 +97,42 @@ def test_put_critere_groupe(testapp):
 
         ObtenirCritereGroupe.get_groupe_in_list = lambda self, id_groupe: self.relation_groupe
 
-        Criteres.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a2])
-        Criteres.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c2])
+        Grille.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a2])
+        Grille.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c2])
 
-        c.put_critere_groupe_in_criteres(g.id_groupe, critere)
+        grille.put_in_grille_notes_groupe(g.get_id_groupe(), critere)
 
-        assert 2 in c.criteres
-        assert "A2" in c.criteres[2]
-        assert len(c.criteres[2]["A2"]) == 1
+        assert 2 in grille.get_grille_notes()
+        assert "A2" in grille.get_grille_notes()[2]
+        assert len(grille.get_grille_notes()[2]["A2"]) == 1
 
+
+def test_put_critere(testapp):
+    with testapp.app_context():
+        grille = GrilleInfo()
+        c1 = Competence("Réaliser"); c1.num_competence = 1
+        c2 = Competence("Optimiser"); c2.num_competence = 2
+        c3 = Competence("Traiter"); c3.num_competence = 3
+
+        a1 = Apprentissage("Boucles", num_competence=1); a1.num_apprentissage = "A1"
+        a2 = Apprentissage("Arbres", num_competence=2); a2.num_apprentissage = "A2"
+
+        grille.grille_notes = {
+            c1.get_num_competence(): {a1.get_num_apprentissage(): {}},
+            c2.get_num_competence(): {a2.get_num_apprentissage(): {}},
+            c3.get_num_competence(): {}
+        }
+
+        critere = Critere("Lisibilité", 10.0, "O", num_apprentissage="A1", num_evaluation=1)
+        db.session.add(critere)
+        db.session.commit()
+
+        Grille.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a1])
+        Grille.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c1])
+
+        grille.put_critere(critere)
+
+        assert 1 in grille.get_grille_info()
+        assert "A1" in grille.get_grille_info()[1]
+        assert len(grille.get_grille_info()[1]["A1"]) == 1
+        assert critere in grille.get_grille_info()[1]["A1"]
