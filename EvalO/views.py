@@ -11,6 +11,11 @@ from dateutil.relativedelta import relativedelta
 
 @app.route("/")
 def main_page():
+    """Redige vers la page du professeur
+
+    Returns:
+        redirect: redirection vers la page du professeur
+    """
     return redirect(url_for("main_professeur"))
 
 @app.route("/index/")
@@ -19,6 +24,15 @@ def hello_world():
 
 @app.route("/etudiant/sae/<int:id_etudiant>/git/", methods=("POST", "GET"))
 def envoi_git(id_etudiant):
+    """L'etudiant peut envoyer son lien git pour une sae
+
+    Args:
+        id_etudiant (int): L'id de l'etudiant
+
+    Returns:
+        render_template: la page d'envoi du lien git une fois le bouton confirmer cliqué
+        si l'operation a reussi ou non
+    """
     form_lien_git = FormLienGit()
     etudiant = db.session.query(Etudiant).get(id_etudiant)  
     groupes = etudiant.relation_appartenir
