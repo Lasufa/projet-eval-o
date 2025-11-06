@@ -49,3 +49,6 @@ class Critere(db.Model):
 
     def get_num_apprentissage(self):
         return self.num_apprentissage
+
+    def get_id_critere(self):
+        return self.id_critere

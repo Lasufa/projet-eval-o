@@ -77,7 +77,11 @@ nav {
 }
 
 
-
+.container-retour {
+    display: flex;
+    justify-content: flex-end;
+    margin: 20px;
+}
 
 nav h2{
     color: #98269c;
@@ -117,3 +121,10 @@ footer {
     transform: scale(1.02);
     transition: 0.2s ease;
 }
+
+.container-form {
+    display: flex;
+    justify-content: center;
+    
+}
+

@@ -2,6 +2,7 @@ from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from EvalO.model.groupe import Groupe
 
 class ObtenirCritereGroupe(db.Model):
     id_groupe = db.Column(db.Integer, ForeignKey("groupe.id_groupe"), primary_key=True)
@@ -22,3 +23,11 @@ class ObtenirCritereGroupe(db.Model):
 
     def get_id_groupe(self):
         return self.id_groupe
+
+    def get_note_critere_groupe(self):
+        return self.note_critere_groupe
+
+    def get_groupe_in_list(self, id_groupe: int) -> Groupe:
+        for groupe in self.relation_groupe:
+            if groupe.get_id_groupe()==id_groupe:
+                return groupe
