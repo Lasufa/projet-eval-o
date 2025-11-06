@@ -23,7 +23,65 @@ nav {
     cursor: pointer;
 }
 
+.btn-violet {
+    background-color: #98269c;
+    color: white;
+    border-color: white;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
 
+.btn-vert {
+    background-color: #47d31d;
+    color: white;
+    border-color: white;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
+
+.btn-violet-blanc {
+    background-color: #ffffff;
+    color: #98269c;
+    border-color: #98269c;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
+
+.btn-lavande {
+    background-color: #d4c9e3;
+    color: black;
+    border-color: black;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
+
+.btn-blanc {
+    background-color: #ffffff;
+    color: 98269c;
+    border-color: 98269c;
+    border: 1px solid;
+    border-radius: 10%;
+    margin-top: 5px;
+}
+
+
+.title-block {
+    text-align: center;
+    margin-bottom: 20px;
+    color: white;
+    background-color : #98269c;
+}
+
+
+.container-retour {
+    display: flex;
+    justify-content: flex-end;
+    margin: 20px;
+}
 
 nav h2{
     color: #98269c;
@@ -42,3 +100,31 @@ footer {
     color: #fff;
     width: 100%;
 }
+
+.btn-default-lien {
+    display: block;
+    background-color: #ac8da5;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 300px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.btn-default-lien:hover {
+    background-color: #9a7c93;
+    transform: scale(1.02);
+    transition: 0.2s ease;
+}
+
+.container-form {
+    display: flex;
+    justify-content: center;
+    
+}
+

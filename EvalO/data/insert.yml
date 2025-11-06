@@ -1,0 +1,267 @@
+COMPETENCE:
+  - nomCompetence: "Développement"
+  - nomCompetence: "Gestion de projet"
+  - nomCompetence: "Communication"
+
+APPRENTISSAGE:
+  - descriptionApprentissage: "Utiliser un framework web moderne"
+    numCompetence: 1
+  - descriptionApprentissage: "Collaborer sur un projet en équipe"
+    numCompetence: 1
+  - descriptionApprentissage: "Présenter un projet à l’oral"
+    numCompetence: 3
+
+RESSOURCE:
+  - nomRessource: "R3.01 Dev Web"
+    promoCible: 1
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 3
+  - nomRessource: "R1.01 Initiation au développement"
+    promoCible: 2
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 1
+  - nomRessource: "SAE Mobile"
+    promoCible: 3
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 4
+  - nomRessource: "SAE Web"
+    promoCible: 2
+    estSAE: true
+    estEnGroupe: false
+    semestreRessource: 3
+
+EVALUATION:
+  - nomEvaluation: "Eval Flask"
+    descriptionEvaluation: "Projet web avec Flask"
+    dateCreation: "2025-05-10"
+    coefEvaluation: 1.0
+    gitDemande: false
+    idRessource: 1
+  - nomEvaluation: "Eval Agile"
+    descriptionEvaluation: "Rapport Scrum"
+    dateCreation: "2025-06-01"
+    coefEvaluation: 1.5
+    gitDemande: false
+    idRessource: 2
+  - nomEvaluation: "SAE Mobile1"
+    descriptionEvaluation: "Application complète"
+    dateCreation: "2025-07-15"
+    coefEvaluation: 2.0
+    gitDemande: true
+    idRessource: 3
+  - nomEvaluation: "SAE Mobile2"
+    descriptionEvaluation: "Décrypter des messages"
+    dateCreation: "2025-08-12"
+    coefEvaluation: 3.5
+    gitDemande: true
+    idRessource: 3
+
+ETUDIANT:
+  - nomEtudiant: "Durand"
+    prenomEtudiant: "Alice"
+    anneeBUT: 1
+  - nomEtudiant: "Martin"
+    prenomEtudiant: "Bob"
+    anneeBUT: 1
+  - nomEtudiant: "Nguyen"
+    prenomEtudiant: "Vincent"
+    anneeBUT: 3
+
+ENSEIGNANT:
+  - idEnseignant: 1
+    nomEnseignant: "Lefevre"
+    prenomEnseignant: "Paul"
+  - idEnseignant: 2
+    nomEnseignant: "Rossi"
+    prenomEnseignant: "Claire"
+
+GROUPE:
+  - nomGroupe: "Groupe A"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 1
+    lienGithub: "https://github.com/groupeA/flask-project"
+    noteGroupe: 12.0
+  - nomGroupe: "Groupe B"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 1
+    lienGithub: "https://github.com/groupeB/webapp-sae"
+    noteGroupe: 13.0
+
+CRITERE:
+  - numEvaluation: 1
+    nomCritere: "Code fonctionnel"
+    numApprentissage: "AC1.01"
+    baremeCritere: 1
+    critereIndividuel: false
+  - numEvaluation: 1
+    nomCritere: "Respect du framework"
+    numApprentissage: "AC1.01"
+    baremeCritere: 2
+    critereIndividuel: false
+  - numEvaluation: 2
+    nomCritere: "Clarté du sprint report"
+    numApprentissage: "AC2.03"
+    baremeCritere: 3
+    critereIndividuel: true
+  - numEvaluation: 3
+    nomCritere: "Application complète et documentée"
+    numApprentissage: "AC1.01"
+    baremeCritere: 3.5
+    critereIndividuel: true
+  - numEvaluation: 3
+    nomCritere: "Présentation claire"
+    numApprentissage: "AC3.11"
+    baremeCritere: 10
+    critereIndividuel: false
+
+BONUS:
+  - numEvaluation: 1
+    descriptionBonus: "Design exceptionnel"
+    baremeBonus: 2
+  - numEvaluation: 3
+    descriptionBonus: "Livraison anticipée"
+    baremeBonus: 1
+
+LIVRABLE:
+  - numEvaluation: 1
+    descriptionLivrable: "Code source sur GitHub"
+    baremeLivrable: 10
+  - numEvaluation: 2
+    descriptionLivrable: "Rapport PDF"
+    baremeLivrable: 10
+  - numEvaluation: 3
+    descriptionLivrable: "Appli + Présentation orale"
+    baremeLivrable: 20
+
+POSSEDER:
+  - numCompetence: 1
+    idRessource: 1
+    coeffRessource: 2
+  - numCompetence: 2
+    idRessource: 2
+    coeffRessource: 1
+  - numCompetence: 3
+    idRessource: 3
+    coeffRessource: 3
+
+REMPLIR:
+  - numEvaluation: 1
+    idEtudiant: 1
+    idEnseignant: 1
+    noteIndividuelleChoisi: 15.5
+  - numEvaluation: 1
+    idEtudiant: 2
+    idEnseignant: 1
+    noteIndividuelleChoisi: 14.0
+  - numEvaluation: 3
+    idEtudiant: 3
+    idEnseignant: 2
+    noteIndividuelleChoisi: 17.0
+
+OBTENIR_CRITERE:
+  - idCritere: 1
+    idEtudiant: 1
+    noteCritere: 16.0
+  - idCritere: 2
+    idEtudiant: 1
+    noteCritere: 15.0
+  - idCritere: 3
+    idEtudiant: 2
+    noteCritere: 14.0
+  - idCritere: 4
+    idEtudiant: 3
+    noteCritere: 18.0
+  - idCritere: 5
+    idEtudiant: 3
+    noteCritere: 19.0
+
+OBTENIR_CRITERE_GROUPE:
+  - idCritere: 1
+    idGroupe: 1
+    noteCritereGroupe: 15.5
+  - idCritere: 2
+    idGroupe: 1
+    noteCritereGroupe: 14.5
+  - idCritere: 3
+    idGroupe: 2
+    noteCritereGroupe: 16.0
+  - idCritere: 4
+    idGroupe: 2
+    noteCritereGroupe: 17.0
+  - idCritere: 5
+    idGroupe: 2
+    noteCritereGroupe: 18.0
+
+OBTENIR_BONUS:
+  - idBonus: 1
+    idEtudiant: 1
+    noteBonus: 2.0
+  - idBonus: 2
+    idEtudiant: 3
+    noteBonus: 1.0
+
+OBTENIR_BONUS_GROUPE:
+  - idBonus: 1
+    idGroupe: 1
+    noteBonusGroupe: 1.5
+  - idBonus: 2
+    idGroupe: 2
+    noteBonusGroupe: 0.5
+
+OBTENIR_LIVRABLE:
+  - idLivrable: 1
+    idEtudiant: 1
+    noteLivrable: 17.0
+  - idLivrable: 2
+    idEtudiant: 2
+    noteLivrable: 13.5
+  - idLivrable: 3
+    idEtudiant: 3
+    noteLivrable: 18.5
+
+OBTENIR_LIVRABLE_GROUPE:
+  - idGroupe: 1
+    idLivrable: 1
+    noteLivrableGroupe: 16.0
+  - idGroupe: 2
+    idLivrable: 3
+    noteLivrableGroupe: 18.0
+
+OBTENIR_TOTAL:
+  - numEvaluation: 1
+    idEtudiant: 1
+    noteEtu: 16.5
+    noteAutoEvaluation: 15.0
+  - numEvaluation: 1
+    idEtudiant: 2
+    noteEtu: 14.0
+    noteAutoEvaluation: 14.5
+  - numEvaluation: 3
+    idEtudiant: 3
+    noteEtu: 18.0
+    noteAutoEvaluation: 17.5
+
+APPARTENIR:
+  - idEtudiant: 1
+    idGroupe: 1
+  - idEtudiant: 2
+    idGroupe: 1
+  - idEtudiant: 3
+    idGroupe: 2
+
+RECEVOIR:
+  - numEvaluation: 1
+    idEtudiant: 1
+    noteFinale: 16.5
+    feedback: "bien"
+  - numEvaluation: 1
+    idEtudiant: 2
+    noteFinale: 14.0
+    feedback: "peut mieux faire"
+  - numEvaluation: 3
+    idEtudiant: 3
+    noteFinale: 18.0
+    feedback: "t'est un ouf toi"

@@ -1,0 +1,33 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+
+
+class Posseder(db.Model):
+
+    __tablename__ = 'posseder'
+    
+    id_ressource = db.Column(db.Integer, ForeignKey('ressource.id_ressource'), primary_key=True)
+    num_competence = db.Column(db.Integer, ForeignKey('competence.num_competence'), primary_key=True)
+    coeff_ressource = db.Column(db.Float, default=1.0)
+
+    relation_ressource = relationship("Ressource", back_populates="relation_posseder")
+    relation_competence = relationship("Competence", back_populates="relation_posseder")
+
+    def __init__(self, id_ressource : int, num_competence : int, coeff_ressource : float = 1.0) -> None:
+        self.id_ressource = id_ressource
+        self.num_competence = num_competence
+        self.coeff_ressource = coeff_ressource
+
+    def __repr__(self) -> str:
+        return "<Posseder Ressource (%d) pour Compétence (%d) avec coefficient %.2f>" % (self.id_ressource, self.num_competence, self.coeff_ressource)
+
+    def get_id_ressource(self):
+        return self.id_ressource
+
+    def get_coef_ressource(self):
+        return self.coeff_ressource
+
+    def get_num_competence(self):
+        return self.num_competence

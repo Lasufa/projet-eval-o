@@ -1,0 +1,49 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from EvalO.model.grille_info import GrilleInfo
+from EvalO.model.appartenir import Appartenir
+
+class Groupe(db.Model):
+
+    __tablename__ = 'groupe'
+
+    id_groupe = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    nom_groupe = db.Column(db.String(30))
+    note_groupe = db.Column(db.Float, default=None)
+    nb_etu_max_groupe = db.Column(db.Integer, default=3)
+    lien_git = db.Column(db.String(100), default=None)
+    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'))
+
+    relation_appartenir = relationship("Appartenir", back_populates="relation_groupe")
+    relation_evaluation = relationship("Evaluation", back_populates="relation_groupe")
+    relation_obtenir_bonus_groupe = relationship("ObtenirBonusGroupe", back_populates="relation_groupe")
+    relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_groupe")
+    relation_obtenir_livrable_groupe = relationship("ObtenirLivrableGroupe", back_populates="relation_groupe")
+
+    def __init__(self, nom_groupe : str, nb_etu_max_groupe :int, num_evaluation :str, lien_git: str=None, note_groupe: float = None):
+        self.nom_groupe = nom_groupe
+        self.note_groupe = note_groupe
+        self.nb_etu_max_groupe = nb_etu_max_groupe
+        self.num_evaluation = num_evaluation
+        self.lien_git = lien_git
+
+    def bd_to_grille_groupe(self) -> GrilleInfo:
+        pass
+
+    def get_id_groupe(self) -> int:
+        return self.id_groupe
+    
+    def get_nom_groupe(self) -> str:
+        return self.nom_groupe
+
+    def get_id_etudiants(self) -> list[int]:
+        etudiants=Appartenir.query.filter_by(id_groupe=self.id_groupe).all()
+        id_etudiants=[]
+        for etudiant_groupe in etudiants:
+            id_etudiants.append(etudiant_groupe.get_id_etudiant())
+        return id_etudiants
+
+    def __repr__(self) -> str:
+        return '<Groupe %s %s %s %s>' % (self.nom_groupe, self.note_groupe, self.nb_etu_max_groupe, self.num_evaluation)

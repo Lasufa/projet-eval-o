@@ -1,0 +1,24 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+
+class Appartenir(db.Model):
+
+    __tablename__ = 'appartenir'
+
+    id_etudiant = db.Column(db.Integer, ForeignKey('etudiant.id_etudiant'), primary_key=True)
+    id_groupe = db.Column(db.Integer, ForeignKey('groupe.id_groupe'), primary_key=True)
+
+    relation_etudiant = relationship("Etudiant", back_populates="relation_appartenir")
+    relation_groupe = relationship("Groupe", back_populates="relation_appartenir")
+
+    def __init__(self, id_etudiant : int, id_groupe : int):
+        self.id_etudiant = id_etudiant
+        self.id_groupe = id_groupe
+
+    def __repr__(self) -> str:
+        return '<Appartenance Etudiant %d au Groupe %d>' % (self.id_etudiant, self.id_groupe)
+
+    def get_id_etudiant(self):
+        return self.id_etudiant

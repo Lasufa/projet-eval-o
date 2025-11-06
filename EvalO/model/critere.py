@@ -1,0 +1,54 @@
+from ..app import db
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from sqlalchemy.orm import Session
+from EvalO.model.apprentissage import Apprentissage
+from EvalO.model.competence import Competence
+
+
+def autoincrement_critere():
+    session = Session(db.engine)
+    for i in range(1, 1000):
+        critere = session.query(Critere).filter_by(id_critere=i).first()
+        if not critere:
+            return i
+
+class Critere(db.Model):
+
+    tablename__ = 'critere'
+
+    id_critere = db.Column(db.Integer, primary_key=True)
+    nom_critere = db.Column(db.String(30))
+    bareme_critere = db.Column(db.Double)
+    critere_individuel = db.Column(db.String(1))
+    num_apprentissage = db.Column(db.String(10), ForeignKey('apprentissage.num_apprentissage'))
+    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+
+    relation_apprentissage = relationship("Apprentissage", back_populates="relation_critere")
+    relation_evaluation = relationship("Evaluation", back_populates="relation_critere")
+    relation_obtenir_critere = relationship("ObtenirCritere", back_populates="relation_critere")
+    relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_critere")
+
+    def __init__(self, nom_critere: str, bareme_critere: float, critere_individuel: str, num_apprentissage: str, num_evaluation: int) -> None :
+        self.id_critere = autoincrement_critere()
+        self.nom_critere = nom_critere
+        self.bareme_critere = bareme_critere
+        self.critere_individuel = critere_individuel
+        self.num_apprentissage = num_apprentissage
+        self.num_evaluation = num_evaluation
+
+    def __repr__(self) -> str:
+        return "<Critere (%d) %s>" % (self.id_critere, self.nom_critere)
+
+    def get_relation_obtenir_critere_etudiant(self):
+        return self.relation_obtenir_critere
+
+    def get_relation_obtenir_critere_groupe(self):
+        return self.relation_obtenir_critere_groupe
+
+    def get_num_apprentissage(self):
+        return self.num_apprentissage
+
+    def get_id_critere(self):
+        return self.id_critere
