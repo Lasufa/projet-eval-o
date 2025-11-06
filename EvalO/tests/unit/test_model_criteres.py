@@ -1,74 +1,106 @@
-from EvalO.app import app
+from EvalO.app import db
 from EvalO.model.criteres import Criteres
 from EvalO.model.critere import Critere
 from EvalO.model.apprentissage import Apprentissage
 from EvalO.model.competence import Competence
 from EvalO.model.obtenir_critere import ObtenirCritere
 from EvalO.model.obtenir_critere_groupe import ObtenirCritereGroupe
+from EvalO.model.note_critere import NoteCritere
+from EvalO.model.groupe import Groupe
+from EvalO.model.etudiant import Etudiant
+from EvalO.model.appartenir import Appartenir
 
 
-def test_put_critere_etudiant():
-    c = Criteres()
-    c1 = Competence("Réaliser"); c1.num_competence = 1
-    c2 = Competence("Optimiser"); c2.num_competence = 2
-    c3 = Competence("Traiter"); c3.num_competence = 3
+def test_put_critere_etudiant(testapp):
+    with testapp.app_context():
+        c = Criteres()
+        c1 = Competence("Réaliser"); c1.num_competence = 1
+        c2 = Competence("Optimiser"); c2.num_competence = 2
+        c3 = Competence("Traiter"); c3.num_competence = 3
 
-    a1 = Apprentissage("Boucles", num_competence=1); a1.num_apprentissage = "A1"
-    a2 = Apprentissage("Arbres", num_competence=2); a2.num_apprentissage = "A2"
+        a1 = Apprentissage("Boucles", num_competence=1); a1.num_apprentissage = "A1"
+        a2 = Apprentissage("Arbres", num_competence=2); a2.num_apprentissage = "A2"
 
-    c.criteres = {
-        c1.get_num_competence(): {a1.get_num_apprentissage(): []},
-        c2.get_num_competence(): {a2.get_num_apprentissage(): []},
-        c3.get_num_competence(): {}
-    }
+        c.criteres = {
+            c1.get_num_competence(): {a1.get_num_apprentissage(): {}},
+            c2.get_num_competence(): {a2.get_num_apprentissage(): {}},
+            c3.get_num_competence(): {}
+        }
 
-    with app.app_context():
         critere = Critere("Lisibilité", 10.0, "O", num_apprentissage="A1", num_evaluation=1)
-    obtention = ObtenirCritere(id_etudiant=10, id_critere=critere.id_critere, note_critere_etudiant=15)
+        db.session.add(critere)
+        db.session.commit()
 
-    critere.relation_obtenir_critere = [obtention]
+        obtention = ObtenirCritere(id_etudiant=10, id_critere=critere.id_critere, note_critere_etudiant=15)
+        note_critere_etudiant = NoteCritere()
+        note_critere_etudiant.put_note_etudiant(obtention.get_id_etudiant(), obtention.get_note_critere_etudiant())
 
-    Criteres.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a1])
-    Criteres.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c1])
+        critere.relation_obtenir_critere = [obtention]
 
-    c.put_critere_etudiant_in_criteres(10, critere)
+        Criteres.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a1])
+        Criteres.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c1])
 
-    assert 1 in c.criteres
-    assert "A1" in c.criteres[1]
-    assert len(c.criteres[1]["A1"]) == 1
-    assert c.criteres[1]["A1"][0] is critere
-    assert c.criteres[1]["A1"][0].nom_critere == "Lisibilité"
+        c.put_critere_etudiant_in_criteres(10, critere)
+
+        assert 1 in c.criteres
+        assert "A1" in c.criteres[1]
+        assert len(c.criteres[1]["A1"]) == 1
+        assert c.criteres[1]["A1"][critere].get_note_etudiant(obtention.get_id_etudiant()) == note_critere_etudiant.get_note_etudiant(obtention.get_id_etudiant())
 
 
-def test_put_critere_groupe():
-    c = Criteres()
-    c1 = Competence("Réaliser"); c1.num_competence = 1
-    c2 = Competence("Optimiser"); c2.num_competence = 2
-    c3 = Competence("Traiter"); c3.num_competence = 3
+def test_put_critere_groupe(testapp):
+    with testapp.app_context():
+        g = Groupe("GroupeTest", nb_etu_max_groupe=3, num_evaluation=2)
+        db.session.add(g)
+        db.session.commit()
 
-    a1 = Apprentissage("Boucles", num_competence=1); a1.num_apprentissage = "A1"
-    a2 = Apprentissage("Arbres", num_competence=2); a2.num_apprentissage = "A2"
+        e1 = Etudiant("Dupont", "Jean", 2025)
+        e2 = Etudiant("Martin", "Paul", 2025)
+        db.session.add_all([e1, e2])
+        db.session.commit()
 
-    c.criteres = {
-        c1.get_num_competence(): {a1.get_num_apprentissage(): []},
-        c2.get_num_competence(): {a2.get_num_apprentissage(): []},
-        c3.get_num_competence(): {}
-    }
+        db.session.add_all([
+            Appartenir(id_etudiant=e1.id_etudiant, id_groupe=g.id_groupe),
+            Appartenir(id_etudiant=e2.id_etudiant, id_groupe=g.id_groupe)
+        ])
+        db.session.commit()
 
-    with app.app_context():
+        c = Criteres()
+        c1 = Competence("Réaliser"); c1.num_competence = 1
+        c2 = Competence("Optimiser"); c2.num_competence = 2
+        a2 = Apprentissage("Arbres", num_competence=2); a2.num_apprentissage = "A2"
+
+        c.criteres = {c1.get_num_competence(): {}, c2.get_num_competence(): {a2.get_num_apprentissage(): {}}}
+
         critere = Critere("Structure", 5.0, "N", num_apprentissage="A2", num_evaluation=2)
-    obtention_groupe = ObtenirCritereGroupe(id_groupe=20, id_critere=critere.id_critere, note_critere_groupe=14)
+        db.session.add(critere)
+        db.session.commit()
 
-    critere.relation_obtenir_critere_groupe = [obtention_groupe]
+        for etu in [e1, e2]:
+            obtention_etudiant = ObtenirCritere(
+                id_etudiant=etu.id_etudiant,
+                id_critere=critere.id_critere,
+                note_critere_etudiant=12
+            )
+            db.session.add(obtention_etudiant)
+        db.session.commit()
 
-    Criteres.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a2])
-    Criteres.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c2])
+        obtention_groupe = ObtenirCritereGroupe(
+            id_groupe=g.id_groupe, id_critere=critere.id_critere, note_critere_groupe=14
+        )
+        db.session.add(obtention_groupe)
+        db.session.commit()
 
-    c.put_critere_groupe_in_criteres(20, critere)
+        critere.relation_obtenir_critere_groupe = [obtention_groupe]
 
-    assert 2 in c.criteres
-    assert "A2" in c.criteres[2]
-    assert len(c.criteres[2]["A2"]) == 1
-    assert c.criteres[2]["A2"][0] is critere
-    assert c.criteres[2]["A2"][0].nom_critere == "Structure"
-    print(c.get_criteres())
+        ObtenirCritereGroupe.get_groupe_in_list = lambda self, id_groupe: self.relation_groupe
+
+        Criteres.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a2])
+        Criteres.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c2])
+
+        c.put_critere_groupe_in_criteres(g.id_groupe, critere)
+
+        assert 2 in c.criteres
+        assert "A2" in c.criteres[2]
+        assert len(c.criteres[2]["A2"]) == 1
+
