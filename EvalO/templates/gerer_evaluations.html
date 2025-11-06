@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base_professeur.html" %}
 {% block main %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/gerer_evaluations.css') }}">
     <div class="container-profil">
@@ -10,8 +10,18 @@
             <p>{{ professeur }}</p>
         </section>
     </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
     <div class="btns-gestion-evaluation">
         <a href="{{ url_for('creer_evaluation') }}" class="btn-default-lien">Créer une nouvelle évaluation</a>
-        <a class="btn-default-lien">Rechercher une évaluation</a>
+        <a href="{{url_for('rechercher_evaluation', promo_cible=1)}}"  class="btn-default-lien">Rechercher une évaluation</a>
     </div>
 {% endblock %}

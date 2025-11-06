@@ -19,3 +19,6 @@ class ObtenirCritereGroupe(db.Model):
 
     def __repr__(self) -> str:
         return "<Note Groupe %d>" % self.id_groupe
+
+    def get_id_groupe(self):
+        return self.id_groupe

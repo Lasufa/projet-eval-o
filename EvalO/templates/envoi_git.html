@@ -1,25 +1,42 @@
-{% extends "base.html" %}
+{% extends "base_etudiant.html" %}
 {% block main %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/envoi_git.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+
     <div class="container-profil">
         <section class="icon-profil">
             <i class="fa-solid fa-user"></i>
         </section>
         <section class="infos-profil">
-            <p>Ping Pong</p>
-            <p>2ème année de BUT</p>
+            <p>{{ etudiant.prenom_etudiant }} {{ etudiant.nom_etudiant }}</p>
+            <p>BUT {{ etudiant.annee_but }}</p>
         </section>
-    </div>
+    {% for g in groupes %}
     <div class="container-envoi-git">
-        <section class="groupe">
-            <p>Groupe Actuel: </p>
-            <p id="groupe-sae">Sileye, ping pong, Bastien Monet</p>
-        </section>
-        <p>lors de la SAE Web</p>
+    <section class="groupe">
+        <p>Groupe Actuel : {{ g.relation_groupe.nom_groupe }}</p>
+    </section>
+    {% endfor %}
+    {% for g in groupes %}
+    <p>{{ g.relation_groupe.relation_evaluation.nom_evaluation }}</p>
+    <form method="POST">
+        {{ form.hidden_tag() }}
         <div class="form-lien-git">
             {{ form.lien_git.label }}
             {{ form.lien_git(size=50, class_="form-control") }}
         </div>
-        <button>Confirmer</button>
+        <button type="submit" class="btn btn-primary">Confirmer</button>
+    </form>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+    {% endfor %}
     </div>
 {% endblock %}

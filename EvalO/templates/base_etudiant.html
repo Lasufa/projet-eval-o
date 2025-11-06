@@ -1,0 +1,50 @@
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{{ title }}</title>
+        <!-- Bootstrap CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    </head>
+    <body> 
+        <header>
+            <nav class="navbar navbar-expand-md fixed-top">
+                <div class="container-fluid d-flex align-items-center">
+                    <a href="{{ url_for('dernieres_notes', id_etudiant=id_etudiant)}}">
+                        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo" width="120" height="60">
+                    </a>
+                    <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }} </h2>
+                    <ul class="navbar-nav ms-auto mb-2 mb-md-0">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" id="optionDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" href="#">
+                                <svg viewBox="0 0 100 80" width="40" height="40" id="menu-toggle">
+                                    <rect width="100" height="20" style="fill: #98269c;"></rect>
+                                    <rect y="30" width="100" height="20" style="fill: #98269c;"></rect>
+                                    <rect y="60" width="100" height="20" style="fill: #98269c;"></rect>
+                                </svg>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="optionDropdown">
+                                <li><a class="dropdown-item" href="{{ url_for('dernieres_notes', id_etudiant=id_etudiant) }}">Dernières notes</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('notes_par_competences', id_etudiant=id_etudiant) }}">Notes par compétences</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('notes_par_ressource', id_etudiant=id_etudiant) }}">Notes par ressources</a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('notes_par_sae', id_etudiant=id_etudiant) }}">Note SAE</a></li>
+                                <li><a class="dropdown-item" href="#">Déconnexion</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </header>
+        <main role="main" class="container" id="main">
+            {% block main %}{% endblock %}
+        </main>
+        <footer>
+            <p class="text-center"> 2025 EvalO. Bastien Monet - Alexandre Guihard - Ilan Godzik - Sileye Franchet</p>
+        </footer>
+        <!-- Bootstrap JS Bundle with Popper -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        
+    </body>
+</html>
