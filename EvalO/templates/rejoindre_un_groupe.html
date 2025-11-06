@@ -11,15 +11,30 @@
             <p>BUT{{ etudiant.annee_but }}</p>
         </section>
     </div>
-    <p>Rechercher un groupe existant</p>
-    {{ form.nom_groupe.label }}
-    {{ form.nom_groupe(size =150, class_="form-control") }}
-    <div class="container-btn">
-        <button>Rechercher le groupe</button>
+    <div>
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="form-rejoindre-groupe">
+                <p>Rechercher un groupe existant</p>
+                {{ form.nom_groupe.label }}
+                {{ form.nom_groupe(size =8, class_="form-control") }}
+                <button type="submit" class="btn btn-primary">Confirmer</button>
+                <button type="submit" class="btn btn-primary">Quitter le groupe</button>
+            </div>
+        </form>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% endwith %}
+        <p>Créer un nouveau groupe</p>
+        <div class="container-btn">
+            <button>Créer le groupe</button>
+        </div>
     </div>
-    <p>Créer un nouveau groupe</p>
-    <div class="container-btn">
-        <button>Créer le groupe</button>
-    </div>
-
 {% endblock %}

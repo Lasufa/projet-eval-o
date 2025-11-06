@@ -49,11 +49,40 @@ def envoi_git(id_etudiant):
             flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
     return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant)
 
-@app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/")
+@app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/", methods=("POST", "GET"))
 def rejoindre_groupe(id_etudiant):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm()
     etudiant = session.get(Etudiant, id_etudiant)
-    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe, title="Rejoindre un groupe", subtitle="")
+    groupe = None
+    if form_rejoindre_un_groupe.validate_on_submit():
+        id_groupe = form_rejoindre_un_groupe.nom_groupe.data
+        groupe = db.session.get(Groupe, id_groupe)
+        if not groupe:
+            flash("Groupe introuvable.", "danger")
+            return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant))
+        
+        deja_membre = db.session.query(Appartenir).filter_by(
+        id_etudiant=id_etudiant,
+        id_groupe=groupe.id_groupe
+        ).first()
+
+        if deja_membre:
+            flash("Vous êtes déjà membre de ce groupe.", "info")
+
+        appartenance_existante = db.session.query(Appartenir).filter_by(id_etudiant=id_etudiant).first()
+        if appartenance_existante:
+            flash("Vous faites déjà partie d'un groupe.", "info")
+
+        else:
+            try:
+                lien = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.id_groupe)
+                db.session.add(lien)
+                db.session.commit()
+                flash("Vous avez rejoint le groupe avec succès !", "success")
+            except Exception as e:
+                db.session.rollback()
+                flash("Erreur lors de l'insertion du groupe : " + str(e), "danger")
+    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe,id_etudiant=id_etudiant, title="Rejoindre un groupe", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
 def notes_par_competences(id_etudiant):
