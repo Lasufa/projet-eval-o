@@ -19,3 +19,6 @@ class Appartenir(db.Model):
 
     def __repr__(self) -> str:
         return '<Appartenance Etudiant %d au Groupe %d>' % (self.id_etudiant, self.id_groupe)
+
+    def get_id_etudiant(self):
+        return self.id_etudiant
