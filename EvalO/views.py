@@ -133,7 +133,7 @@ def save_eval_simple(id_evaluation, promo_cible):
         try:
             eval.nom_evaluation = form.nom_evaluation.data
             eval.coef_evaluation = form.coef_evaluation.data
-            eval.ressource = form.combo_box_ressource.data
+            eval.id_ressource = form.combo_box_ressource.data
             db.session.commit()
             flash("Opération réussie.", "success")
         except Exception as e:
@@ -183,7 +183,7 @@ def insert_eval_simple(promo_cible):
         try :
             inserted_evaluation = Evaluation(nom_evaluation=un_form.nom_evaluation.data,
                                    coef_evaluation=un_form.coef_evaluation.data,
-                                   ressource=un_form.combo_box_ressource.data,
+                                   id_ressource=un_form.combo_box_ressource.data,
                                    description_evaluation="",
                                    date_creation=str(datetime.now().date()),
                                    git_demande=False)

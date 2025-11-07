@@ -1,8 +1,8 @@
+from __future__ import annotations
 from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from EvalO.model.etudiant import Etudiant
 
 
 class Recevoir(db.Model):
