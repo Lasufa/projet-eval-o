@@ -257,13 +257,73 @@ def creer_sae_menu(promo_cible):
                            form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus,
                            promo_cible=promo_cible)
 
-@app.route('/professeur/creer-ACS/<int:promo_cible>/')
-def creer_acs(promo_cible):    
-    form_creer_acs = CreerACSForm()
-    return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs, promo_cible=promo_cible)
+@app.route("/professeur/gerer-acs/")
+def gerer_acs():
+    apprentissages = session.query(Apprentissage).all()
+    return render_template("gerer_acs.html", title="Gérer les apprentissages critiques", subtitle="", apprentissages=apprentissages)
 
-@app.route('/professeur/insert-ACS/<int:promo_cible>/', methods =("POST" ,))
-def insert_acs(promo_cible):
+@app.route('/professeur/creer-ACS/')
+def creer_acs():    
+    form_creer_acs = CreerACSForm()
+    return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs)
+
+@app.route('/professeur/modif-ACS/<string:num_apprentissage>/')
+def modif_acs(num_apprentissage):
+    app = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()    
+    form_creer_acs = CreerACSForm(
+        nom_acs=app.num_apprentissage,
+        description_acs=app.desc_apprentissage,
+        combo_box_competences=app.num_competence
+    )
+    return render_template("update_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", 
+                           form_creer_acs=form_creer_acs, num_apprentissage=app.num_apprentissage)
+
+@app.route('/professeur/update-ACS/<string:num_apprentissage>/', methods=("POST",))
+def update_acs(num_apprentissage):
+    app = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()    
+    form_creer_acs = CreerACSForm(
+        nom_acs=app.num_apprentissage,
+        description_acs=app.desc_apprentissage,
+        combo_box_competences=app.num_competence
+    )
+    print("tu va ici")
+    if form_creer_acs.validate_on_submit():
+        print("tu va la")
+        apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
+        try:
+            apprentissage.desc_apprentissage = form_creer_acs.description_acs.data
+            apprentissage.num_competence = form_creer_acs.combo_box_competences.data
+            db.session.commit()
+            flash("Opération réussie.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de la mise à jour de l'ACS : " + str(e), "danger")
+            return redirect(url_for('gerer_acs'))
+    return render_template("update_acs.html", title="Gérer les évaluations", subtitle="Mettre à jour une ACS", form_creer_acs=form_creer_acs, num_apprentissage=num_apprentissage)
+
+
+@app.route('/professeur/pop_up-supprimer-ACS/<string:num_apprentissage>/')
+def pop_up_supprimer_acs(num_apprentissage):
+    apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
+    return render_template("pop_up_supprimer_acs.html", title="Gérer les apprentissages critiques", subtitle="", apprentissage=apprentissage)
+
+
+@app.route('/professeur/erase_acs/<string:num_apprentissage>/', methods=("POST","GET"))
+def erase_acs(num_apprentissage):
+    apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
+    try:
+        db.session.delete(apprentissage)
+        db.session.commit()
+        flash("Apprentissage critique supprimé avec succès.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la suppression de l'apprentissage critique : " + str(e), "danger")
+    return redirect(url_for('gerer_acs'))
+    
+
+
+@app.route('/professeur/insert-ACS/', methods =("POST" ,))
+def insert_acs():
     form_creer_acs = CreerACSForm()
     if form_creer_acs.validate_on_submit():
         try :
@@ -283,7 +343,7 @@ def insert_acs(promo_cible):
             db.session.rollback()
             flash("Erreur lors de l'insertion de l'ACS : " + str(e), "danger")
 
-    return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs, promo_cible=promo_cible)
+    return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs)
 
 
 @app.route("/professeur/noter-etudiant/<int:id_evaluation>/")

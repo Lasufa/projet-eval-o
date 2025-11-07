@@ -11,7 +11,7 @@
         {% endfor %}
     {% endif %}
 {% endwith %}
-<form method="post" action="{{ url_for('insert_acs', promo_cible=promo_cible)}}">
+<form method="post" action="{{ url_for('insert_acs')}}">
     {{ form_creer_acs.hidden_tag() }}
 
     {{ form_creer_acs.nom_acs.label }}
@@ -21,10 +21,10 @@
     {{ form_creer_acs.description_acs.label }}
     {{ form_creer_acs.description_acs(size=25, class_="form-control") }}
 
-    <input class ="btn btn-success" type="submit" value ="Créer un nouvel ACS">
+    <input class ="btn btn-success" type="submit" value ="Confirmer">
 </form>
 <div id="container-retour">
-    <a class="btn" href="{{ url_for('creer_sae_menu', promo_cible=promo_cible)}}">Retour</a>
+    <a class="btn" href="{{ url_for('gerer_acs')}}">Retour</a>
 </div>
 
 
