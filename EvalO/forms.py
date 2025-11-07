@@ -39,7 +39,7 @@ class NoterEtudiantForm(FlaskForm):
 
 class CreerSaeForm(FlaskForm):
 
-    def __init__(self, promo_cible=None, *args, **kwargs):
+    def __init__(self, promo_cible, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.combo_box_ressource.choices = liste_ressource(promo_cible)
 
@@ -47,17 +47,11 @@ class CreerSaeForm(FlaskForm):
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
     coef_sae = FloatField('Coefficient de la SAE', validators=[DataRequired()])
 
-    checkbox_demander_git = BooleanField('Demander un dépôt Git')
+    # checkbox_demander_git = BooleanField('Demander un dépôt Git')
 
-    nombre_max_eleves_par_groupe = IntegerField('Nombre maximum d\'élèves par groupe :')
+    # nombre_max_eleves_par_groupe = IntegerField('Nombre maximum d\'élèves par groupe :')
 
-class RechercherACSForm(FlaskForm):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.combo_box_acs.choices = liste_acs()
-
-    combo_box_acs = SelectField('Choisir un ACS' ,validators=[DataRequired()])
+    description = TextAreaField('Description/Consignes de la SAE', validators=[DataRequired()])
 
 class CreerACSForm(FlaskForm):
 
@@ -90,8 +84,6 @@ class AjouterBonusForm(FlaskForm):
     nbr_points_bonus = IntegerField('Nombre de points du bonus', validators=[DataRequired()])
     checkbox_en_groupe = BooleanField('Note de groupe')
 
-class AjouterDescriptionSAEForm(FlaskForm):
-    description = TextAreaField('Description/Consignes de la SAE', validators=[DataRequired()])
 
 class RejoindreUnGroupeForm(FlaskForm):
     nom_groupe = StringField('Nom de groupe', validators=[DataRequired()])

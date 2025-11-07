@@ -249,16 +249,19 @@ def insert_eval_simple(promo_cible):
 @app.route("/professeur/creer-sae/<int:promo_cible>/")
 def creer_sae_menu(promo_cible):
     form_creer_sae = CreerSaeForm(promo_cible)
-    form_rechercher_acs = RechercherACSForm()
     form_creer_acs = CreerACSForm()
     form_ajouter_critere = AjouterCritereForm()
     form_ajouter_livrable = AjouterLivrableForm()
     form_ajouter_bonus = AjouterBonusForm()
-    form_ajouter_description = AjouterDescriptionSAEForm()
-    return render_template("creer_sae.html", title="Gérer les évaluations", subtitle="Créer une SAE", form_creer_sae=form_creer_sae,
-                           form_rechercher_acs=form_rechercher_acs, form_creer_acs=form_creer_acs, form_ajouter_critere=form_ajouter_critere,
-                           form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus, form_ajouter_description=form_ajouter_description,
+    return render_template("creer_sae.html", title="Gérer les évaluations", subtitle="Créer une SAE", form_creer_sae=form_creer_sae, form_creer_acs=form_creer_acs, form_ajouter_critere=form_ajouter_critere,
+                           form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus,
                            promo_cible=promo_cible)
+
+@app.route('/professeur/creer-ACS/<int:promo_cible>/')
+def creer_acs(promo_cible):    
+    form_creer_acs = CreerACSForm()
+    return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs, promo_cible=promo_cible)
+
 
 @app.route("/professeur/noter-etudiant/<int:id_evaluation>/")
 def noter_etudiant(id_evaluation):
