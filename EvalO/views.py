@@ -262,6 +262,25 @@ def creer_acs(promo_cible):
     form_creer_acs = CreerACSForm()
     return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs, promo_cible=promo_cible)
 
+@app.route('/professeur/insert-ACS/<int:promo_cible>/', methods =("POST" ,))
+def insert_acs(promo_cible):
+    form_creer_acs = CreerACSForm()
+    if form_creer_acs.validate_on_submit():
+        try :
+            inserted_acs = ACS(nom_acs=form_creer_acs.nom_acs.data,
+                               competence_associe=form_creer_acs.combo_box_competences.data,
+                               description_acs=form_creer_acs.description_acs.data)
+            db.session.add(inserted_acs)
+            db.session.commit()
+            flash("Opération réussie.", "success")
+
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion de l'ACS : " + str(e), "danger")
+
+        return redirect(url_for('creer_sae_menu', promo_cible=promo_cible))
+    return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs, promo_cible=promo_cible)
+
 
 @app.route("/professeur/noter-etudiant/<int:id_evaluation>/")
 def noter_etudiant(id_evaluation):

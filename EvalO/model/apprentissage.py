@@ -7,14 +7,15 @@ class Apprentissage(db.Model):
 
     __tablename__ = 'apprentissage'
 
-    num_apprentissage = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    num_apprentissage = db.Column(db.String(10), primary_key=True)
     desc_apprentissage = db.Column(db.String(50))
     num_competence = db.Column(db.Integer, ForeignKey('competence.num_competence'),)
 
     relation_competence = relationship("Competence", back_populates="relation_apprentissage")
     relation_critere = relationship("Critere", back_populates="relation_apprentissage")
 
-    def __init__(self, desc_apprentissage: str, num_competence : int):
+    def __init__(self, num_apprentissage : str , desc_apprentissage: str, num_competence : int):
+        self.num_apprentissage = num_apprentissage
         self.desc_apprentissage = desc_apprentissage
         self.num_competence = num_competence
 

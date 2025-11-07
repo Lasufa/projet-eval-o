@@ -89,6 +89,7 @@ def loaddb(filename):
             case 'APPRENTISSAGE':
                 for row in rows:
                     appr = Apprentissage(
+                        num_apprentissage=row['numApprentissage'],
                         desc_apprentissage=row['descriptionApprentissage'],
                         num_competence=row['numCompetence']
                     )
