@@ -4,6 +4,7 @@ from EvalO.model.ressource import Ressource
 from EvalO.model.apprentissage import Apprentissage
 from EvalO.model.competence import Competence
 from sqlalchemy import and_, or_
+from EvalO.model.etudiant import Etudiant
 
 
 
@@ -31,3 +32,24 @@ def liste_competences() -> list:
     for comp in les_competences:
         liste_des_competences.append((comp.num_competence, comp.nom_competence))
     return liste_des_competences
+
+def liste_etudiant(promo_cible: int, etudiants_a_retirer) -> list:
+    """_summary_
+
+    Args:
+        promo_cible (int): _description_
+        etudiants_a_retirer (_type_): _description_
+
+    Returns:
+        list: revoie la liste des etudiants de la promo cible n'appartenant pas a id_etudiants
+    """
+    lesEtudiants = session.query(Etudiant).filter(or_(Etudiant.annee_but==promo_cible)).all()
+    liste = []
+    for etu in lesEtudiants:
+        if etu not in etudiants_a_retirer:
+            liste.append( (etu.id_etudiant, etu.nom_etudiant + " " + etu.prenom_etudiant))
+    return liste
+
+def get_etudiant(id_etudiant):
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    return etudiant.nom_etudiant + " " + etudiant.prenom_etudiant

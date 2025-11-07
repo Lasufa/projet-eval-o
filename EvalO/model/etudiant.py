@@ -25,13 +25,11 @@ class Etudiant(db.Model):
     relation_obtenir_livrable = relationship("ObtenirLivrable", back_populates="relation_etudiant")
 
     def __init__(self, nom_etudiant : str, prenom_etudiant : str, annee_but : int, id_etudiant=None):
-        self.id_etudiant = id_etudiant
+        if id_etudiant is not None:
+            self.id_etudiant = id_etudiant
         self.nom_etudiant = nom_etudiant
         self.prenom_etudiant = prenom_etudiant
         self.annee_but = annee_but
-
-        if id_etudiant is not None:
-            self.id_etudiant = id_etudiant    
 
     def __repr__(self) -> str:
         return '<Etudiant %s %s de la promotion %d>' % (self.nom_etudiant, self.prenom_etudiant, self.annee_but)
@@ -114,8 +112,26 @@ class Etudiant(db.Model):
 
     def moyenne_generale(self) -> float:
         competences_but=Competence.query.all()
-        notes=0
-        nb_notes=len(competences_but)
+        total=0
+        nb_valides=0
         for competence in competences_but:
-            notes+=self.moyenne_competence(competence)
-        return notes/nb_notes
+            moyenne_c=self.moyenne_competence(competence)
+            if moyenne_c is not None:
+                total+=moyenne_c
+                nb_valides+=1
+        if nb_valides==0:
+            return None
+        return total/nb_valides
+    
+    def rang_competence(self, competence):
+        promo_etudiants=Etudiant.query.filter_by(annee_but=self.annee_but).all()
+        moyennes=[]
+        for e in promo_etudiants:
+            moyenne=e.moyenne_competence(competence)
+            if moyenne is not None:
+                moyennes.append((e.id_etudiant, moyenne))
+        moyennes.sort(key=lambda x: x[1], reverse=True)
+        for i, (id_e, moyenne) in enumerate(moyennes, start=1):
+            if id_e == self.id_etudiant:
+                return i
+        return None

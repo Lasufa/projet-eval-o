@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base_etudiant.html" %}
 {% block main %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/notes_par_sae.css') }}">
     <div class="container-profil">
@@ -41,7 +41,7 @@
                         </td>
                         <td></td>
                         <td class="test">
-                            <a href="" class="btn btn-vert">Envoyer le git</a>
+                            <a href="{{ url_for('envoi_git', id_etudiant=id_etudiant) }}" class="btn btn-vert">Envoyer le git</a>
                             <a href="" class="btn btn-lavande">Feedback</a>
                             <a href="" class="btn btn-violet-blanc">Afficher le barème</a>
                             <a href="" class="btn btn-violet">Statistiques</a>
