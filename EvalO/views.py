@@ -8,7 +8,6 @@ from flask import render_template, request, redirect, url_for, flash
 from .forms import *
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
-import statistics
 
 @app.route("/")
 def main_page():
@@ -58,88 +57,41 @@ def rejoindre_groupe(id_etudiant):
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
 def notes_par_competences(id_etudiant):
-    etudiant = session.get(Etudiant, id_etudiant)
-    competences = session.query(Competence).all()
+    etudiant = Etudiant.query.get_or_404(id_etudiant)
+    competences = Competence.query.all()
+
+    moyenne_generale = etudiant.moyenne_generale()
+
+    promo_etudiants = Etudiant.query.filter_by(annee_but=etudiant.annee_but).all()
+
+    moyennes_promo = [
+        e.moyenne_generale() for e in promo_etudiants
+        if e.moyenne_generale() is not None
+    ]
+
+    if moyennes_promo:
+        moyenne_promo_generale = sum(moyennes_promo) / len(moyennes_promo)
+        max_promo = max(moyennes_promo)
+        min_promo = min(moyennes_promo)
+    else:
+        moyenne_promo_generale = max_promo = min_promo = None
 
     data = []
-    moyennes_etudiant = {}
+    for competence in competences:
+        moyenne_c = etudiant.moyenne_competence(competence)
+        rang = etudiant.rang_competence(competence)
 
-    promo_etudiants = session.query(Etudiant).filter_by(annee_but=etudiant.annee_but).all()
-
-    for c in competences:
         ressources_data = []
-        for posseder in c.relation_posseder:
-            ressource = posseder.relation_ressource
+        for ressource in competence.get_ressources():
+            note = etudiant.moyenne_ressource(ressource)
+            coeff = ressource.get_coef_ressource(competence.num_competence)
+            ressources_data.append({"nom_ressource": ressource.nom_ressource, "note": note, "coeff": coeff})
 
-            evaluation = (session.query(Evaluation).filter_by(ressource=ressource.id_ressource).first())
+        data.append({"competence": competence.nom_competence, "moyenne": moyenne_c, "rang": rang, "ressources": ressources_data})
 
-            note = None
-            if evaluation:
-                recevoir = (session.query(Recevoir).filter_by(num_evaluation=evaluation.num_evaluation, id_etudiant=etudiant.id_etudiant).first())
-                if recevoir:
-                    note = recevoir.note_finale
-
-            ressources_data.append({"nom_ressource": ressource.nom_ressource, "note": note, "coeff": posseder.coeff_ressource})
-
-        notes_existantes = [r["note"] for r in ressources_data if r["note"] is not None]
-        coeffs = [r["coeff"] for r in ressources_data if r["note"] is not None]
-        if notes_existantes:
-            total = sum(n * c for n, c in zip(notes_existantes, coeffs))
-            moyenne = round(total / sum(coeffs), 2)
-        else:
-            moyenne = None
-
-        moyennes_etudiant[c.num_competence] = moyenne
-
-        data.append({"competence": c.nom_competence, "num_competence": c.num_competence, "moyenne": moyenne, "ressources": ressources_data})
-
-    moyennes_valides = [m for m in moyennes_etudiant.values() if m is not None]
-    moyenne_generale = round(sum(moyennes_valides) / len(moyennes_valides), 2) if moyennes_valides else None
-
-    moyennes_generales_promo = []
-    moyennes_promo_par_competence = {c.num_competence: [] for c in competences}
-
-    for etu in promo_etudiants:
-        moyennes_temp = []
-        for c in competences:
-            ressources_poss = c.relation_posseder
-            notes_etu = []
-            coeffs_etu = []
-            for posseder in ressources_poss:
-                ressource = posseder.relation_ressource
-                evaluation = session.query(Evaluation).filter_by(ressource=ressource.id_ressource).first()
-                if evaluation:
-                    recevoir = session.query(Recevoir).filter_by(num_evaluation=evaluation.num_evaluation, id_etudiant=etu.id_etudiant).first()
-                    if recevoir and recevoir.note_finale is not None:
-                        notes_etu.append(recevoir.note_finale)
-                        coeffs_etu.append(posseder.coeff_ressource)
-
-            if notes_etu:
-                moyenne_etu_comp = sum(n * c for n, c in zip(notes_etu, coeffs_etu)) / sum(coeffs_etu)
-                moyennes_promo_par_competence[c.num_competence].append((etu.id_etudiant, moyenne_etu_comp))
-                moyennes_temp.append(moyenne_etu_comp)
-
-        if moyennes_temp:
-            moyenne_generale_etu = sum(moyennes_temp) / len(moyennes_temp)
-            moyennes_generales_promo.append(moyenne_generale_etu)
-
-    moyenne_promo_generale = round(statistics.mean(moyennes_generales_promo), 2) if moyennes_generales_promo else None
-    max_promo = round(max(moyennes_generales_promo), 2) if moyennes_generales_promo else None
-    min_promo = round(min(moyennes_generales_promo), 2) if moyennes_generales_promo else None
-
-    for c in data:
-        num_c = c["num_competence"]
-        notes_classees = sorted(moyennes_promo_par_competence[num_c], key=lambda x: x[1], reverse=True)
-        ids_ordonnes = [etu_id for etu_id, _ in notes_classees]
-        if etudiant.id_etudiant in ids_ordonnes:
-            rang = ids_ordonnes.index(etudiant.id_etudiant) + 1
-            total = len(ids_ordonnes)
-            c["rang"] = f"{rang}/{total}"
-        else:
-            c["rang"] = "~"
-
-    return render_template("notes_par_competences.html", etudiant=etudiant, id_etudiant=etudiant.id_etudiant, competences=data, moyenne_generale=moyenne_generale,
-        moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, title="Notes par compétences", subtitle="")
+    return render_template("notes_par_competences.html", etudiant=etudiant, competences=data, moyenne_generale=moyenne_generale,
+                           moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, title="Notes par compétences",
+                           subtitle="", id_etudiant=etudiant.id_etudiant)
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
@@ -289,7 +241,7 @@ def insert_note(id_evaluation):
                 flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
-@app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>", methods=("POST","GET"))
+@app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST","GET"))
 def erase_note(id_evaluation, id_etudiant):
     try:
         db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).delete()
