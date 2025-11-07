@@ -74,7 +74,6 @@ class Evaluation(db.Model):
         nb_notes=len(self.relation_recevoir)
         if not self.est_note():
             return None
-
         for note in self.get_notes():
             notes+=note
         return notes/nb_notes
