@@ -48,19 +48,16 @@ class Etudiant(db.Model):
     def get_annee_but(self) -> int:
         return self.annee_but
 
-    def get_notes_evaluations_ressource(self, id_ressource: int, exclude_evaluation: Evaluation = None) -> dict[
-        Evaluation, float]:
-        evaluations = {}
-        for reception_note in self.relation_recevoir:
-            evaluation = db.session.get(Evaluation, reception_note.get_num_evaluation())
-            if evaluation is not None and evaluation.get_id_ressource() == id_ressource:
-                if exclude_evaluation is not None and evaluation.num_evaluation == exclude_evaluation.num_evaluation:
-                    continue
-                evaluations[evaluation] = reception_note.get_note_finale()
-        return evaluations
+    def get_notes_evaluations_ressource(self, id_ressource, nouvelle_evaluation: Evaluation=None) -> dict[Evaluation, float]:
+        notes = {}
+        for rec in self.relation_recevoir:
+            eval_obj = rec.get_relation_evaluation()
+            if eval_obj.get_id_ressource() == id_ressource and (nouvelle_evaluation is None or eval_obj != nouvelle_evaluation):
+                notes[eval_obj] = rec.get_note_finale()
+        return notes
 
-    def moyenne_ressource(self, ressource: Ressource, exclude_evaluation: Evaluation = None) -> float:
-        evaluations_ressource = self.get_notes_evaluations_ressource(ressource.get_id_ressource(), exclude_evaluation)
+    def moyenne_ressource(self, ressource: Ressource) -> float:
+        evaluations_ressource = self.get_notes_evaluations_ressource(ressource.get_id_ressource())
         notes, somme_coefs = 0.0, 0.0
         if not evaluations_ressource:
             return None
@@ -69,37 +66,16 @@ class Etudiant(db.Model):
             somme_coefs += evaluation.get_coef()
         return notes / somme_coefs
 
-    def moyenne_competence(self, competence: Competence, exclude_evaluation: Evaluation = None) -> float:
+    def moyenne_competence(self, competence: Competence) -> float:
         ressources_competence = competence.get_ressources()
         notes, somme_coefs = 0.0, 0.0
         for ressource in ressources_competence:
-            moyenne_res = self.moyenne_ressource(ressource, exclude_evaluation)
+            moyenne_res = self.moyenne_ressource(ressource)
             if moyenne_res is not None:
-                coef = ressource.get_coef_ressource(competence.num_competence)
+                coef = ressource.get_coef_ressource(competence.get_num_competence())
                 notes += moyenne_res * coef
                 somme_coefs += coef
         return notes / somme_coefs if somme_coefs > 0 else None
-
-    def evaluations_competences_actuelle(self, nouvelle_evaluation: Evaluation) -> dict[Competence, dict[Evaluation, float]]:
-        evaluations_competences: dict[Competence, dict[Evaluation, float]] = {}
-        for evaluation in Evaluation.query.all():
-            # Ignorer la nouvelle évaluation
-            if evaluation.num_evaluation == nouvelle_evaluation.num_evaluation:
-                continue
-            for competence in evaluation.competences_evaluation():
-                if competence not in evaluations_competences:
-                    evaluations_competences[competence] = {}
-                evaluations_competences[competence][evaluation] = evaluation.note_etudiant(self.id_etudiant)
-        return evaluations_competences
-
-    def evaluations_competences_avec_nouvelle(self) -> dict[Competence, dict[Evaluation, float]]:
-        evaluations_competences: dict[Competence, dict[Evaluation, float]] = {}
-        for evaluation in Evaluation.query.all():
-            for competence in evaluation.competences_evaluation():
-                if competence not in evaluations_competences:
-                    evaluations_competences[competence] = {}
-                evaluations_competences[competence][evaluation] = evaluation.note_etudiant(self.id_etudiant)
-        return evaluations_competences
 
     def moyennes_competences(self, evaluations: dict[Competence, dict[Evaluation, float]]) -> dict[Competence, float]:
         moyennes_competences: dict[Competence, float] = {}
@@ -114,15 +90,29 @@ class Etudiant(db.Model):
         return moyennes_competences
 
     def evolution_moyenne_competence(self, nouvelle_evaluation: Evaluation) -> dict[Competence, float]:
+        ressource = nouvelle_evaluation.get_relation_ressource()
+        competences=ressource.get_competences()
+
         evolution = {}
-        for comp in Competence.query.all():  # On prend toutes les compétences
-            moyenne_avant = self.moyenne_competence(comp, exclude_evaluation=nouvelle_evaluation)
-            moyenne_apres = self.moyenne_competence(comp)
-            if moyenne_avant is not None and moyenne_apres is not None:
-                evolution[comp] = moyenne_apres - moyenne_avant
+        for competence in competences:
+            notes_avant = self.get_notes_evaluations_ressource(ressource.get_id_ressource(), nouvelle_evaluation=nouvelle_evaluation)
+            if not notes_avant:
+                evolution[competence] = 0.0
+                continue
+            moyenne_avant = sum(notes_avant.values()) / len(notes_avant)
+
+            notes_apres = dict(notes_avant)
+            for rec in self.relation_recevoir:
+                evaluation = rec.get_relation_evaluation()
+                if evaluation == nouvelle_evaluation:
+                    notes_apres[evaluation] = rec.get_note_finale()
+            moyenne_apres = sum(notes_apres.values()) / len(notes_apres)
+
+            evolution[competence] = moyenne_apres - moyenne_avant
+
         return evolution
 
-    def moyenne_generale(self):
+    def moyenne_generale(self) -> float:
         competences_but=Competence.query.all()
         notes=0
         nb_notes=len(competences_but)

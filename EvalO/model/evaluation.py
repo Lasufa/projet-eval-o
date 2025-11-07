@@ -96,3 +96,9 @@ class Evaluation(db.Model):
 
     def get_id_ressource(self) -> int:
         return self.id_ressource
+
+    def get_num_evaluation(self):
+        return self.num_evaluation
+
+    def get_relation_ressource(self):
+        return self.relation_ressource
