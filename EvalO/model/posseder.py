@@ -31,3 +31,6 @@ class Posseder(db.Model):
 
     def get_num_competence(self):
         return self.num_competence
+
+    def get_relation_competence(self):
+        return self.relation_competence

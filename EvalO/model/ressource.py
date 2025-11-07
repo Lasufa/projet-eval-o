@@ -38,3 +38,9 @@ class Ressource(db.Model):
             if possede_ressources.get_num_competence()==num_competence:
                 return possede_ressources.get_coef_ressource()
         return None
+
+    def get_competences(self):
+        competences = []
+        for possede_competence in self.relation_posseder:
+            competences.append(possede_competence.get_relation_competence())
+        return competences
