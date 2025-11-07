@@ -59,7 +59,7 @@ class CreerACSForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.combo_box_competences.choices = liste_competences()
 
-    nom_acs = StringField('Nom de l\'ACS', validators=[DataRequired()])
+    nom_acs = StringField('Nom de l\'ACS (Exemple : "AC1.01")', validators=[DataRequired()])
     combo_box_competences = SelectField('Compétence associée' ,validators=[DataRequired()])
     description_acs = TextAreaField('Description de l\'ACS', validators=[DataRequired()])
 
@@ -72,17 +72,17 @@ class AjouterCritereForm(FlaskForm):
     nom_critere = StringField('Nom du critère', validators=[DataRequired()])
     nbr_points_critere = IntegerField('Nombre de points du critère', validators=[DataRequired()])
     acs_associe = SelectField('ACS associé' ,validators=[DataRequired()])
-    checkbox_en_groupe = BooleanField('Note de groupe')
+    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', choices=[('O','Individuel'), ('N','En groupe'), ('D', 'Les deux')], validators=[DataRequired()])
 
 class AjouterLivrableForm(FlaskForm):
     nom_livrable = StringField('Nom du livrable', validators=[DataRequired()])
     nbr_points_livrable = IntegerField('Nombre de points du livrable', validators=[DataRequired()])
-    checkbox_en_groupe = BooleanField('Note de groupe')
+    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', choices=[('O','Individuel'), ('N','En groupe'), ('D', 'Les deux')], validators=[DataRequired()])
 
 class AjouterBonusForm(FlaskForm):
     nom_bonus = StringField('Nom du bonus', validators=[DataRequired()])
     nbr_points_bonus = IntegerField('Nombre de points du bonus', validators=[DataRequired()])
-    checkbox_en_groupe = BooleanField('Note de groupe')
+    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', choices=[('O','Individuel'), ('N','En groupe'), ('D', 'Les deux')], validators=[DataRequired()])
 
 
 class RejoindreUnGroupeForm(FlaskForm):

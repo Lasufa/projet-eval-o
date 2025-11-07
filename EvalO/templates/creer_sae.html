@@ -1,11 +1,13 @@
 {% extends "base_professeur.html" %}
 {% block main%}
 
-    <div class="container-btn-promo">
-        <a href="{{ url_for('creer_sae_menu', promo_cible=1)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
-        <a href="{{ url_for('creer_sae_menu', promo_cible=2)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
-        <a href="{{ url_for('creer_sae_menu', promo_cible=3)}}" class="btn btn-promo {% if promo_cible == 3 %} active {% endif %}">BUT-3</a>
-    </div>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/creer_eval_sae.css') }}">
+<div class="container-btn-promo">
+    <a href="{{ url_for('creer_sae_menu', promo_cible=1)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
+    <a href="{{ url_for('creer_sae_menu', promo_cible=2)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
+    <a href="{{ url_for('creer_sae_menu', promo_cible=3)}}" class="btn btn-promo {% if promo_cible == 3 %} active {% endif %}">BUT-3</a>
+</div>
+<div class="container-sae">
     <form>
         {{ form_creer_sae.hidden_tag() }}
 
@@ -18,46 +20,50 @@
 
         {{ form_creer_sae.description.label }}
         {{ form_creer_sae.description(size=25, class_="form-control") }}
-        <a href="{{url_for('creer_acs', promo_cible=promo_cible)}}">Créer un nouvel ACS</a>
-        <form>
-            {{ form_ajouter_critere.hidden_tag() }}
-
-            {{ form_ajouter_critere.nom_critere.label }}
-            {{ form_ajouter_critere.nom_critere(size=8, class_="form-control") }}
-            {{ form_ajouter_critere.nbr_points_critere.label }}
-            {{ form_ajouter_critere.nbr_points_critere(size=8, class_="form-control") }}
-            {{ form_ajouter_critere.acs_associe.label }}
-            {{ form_ajouter_critere.acs_associe(class_="form-control") }}
-            {{ form_ajouter_critere.checkbox_en_groupe.label }}
-            {{ form_ajouter_critere.checkbox_en_groupe(class_="form-check-input") }}
-
-            <input class ="btn btn-success" type="submit" value ="Ajouter un critère">
-        </form>
-        <form>
-            {{ form_ajouter_livrable.hidden_tag() }}
-
-            {{ form_ajouter_livrable.nom_livrable.label }}
-            {{ form_ajouter_livrable.nom_livrable(size=25, class_="form-control") }}
-            {{ form_ajouter_livrable.nbr_points_livrable.label }}
-            {{ form_ajouter_livrable.nbr_points_livrable(size=25, class_="form-control") }}
-            {{ form_ajouter_livrable.checkbox_en_groupe.label }}
-            {{ form_ajouter_livrable.checkbox_en_groupe(class_="form-check-input") }}
-
-            <input class ="btn btn-success" type="submit" value ="Ajouter un livrable">
-        </form>
-        <form>
-            {{ form_ajouter_bonus.hidden_tag() }}
-
-            {{ form_ajouter_bonus.nom_bonus.label }}
-            {{ form_ajouter_bonus.nom_bonus(size=25, class_="form-control") }}
-            {{ form_ajouter_bonus.nbr_points_bonus.label }}
-            {{ form_ajouter_bonus.nbr_points_bonus(size=25, class_="form-control") }}
-            {{ form_ajouter_bonus.checkbox_en_groupe.label }}
-            {{ form_ajouter_bonus.checkbox_en_groupe(class_="form-check-input") }}
-
-            <input class ="btn btn-success" type="submit" value ="Ajouter un bonus">
-        </form>
-        <input class ="btn btn-primary" type="submit" value ="Créer la SAE">
+        <input class ="btn btn-success" type="submit" value ="Sauvgarder les modifications">
     </form>
+    <a href="{{url_for('creer_acs', promo_cible=promo_cible)}}">Créer un nouvel ACS</a>
+    <form>
+        {{ form_ajouter_critere.hidden_tag() }}
+
+        {{ form_ajouter_critere.nom_critere.label }}
+        {{ form_ajouter_critere.nom_critere(size=8, class_="form-control") }}
+        {{ form_ajouter_critere.nbr_points_critere.label }}
+        {{ form_ajouter_critere.nbr_points_critere(size=8, class_="form-control") }}
+        {{ form_ajouter_critere.acs_associe.label }}
+        {{ form_ajouter_critere.acs_associe(class_="form-control") }}
+        {{ form_ajouter_critere.checkbox_en_groupe.label }}
+        {{ form_ajouter_critere.checkbox_en_groupe(class_="form-control") }}
+
+        <input class ="btn btn-success" type="submit" value ="Ajouter un critère">
+    </form>
+    <form>
+        {{ form_ajouter_livrable.hidden_tag() }}
+
+        {{ form_ajouter_livrable.nom_livrable.label }}
+        {{ form_ajouter_livrable.nom_livrable(size=25, class_="form-control") }}
+        {{ form_ajouter_livrable.nbr_points_livrable.label }}
+        {{ form_ajouter_livrable.nbr_points_livrable(size=25, class_="form-control") }}
+        {{ form_ajouter_livrable.checkbox_en_groupe.label }}
+        {{ form_ajouter_livrable.checkbox_en_groupe(class_="form-control") }}
+
+        <input class ="btn btn-success" type="submit" value ="Ajouter un livrable">
+    </form>
+    <form>
+        {{ form_ajouter_bonus.hidden_tag() }}
+
+        {{ form_ajouter_bonus.nom_bonus.label }}
+        {{ form_ajouter_bonus.nom_bonus(size=25, class_="form-control") }}
+        {{ form_ajouter_bonus.nbr_points_bonus.label }}
+        {{ form_ajouter_bonus.nbr_points_bonus(size=25, class_="form-control") }}
+        {{ form_ajouter_bonus.checkbox_en_groupe.label }}
+        {{ form_ajouter_bonus.checkbox_en_groupe(class_="form-control") }}
+
+        <input class ="btn btn-success" type="submit" value ="Ajouter un bonus">
+    </form>
+    <a class="btn btn-primary" href="">Créer la SAE</a>
+</div>
+    
+
 
 {% endblock %}
