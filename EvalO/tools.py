@@ -19,6 +19,13 @@ def liste_ressource(promo_cible: int) -> list:
         liste_des_ressources.append((res.id_ressource, res.nom_ressource))
     return liste_des_ressources
 
+def liste_ressource_distinction_engroupe_individuel(promo_cible: int) -> list:
+    les_ressources = session.query(Ressource).filter(and_(Ressource.promo_cible==promo_cible, Ressource.est_sae==False)).all()
+    liste_des_ressources = []
+    for res in les_ressources:
+        liste_des_ressources.append((res.id_ressource, res.nom_ressource + " (en groupe)" if res.est_en_groupe else res.nom_ressource + " (individuel)"))
+    return liste_des_ressources
+
 def liste_acs() -> list:
     les_acs = session.query(Apprentissage).all()
     liste_des_acs = []

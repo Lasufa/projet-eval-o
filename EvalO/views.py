@@ -1,4 +1,4 @@
-from .app import app, session, db
+from .app import app, session, db, cache
 from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluationForm
 from EvalO.model import *
 from EvalO.tools import *
@@ -246,16 +246,67 @@ def insert_eval_simple(promo_cible):
         return redirect(url_for('main_professeur'))
     return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=un_form, promo_cible=promo_cible)
 
-@app.route("/professeur/creer-sae/<int:promo_cible>/")
-def creer_sae_menu(promo_cible):
-    form_creer_sae = CreerSaeForm(promo_cible)
-    form_creer_acs = CreerACSForm()
-    form_ajouter_critere = AjouterCritereForm()
-    form_ajouter_livrable = AjouterLivrableForm()
-    form_ajouter_bonus = AjouterBonusForm()
-    return render_template("creer_sae.html", title="Gérer les évaluations", subtitle="Créer une SAE", form_creer_sae=form_creer_sae, form_creer_acs=form_creer_acs, form_ajouter_critere=form_ajouter_critere,
+@app.route("/professeur/creer-sae/<int:promo_cible>/", defaults={'key_evaluation': None})
+@app.route("/professeur/creer-sae/<int:promo_cible>/<string:key_evaluation>/")
+def creer_sae_menu(promo_cible, key_evaluation):
+    if key_evaluation is None:
+        evaluation = Evaluation(nom_evaluation="", description_evaluation="",
+                                date_creation=str(datetime.now().date()),
+                                coef_evaluation=1, git_demande=False, ressource=0)
+        key_evaluation = 'new_sae'
+        cache.set(key_evaluation, evaluation, timeout=3000)
+    else:
+        evaluation = cache.get(key_evaluation)
+    print(evaluation)
+    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
+                                  coef_sae=evaluation.coef_evaluation,
+                                  combo_box_ressource=None,
+                                  description=evaluation.description_evaluation)
+    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
+    form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
+    form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
+    return render_template("creer_sae.html", title="Gérer les évaluations", subtitle="Créer une SAE", form_creer_sae=form_creer_sae, 
+                           form_ajouter_critere=form_ajouter_critere,
                            form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus,
-                           promo_cible=promo_cible)
+                           promo_cible=promo_cible, key_evaluation=key_evaluation, evaluation=evaluation)
+
+@app.route("/professeur/creer-sae/modif-info/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
+def modif_info_sae(promo_cible, key_evaluation):
+    evaluation = cache.get(key_evaluation)
+    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
+                                coef_sae=evaluation.coef_evaluation,
+                                combo_box_ressource=evaluation.ressource,
+                                description=evaluation.description_evaluation)
+    if form_creer_sae.validate_on_submit():
+        evaluation.nom_evaluation = form_creer_sae.nom_sae.data
+        evaluation.coef_evaluation = form_creer_sae.coef_sae.data
+        evaluation.ressource = form_creer_sae.combo_box_ressource.data
+        evaluation.description_evaluation = form_creer_sae.description.data
+
+        cache.set(key_evaluation, evaluation, timeout=3000)
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/ajouter-critere/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
+def ajouter_critere_sae(promo_cible, key_evaluation):
+    evaluation = cache.get(key_evaluation)
+    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
+    if form_ajouter_critere.validate_on_submit():
+        if form_ajouter_critere.checkbox_en_groupe.data == 'O':
+            engroupe = True
+        else:
+            engroupe = False
+        critere = Critere(num_evaluation=evaluation.num_evaluation,
+                          nom_critere=form_ajouter_critere.nom_critere.data,
+                          bareme_critere=form_ajouter_critere.nbr_points_critere.data,
+                          critere_individuel=engroupe,
+                          num_apprentissage=form_ajouter_critere.acs_associe.data)
+
+        evaluation.relation_critere.append(critere)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"Critère {critere.nom_critere} ajouté avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/gerer-acs/")
 def gerer_acs():

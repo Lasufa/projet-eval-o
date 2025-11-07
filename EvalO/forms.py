@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, FloatField, TextAreaField, SelectField, BooleanField, IntegerField
 from wtforms.validators import DataRequired
-from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences
+from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences, liste_ressource_distinction_engroupe_individuel
 
 class FormLienGit(FlaskForm):
     lien_git=StringField("Lien Github", validators=[DataRequired()])
@@ -41,7 +41,7 @@ class CreerSaeForm(FlaskForm):
 
     def __init__(self, promo_cible, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.combo_box_ressource.choices = liste_ressource(promo_cible)
+        self.combo_box_ressource.choices = liste_ressource_distinction_engroupe_individuel(promo_cible)
 
     nom_sae = StringField('Nom de la SAE', validators=[DataRequired()])
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
@@ -65,24 +65,47 @@ class CreerACSForm(FlaskForm):
 
 class AjouterCritereForm(FlaskForm):
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, engroupe=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.acs_associe.choices = liste_acs()
+        if engroupe:
+            self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
+        else:
+            self.checkbox_en_groupe.choices = [('O','Individuel')]
+
 
     nom_critere = StringField('Nom du critère', validators=[DataRequired()])
     nbr_points_critere = IntegerField('Nombre de points du critère', validators=[DataRequired()])
     acs_associe = SelectField('ACS associé' ,validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', choices=[('O','Individuel'), ('N','En groupe')], validators=[DataRequired()])
+    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 class AjouterLivrableForm(FlaskForm):
+
+    def __init__(self, engroupe=False, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if engroupe:
+            self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
+        else:
+            self.checkbox_en_groupe.choices = [('O','Individuel')]
+    
+
     nom_livrable = StringField('Nom du livrable', validators=[DataRequired()])
     nbr_points_livrable = IntegerField('Nombre de points du livrable', validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', choices=[('O','Individuel'), ('N','En groupe')], validators=[DataRequired()])
+    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 class AjouterBonusForm(FlaskForm):
+
+    def __init__(self, engroupe=False, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if engroupe:
+            self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
+        else:
+            self.checkbox_en_groupe.choices = [('O','Individuel')]
+
+
     nom_bonus = StringField('Nom du bonus', validators=[DataRequired()])
     nbr_points_bonus = IntegerField('Nombre de points du bonus', validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', choices=[('O','Individuel'), ('N','En groupe')], validators=[DataRequired()])
+    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 
 class RejoindreUnGroupeForm(FlaskForm):
