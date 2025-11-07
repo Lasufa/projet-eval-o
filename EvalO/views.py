@@ -22,8 +22,8 @@ def main_page():
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
 
-@app.route("/etudiant/sae/<int:id_etudiant>/git/", methods=("POST", "GET"))
-def envoi_git(id_etudiant):
+@app.route("/etudiant/sae/<int:id_etudiant>/git/<int:id_evaluation>", methods=("POST", "GET"))
+def envoi_git(id_etudiant, id_evaluation):
     """L'etudiant peut envoyer son lien git pour une sae
 
     Args:
@@ -33,7 +33,7 @@ def envoi_git(id_etudiant):
         render_template: la page d'envoi du lien git une fois le bouton confirmer cliqué
         si l'operation a reussi ou non
     """
-    form_lien_git = FormLienGit()
+    form_lien_git = FormLienGit(id_evaluation)
     etudiant = db.session.query(Etudiant).get(id_etudiant)  
     groupes = etudiant.relation_appartenir
     appartenances = etudiant.relation_appartenir
@@ -47,32 +47,47 @@ def envoi_git(id_etudiant):
         except Exception as e:
             db.session.rollback()
             flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
-    return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant)
+    return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant, id_evaluation=id_evaluation)
 
-@app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/", methods=("POST", "GET"))
-def rejoindre_groupe(id_etudiant):
-    form_rejoindre_un_groupe = RejoindreUnGroupeForm()
+@app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/<int:id_evaluation>/", methods=("POST", "GET"))
+def rejoindre_groupe(id_etudiant, id_evaluation):
+    form_rejoindre_un_groupe = RejoindreUnGroupeForm(id_evaluation)
     etudiant = session.get(Etudiant, id_etudiant)
     groupe = None
     if form_rejoindre_un_groupe.validate_on_submit():
         id_groupe = form_rejoindre_un_groupe.nom_groupe.data
         groupe = db.session.get(Groupe, id_groupe)
-        if not groupe:
-            flash("Groupe introuvable.", "danger")
-            return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant))
         
+        if groupe.num_evaluation != id_evaluation:
+            flash("Ce groupe n'appartient pas à cette évaluation.", "danger")
+            return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+
+        ancien_lien = (
+            db.session.query(Appartenir)
+            .join(Groupe)
+            .filter(Appartenir.id_etudiant == id_etudiant)
+            .filter(Groupe.num_evaluation == id_evaluation)
+            .first()
+        )
+
+        if ancien_lien:
+            db.session.delete(ancien_lien)
+            db.session.commit()
+            flash("Vous avez quitté votre ancien groupe pour cette évaluation.", "info")
+
         deja_membre = db.session.query(Appartenir).filter_by(
         id_etudiant=id_etudiant,
         id_groupe=groupe.id_groupe
         ).first()
 
         if deja_membre:
-            flash("Vous êtes déjà membre de ce groupe.", "info")
-
+            flash("Vous faites déjà partie de ce groupe.", "info")
+            return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+        
         appartenance_existante = db.session.query(Appartenir).filter_by(id_etudiant=id_etudiant).first()
         if appartenance_existante:
             flash("Vous faites déjà partie d'un groupe.", "info")
-
+        
         else:
             try:
                 lien = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.id_groupe)
@@ -82,7 +97,54 @@ def rejoindre_groupe(id_etudiant):
             except Exception as e:
                 db.session.rollback()
                 flash("Erreur lors de l'insertion du groupe : " + str(e), "danger")
-    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe,id_etudiant=id_etudiant, title="Rejoindre un groupe", subtitle="")
+    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe,id_etudiant=id_etudiant,id_evaluation=id_evaluation, title="Rejoindre un groupe", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/cree-groupe/<int:id_evaluation>/", methods=("POST","GET"))
+def creer_groupe(id_etudiant, id_evaluation):
+    etudiant = session.get(Etudiant, id_etudiant)
+    groupe = Groupe(etudiant.prenom_etudiant, 4, id_evaluation)
+    try:
+        db.session.add(groupe)
+        db.session.commit()
+        appartenir = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.id_groupe)
+        all_appartenir_etudiant = session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).all()
+        for appartenir in all_appartenir_etudiant:
+            if appartenir.id_etudiant == id_etudiant \
+                and appartenir.id_groupe != groupe.id_groupe \
+                and appartenir.get_groupe(appartenir.id_groupe).num_evaluation == id_evaluation:
+                db.session.delete(appartenir)
+        db.session.add(appartenir)
+        db.session.commit()
+        flash("Opération réussie, vous avez créé le groupe : " + groupe.nom_groupe +".", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la création du groupe : " + str(e), "danger")
+    return redirect(url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+
+@app.route("/etudiant/<int:id_etudiant>/eraser-groupe/<int:id_evaluation>/", methods=["POST"])
+def eraser_groupe(id_etudiant, id_evaluation):
+    etudiant = db.session.get(Etudiant, id_etudiant)
+
+    lien = (
+        db.session.query(Appartenir)
+        .join(Groupe)
+        .filter(Appartenir.id_etudiant == id_etudiant)
+        .filter(Groupe.num_evaluation == id_evaluation)
+        .first()
+    )
+    if lien is None:
+        flash("Vous n'appartenez à aucun groupe pour cette évaluation.", "warning")
+        return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+
+    groupe = lien.relation_groupe
+    db.session.delete(lien)
+    db.session.commit()
+    nb_membres = db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count()
+    if nb_membres == 0:
+        db.session.delete(groupe)
+        db.session.commit()
+
+    return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
 def notes_par_competences(id_etudiant):

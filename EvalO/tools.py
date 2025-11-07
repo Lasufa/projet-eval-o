@@ -55,8 +55,8 @@ def get_etudiant(id_etudiant):
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     return etudiant.nom_etudiant + " " + etudiant.prenom_etudiant
 
-def liste_groupe():
-    les_groupes = session.query(Groupe).all()
+def liste_groupe(num_evaluation : int) -> list:
+    les_groupes = session.query(Groupe).filter(Groupe.num_evaluation==num_evaluation).all()
     liste_des_groupes = []
     for grp in les_groupes:
         liste_des_groupes.append((grp.id_groupe, grp.nom_groupe))

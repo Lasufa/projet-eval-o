@@ -5,6 +5,9 @@ from EvalO.model.groupe import Groupe
 from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences, liste_groupe
 
 class FormLienGit(FlaskForm):
+    def __init__(self, num_evaluation, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.num_evaluation = num_evaluation
     lien_git=StringField("Lien Github", validators=[DataRequired()])
 
 
@@ -95,7 +98,11 @@ class AjouterDescriptionSAEForm(FlaskForm):
     description = TextAreaField('Description/Consignes de la SAE', validators=[DataRequired()])
 
 class RejoindreUnGroupeForm(FlaskForm):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, num_evaluation, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.nom_groupe.choices = liste_groupe()
-    nom_groupe = SelectField('Nom de groupe', validators=[DataRequired()])
+        self.nom_groupe.choices = liste_groupe(num_evaluation)
+    nom_groupe = SelectField('Nom de groupe', validators=[DataRequired()], coerce=int)
+
+
+class FormerGroupeForm(FlaskForm):  
+    nom_groupe = StringField('Nom du groupe', validators=[DataRequired()])

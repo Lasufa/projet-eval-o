@@ -17,10 +17,12 @@
             <div class="form-rejoindre-groupe">
                 <p>Rechercher un groupe existant</p>
                 {{ form.nom_groupe.label }}
-                {{ form.nom_groupe(size =8, class_="form-control") }}
+                {{ form.nom_groupe(size =4, class_="form-control") }}
                 <button type="submit" class="btn btn-primary">Confirmer</button>
-                <button type="submit" class="btn btn-primary">Quitter le groupe</button>
             </div>
+        </form>
+        <form method="POST" action="{{ url_for('eraser_groupe', id_etudiant=id_etudiant, id_evaluation=id_evaluation) }}">
+            <button type="submit" class="btn btn-danger">Quitter le groupe</button>
         </form>
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
@@ -34,7 +36,7 @@
         {% endwith %}
         <p>Créer un nouveau groupe</p>
         <div class="container-btn">
-            <button>Créer le groupe</button>
+            <a href="{{ url_for('creer_groupe', id_etudiant=id_etudiant, id_evaluation=id_evaluation) }}" class="btn btn-primary">Créer un groupe</a>
         </div>
     </div>
 {% endblock %}
