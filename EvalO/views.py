@@ -286,9 +286,7 @@ def update_acs(num_apprentissage):
         description_acs=app.desc_apprentissage,
         combo_box_competences=app.num_competence
     )
-    print("tu va ici")
     if form_creer_acs.validate_on_submit():
-        print("tu va la")
         apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
         try:
             apprentissage.desc_apprentissage = form_creer_acs.description_acs.data
@@ -342,7 +340,7 @@ def insert_acs():
         except Exception as e:
             db.session.rollback()
             flash("Erreur lors de l'insertion de l'ACS : " + str(e), "danger")
-
+        return redirect(url_for('gerer_acs'))
     return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs)
 
 

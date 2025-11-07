@@ -36,7 +36,7 @@ class Evaluation(db.Model):
         self.ressource = ressource
 
     def __repr__(self) -> str:
-        return '<Evaluation (%d) %s>' % (self.num_evaluation, self.nom_evaluation)
+        return '<Evaluation (%d, %s) %s>' % (self.num_evaluation, self.nom_evaluation, self.relation_critere)
 
     def get_ressource(self):
         return session.query(Ressource).filter_by(id_ressource=self.ressource).first()
