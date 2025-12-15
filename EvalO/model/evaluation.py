@@ -1,10 +1,11 @@
+from __future__ import annotations
 from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
-from EvalO.model.recevoir import Recevoir
+#from EvalO.model.recevoir import Recevoir
 
 
 class Evaluation(db.Model):
@@ -38,6 +39,10 @@ class Evaluation(db.Model):
 
     def __repr__(self) -> str:
         return f"<Evaluation ({self.num_evaluation}) {self.nom_evaluation}>"
+
+    @classmethod
+    def get_one(cls, num_evaluation: int) -> Evaluation:
+        return cls.query.filter_by(num_evaluation=num_evaluation).first()
 
     def get_ressource(self) -> Ressource:
         return session.query(Ressource).filter_by(id_ressource=self.id_ressource).first()

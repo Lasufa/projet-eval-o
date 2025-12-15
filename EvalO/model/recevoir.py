@@ -26,6 +26,10 @@ class Recevoir(db.Model):
     def __repr__(self) -> str:
         return "<Recevoir Etudiant %d Evaluation %d> " % (self.id_etudiant, self.num_evaluation)
 
+    @classmethod
+    def get_one(cls, id_etudiant, num_evaluation) -> Recevoir:
+        return cls.query.filter_by(id_etudiant=id_etudiant, num_evaluation=num_evaluation).first()
+
     def get_note_finale(self):
         return self.note_finale
 
