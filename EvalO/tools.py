@@ -5,6 +5,7 @@ from EvalO.model.apprentissage import Apprentissage
 from EvalO.model.competence import Competence
 from sqlalchemy import and_, or_
 from EvalO.model.etudiant import Etudiant
+from EvalO.model.groupe import Groupe
 
 
 
@@ -53,3 +54,10 @@ def liste_etudiant(promo_cible: int, etudiants_a_retirer) -> list:
 def get_etudiant(id_etudiant):
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     return etudiant.nom_etudiant + " " + etudiant.prenom_etudiant
+
+def liste_groupe(num_evaluation : int) -> list:
+    les_groupes = session.query(Groupe).filter(Groupe.num_evaluation==num_evaluation).all()
+    liste_des_groupes = []
+    for grp in les_groupes:
+        liste_des_groupes.append((grp.id_groupe, grp.nom_groupe))
+    return liste_des_groupes
