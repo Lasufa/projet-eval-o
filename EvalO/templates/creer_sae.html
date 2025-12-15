@@ -98,7 +98,7 @@
             {% endfor %}
         </tbody>
     </table>
-    <form>
+    <form method="post" action="{{ url_for('ajouter_livrable_sae', promo_cible=promo_cible, key_evaluation=key_evaluation) }}">
         {{ form_ajouter_livrable.hidden_tag() }}
 
         {{ form_ajouter_livrable.nom_livrable.label }}

@@ -260,7 +260,7 @@ def creer_sae_menu(promo_cible, key_evaluation):
     print(evaluation)
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
                                   coef_sae=evaluation.coef_evaluation,
-                                  combo_box_ressource=None,
+                                  combo_box_ressource=evaluation.ressource,
                                   description=evaluation.description_evaluation)
     engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
@@ -321,6 +321,26 @@ def supprimer_critere_sae(key_evaluation, promo_cible,id_critere):
         evaluation.relation_critere.remove(critere_to_remove)
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash(f"Critère {critere_to_remove.nom_critere} supprimé avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/ajouter-livrable/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
+def ajouter_livrable_sae(promo_cible, key_evaluation):
+    evaluation = cache.get(key_evaluation)
+    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
+    if form_ajouter_livrable.validate_on_submit():
+        if form_ajouter_livrable.checkbox_en_groupe.data == 'O':
+            engroupe = True
+        else:
+            engroupe = False
+        livrable = Livrable(num_evaluation=evaluation.num_evaluation,
+                           description_livrable=form_ajouter_livrable.nom_livrable.data,
+                          bareme_livrable=form_ajouter_livrable.nbr_points_livrable.data,
+                          livrable_individuel=engroupe)
+
+        evaluation.relation_livrables.append(livrable)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"Un nouveau livrable a été ajouté avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
