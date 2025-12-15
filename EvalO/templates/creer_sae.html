@@ -2,11 +2,14 @@
 {% block main%}
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/creer_eval_sae.css') }}">
+{% if sae_is_new %}
 <div class="container-btn-promo">
     <a href="{{ url_for('creer_sae_menu', promo_cible=1)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
     <a href="{{ url_for('creer_sae_menu', promo_cible=2)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
     <a href="{{ url_for('creer_sae_menu', promo_cible=3)}}" class="btn btn-promo {% if promo_cible == 3 %} active {% endif %}">BUT-3</a>
 </div>
+{% endif %}
+
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
       {% for category, msg in messages %}
@@ -51,7 +54,7 @@
                 <td>{{critere.nom_critere}}</td>
                 <td>{{critere.bareme_critere}} pts</td>
                 <td>{{critere.get_apprentissage_associe().num_apprentissage}} {{critere.get_apprentissage_associe().desc_apprentissage}}</td>
-                {% if critere_individuel %}
+                {% if critere.critere_individuel %}
                 <td>Critère individuel</td>
                 {% else %}
                 <td>Critère en groupe</td>
