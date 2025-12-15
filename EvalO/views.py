@@ -343,6 +343,20 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
         flash(f"Un nouveau livrable a été ajouté avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
+@app.route("/professeur/creer-sae/supprimer-livrable/<int:promo_cible>/<string:key_evaluation>/<int:id_livrable>/")
+def supprimer_livrable_sae(key_evaluation, promo_cible,id_livrable):
+    evaluation = cache.get(key_evaluation)
+    livrable_to_remove = None
+    for livrable in evaluation.relation_livrables:
+        if livrable.id_livrable == id_livrable:
+            livrable_to_remove = livrable
+            break
+    if livrable_to_remove:
+        evaluation.relation_livrables.remove(livrable_to_remove)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"livrable supprimé avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
 
 @app.route("/professeur/gerer-acs/")
 def gerer_acs():

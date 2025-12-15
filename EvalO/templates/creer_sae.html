@@ -92,7 +92,7 @@
                 <td>{{livrable.description_livrable}}</td>
                 <td>{{livrable.bareme_livrable}} pts</td>
                 <td>
-                    <a href="" class="btn btn-danger">X</a>
+                    <a href="{{url_for('supprimer_livrable_sae', promo_cible=promo_cible, key_evaluation=key_evaluation, id_livrable=livrable.id_livrable)}}" class="btn btn-danger">X</a>
                 </td>
             </tr>
             {% endfor %}
