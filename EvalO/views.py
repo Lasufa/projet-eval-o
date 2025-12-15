@@ -271,6 +271,25 @@ def creer_sae_menu(promo_cible, key_evaluation):
                            form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus,
                            promo_cible=promo_cible, key_evaluation=key_evaluation, evaluation=evaluation)
 
+
+@app.route("/professeur/creer-sae/redirect/retour/<int:promo_cible>/")
+def retour_creer_sae(promo_cible):
+    if sae_is_new():
+        return redirect(url_for('main_professeur'))
+    else:
+        cache.delete('new_sae')
+        return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
+
+@app.route("/professeur/creer-sae/put_in_cache/<int:promo_cible>/eval/<int:num_evaluation>/")
+def put_in_cache_sae(promo_cible, num_evaluation):
+    evaluation = session.query(Evaluation).filter_by(num_evaluation=num_evaluation).first()
+    if not evaluation:
+        flash("Évaluation introuvable.", "danger")
+        return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))  
+    key_evaluation = set_key_eval_in_cache(evaluation)
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+
 @app.route("/professeur/creer-sae/modif-info/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
 def modif_info_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
@@ -279,6 +298,10 @@ def modif_info_sae(promo_cible, key_evaluation):
                                 combo_box_ressource=evaluation.ressource,
                                 description=evaluation.description_evaluation)
     if form_creer_sae.validate_on_submit():
+        all_eval_name = session.query(Evaluation.nom_evaluation).all()
+        if evaluation.nom_evaluation in all_eval_name:
+            flash ("Le nom de l'évaluation existe déjà. Veuillez en choisir un autre.", "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         evaluation.nom_evaluation = form_creer_sae.nom_sae.data
         evaluation.coef_evaluation = form_creer_sae.coef_sae.data
         evaluation.ressource = form_creer_sae.combo_box_ressource.data
@@ -391,6 +414,55 @@ def supprimer_bonus_sae(key_evaluation, promo_cible,id_bonus):
         flash(f"bonus supprimé avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
+
+@app.route("/professeur/creer-sae/ajouter-sae/<int:promo_cible>/<string:key_evaluation>/", methods=("POST","GET"))
+def inserer_sae(promo_cible, key_evaluation):
+    cached_evaluation = cache.get(key_evaluation)
+    if cached_evaluation.nom_evaluation == "":
+        flash("Le nom de la SAE ne peut pas être vide.", "danger")
+        return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+
+    if cached_evaluation.relation_critere == [] and cached_evaluation.relation_livrables == [] and cached_evaluation.relation_bonus == []:
+        flash("Une SAE doit contenir au moins un critère ou un livrable ou bonus.", "danger")
+        return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+    allevalnum = [eval.num_evaluation for eval in session.query(Evaluation).all()]
+
+    if cached_evaluation.num_evaluation in allevalnum:
+        try: 
+            existing_eval = session.query(Evaluation).filter_by(num_evaluation=cached_evaluation.num_evaluation).first()
+            db.session.query(ObtenirTotal).filter_by(id_evaluation=existing_eval.num_evaluation).delete()
+            db.session.query(Remplir).filter_by(num_evaluation=existing_eval.num_evaluation).delete()
+            db.session.query(Recevoir).filter_by(num_evaluation=existing_eval.num_evaluation).delete()
+            db.session.query(Critere).filter_by(num_evaluation=existing_eval.num_evaluation).delete()
+            db.session.query(Bonus).filter_by(num_evaluation=existing_eval.num_evaluation).delete()
+            db.session.query(Livrable).filter_by(num_evaluation=existing_eval.num_evaluation).delete()
+            db.session.commit()
+
+            db.session.delete(existing_eval)
+            db.session.commit()
+            print("là")
+            db.session.add(cached_evaluation)
+            db.session.commit()
+            flash("modifiction effective.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de la mise à jour de la SAE : " + str(e), "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        cache.delete(key_evaluation)
+        return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
+    else :
+        try :
+            db.session.add(cached_evaluation)
+            db.session.commit()
+            flash("nouvelle Sae " + cached_evaluation.nom_evaluation + " créer", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion de la SAE : " + str(e), "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        cache.delete(key_evaluation)
+        return redirect(url_for('main_professeur'))
 
 @app.route("/professeur/gerer-acs/")
 def gerer_acs():

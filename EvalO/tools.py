@@ -1,7 +1,8 @@
 from datetime import datetime
-from EvalO.app import session
+from EvalO.app import session, cache
 from EvalO.model.ressource import Ressource
 from EvalO.model.apprentissage import Apprentissage
+from EvalO.model.evaluation import Evaluation
 from EvalO.model.competence import Competence
 from sqlalchemy import and_, or_
 from EvalO.model.etudiant import Etudiant
@@ -19,8 +20,8 @@ def liste_ressource(promo_cible: int) -> list:
         liste_des_ressources.append((res.id_ressource, res.nom_ressource))
     return liste_des_ressources
 
-def liste_ressource_distinction_engroupe_individuel(promo_cible: int) -> list:
-    les_ressources = session.query(Ressource).filter(and_(Ressource.promo_cible==promo_cible, Ressource.est_sae==False)).all()
+def liste_ressource_sae(promo_cible: int) -> list:
+    les_ressources = session.query(Ressource).filter(and_(Ressource.promo_cible==promo_cible, Ressource.est_sae==True)).all()
     liste_des_ressources = []
     for res in les_ressources:
         liste_des_ressources.append((res.id_ressource, res.nom_ressource + " (en groupe)" if res.est_en_groupe else res.nom_ressource + " (individuel)"))
@@ -60,3 +61,25 @@ def liste_etudiant(promo_cible: int, etudiants_a_retirer) -> list:
 def get_etudiant(id_etudiant):
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     return etudiant.nom_etudiant + " " + etudiant.prenom_etudiant
+
+def set_key_eval_in_cache(eval):
+    new_evaluation = Evaluation(nom_evaluation=eval.nom_evaluation
+                                , description_evaluation=eval.description_evaluation,
+                                date_creation=eval.date_creation,
+                                coef_evaluation=eval.coef_evaluation, 
+                                git_demande=eval.git_demande, 
+                                ressource=eval.ressource,
+                                num_evaluation=eval.num_evaluation)
+    new_evaluation.relation_critere = eval.relation_critere
+    new_evaluation.relation_livrables = eval.relation_livrables
+    new_evaluation.relation_bonus = eval.relation_bonus
+    key_evaluation = 'new_sae'
+    cache.set(key_evaluation, new_evaluation, timeout=3000)
+    return key_evaluation
+
+def sae_is_new():
+    all_evals_ids = [e.num_evaluation for e in session.query(Evaluation).all()]
+    if cache.get('new_sae').num_evaluation in all_evals_ids:
+        return False
+    else:
+        return True

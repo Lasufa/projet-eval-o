@@ -27,13 +27,15 @@ class Evaluation(db.Model):
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
-    def __init__(self, nom_evaluation : str, description_evaluation : str, date_creation: str, coef_evaluation : int, git_demande : bool, ressource : int):
+    def __init__(self, nom_evaluation : str, description_evaluation : str, date_creation: str, coef_evaluation : int, git_demande : bool, ressource : int, num_evaluation: int = None):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
         self.date_creation = date_creation
         self.coef_evaluation = coef_evaluation
         self.git_demande = git_demande
         self.ressource = ressource
+        if num_evaluation is not None:
+            self.num_evaluation = num_evaluation
 
     def __repr__(self) -> str:
         return f'<Evaluation ({self.num_evaluation}) {self.nom_evaluation} , {self.relation_critere}>'

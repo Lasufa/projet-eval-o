@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, FloatField, TextAreaField, SelectField, BooleanField, IntegerField
 from wtforms.validators import DataRequired
-from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences, liste_ressource_distinction_engroupe_individuel
+from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences, liste_ressource_sae
 
 class FormLienGit(FlaskForm):
     lien_git=StringField("Lien Github", validators=[DataRequired()])
@@ -41,7 +41,7 @@ class CreerSaeForm(FlaskForm):
 
     def __init__(self, promo_cible, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.combo_box_ressource.choices = liste_ressource_distinction_engroupe_individuel(promo_cible)
+        self.combo_box_ressource.choices = liste_ressource_sae(promo_cible)
 
     nom_sae = StringField('Nom de la SAE', validators=[DataRequired()])
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])

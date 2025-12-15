@@ -78,6 +78,7 @@
 
         <input class ="btn btn-success" type="submit" value ="Ajouter un critère">
     </form>
+    {% if evaluation.relation_livrables %}
     <table class="table table-striped table-bordered table-hover">
         <thead>
             <tr>
@@ -98,6 +99,9 @@
             {% endfor %}
         </tbody>
     </table>
+    {% else %}
+    <p>pas encore de livrable ajouter</p>
+    {% endif %}
     <form method="post" action="{{ url_for('ajouter_livrable_sae', promo_cible=promo_cible, key_evaluation=key_evaluation) }}">
         {{ form_ajouter_livrable.hidden_tag() }}
 
@@ -110,6 +114,7 @@
 
         <input class ="btn btn-success" type="submit" value ="Ajouter un livrable">
     </form>
+    {% if evaluation.relation_bonus %}
     <table class="table table-striped table-bordered table-hover">
         <thead>
             <tr>
@@ -130,6 +135,9 @@
             {% endfor %}
         </tbody>
     </table>
+    {% else %}
+    <p>pas encore de bonus ajouter</p>
+    {% endif %}
     <form method="post" action="{{ url_for('ajouter_bonus_sae', promo_cible=promo_cible, key_evaluation=key_evaluation) }}">
         {{ form_ajouter_bonus.hidden_tag() }}
 
@@ -142,9 +150,9 @@
 
         <input class ="btn btn-success" type="submit" value ="Ajouter un bonus">
     </form>
-    <a class="btn btn-primary" href="">Créer la SAE</a>
 </div>
-    
 
+<a href="{{url_for('retour_creer_sae', promo_cible=promo_cible)}}" class="btn btn-secondary">Retour</a>
+<a class="btn btn-primary" href="{{url_for('inserer_sae' , promo_cible=promo_cible, key_evaluation=key_evaluation)}}">Confirmer</a>
 
 {% endblock %}
