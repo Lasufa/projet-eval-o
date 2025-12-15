@@ -128,6 +128,8 @@ def pop_up_statistiques(id_etudiant, id_evaluation):
     moyenne_eval=evaluation.moyenne_evaluation()
     note_min=evaluation.min_promo()
     note_max=evaluation.max_promo()
+    etudiant=Etudiant.get_one(id_etudiant)
+    evolutions_competences=etudiant.evolution_moyenne_competence(evaluation)
     return render_template("pop_up_statistiques.html",
                            id_etudiant=id_etudiant,
                            evaluation=evaluation,
@@ -137,7 +139,8 @@ def pop_up_statistiques(id_etudiant, id_evaluation):
                            note_maximum=note_max,
                            note_minimum=note_min,
                            eval_non_sae=non_sae,
-                           eval_sae=sae)
+                           eval_sae=sae,
+                           evolutions_competences=evolutions_competences)
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 def notes_par_ressource(id_etudiant):

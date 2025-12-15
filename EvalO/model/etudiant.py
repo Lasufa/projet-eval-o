@@ -35,6 +35,10 @@ class Etudiant(db.Model):
     def __repr__(self) -> str:
         return '<Etudiant %s %s de la promotion %d>' % (self.nom_etudiant, self.prenom_etudiant, self.annee_but)
 
+    @classmethod
+    def get_one(cls, id_etudiant) -> Etudiant:
+        return cls.query.filter_by(id_etudiant=id_etudiant).first()
+
     def get_id_etudiant(self) -> int:
         return self.id_etudiant
 
@@ -51,6 +55,8 @@ class Etudiant(db.Model):
         notes = {}
         for rec in self.relation_recevoir:
             eval_obj = rec.get_relation_evaluation()
+            if eval_obj is None:
+                continue
             if eval_obj.get_id_ressource() == id_ressource and (nouvelle_evaluation is None or eval_obj != nouvelle_evaluation):
                 notes[eval_obj] = rec.get_note_finale()
         return notes
