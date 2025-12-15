@@ -19,17 +19,18 @@ class Bonus(db.Model):
     description_bonus = db.Column(db.String(100))
     bareme_bonus = db.Column(db.Float)
     num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
-    critere_individuelB = db.Column(db.Boolean)
+    bonus_individuel = db.Column(db.Boolean)
 
     relation_evaluation = relationship("Evaluation", back_populates="relation_bonus")
     relation_obtenir_bonus = relationship("ObtenirBonus", back_populates="relation_bonus")
     relation_obtenir_bonus_groupe = relationship("ObtenirBonusGroupe", back_populates="relation_bonus")
 
-    def __init__(self, description_bonus: str, bareme_bonus: float, num_evaluation: int):
+    def __init__(self, description_bonus: str, bareme_bonus: float, num_evaluation: int, bonus_individuel: bool=None) -> None:
         self.id_bonus = autoincrement_bonus()
         self.description_bonus = description_bonus
         self.bareme_bonus = bareme_bonus
         self.num_evaluation = num_evaluation
+        self.bonus_individuel = bonus_individuel
 
     def __repr__(self) -> str:
         return '<Bonus %s>' % (self.description_bonus)

@@ -110,7 +110,27 @@
 
         <input class ="btn btn-success" type="submit" value ="Ajouter un livrable">
     </form>
-    <form>
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>description</th>
+                <th>bareme</th>
+                <th>Actions disponibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bonus in evaluation.relation_bonus %}
+            <tr>
+                <td>{{bonus.description_bonus}}</td>
+                <td>{{bonus.bareme_bonus}} pts</td>
+                <td>
+                    <a href="{{url_for('supprimer_bonus_sae', promo_cible=promo_cible, key_evaluation=key_evaluation, id_bonus=bonus.id_bonus)}}" class="btn btn-danger">X</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <form method="post" action="{{ url_for('ajouter_bonus_sae', promo_cible=promo_cible, key_evaluation=key_evaluation) }}">
         {{ form_ajouter_bonus.hidden_tag() }}
 
         {{ form_ajouter_bonus.nom_bonus.label }}

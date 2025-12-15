@@ -357,6 +357,40 @@ def supprimer_livrable_sae(key_evaluation, promo_cible,id_livrable):
         flash(f"livrable supprimé avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
+@app.route("/professeur/creer-sae/ajouter-bonus/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
+def ajouter_bonus_sae(promo_cible, key_evaluation):
+    evaluation = cache.get(key_evaluation)
+    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
+    if form_ajouter_bonus.validate_on_submit():
+        if form_ajouter_bonus.checkbox_en_groupe.data == 'O':
+            engroupe = True
+        else:
+            engroupe = False
+        bonus = Bonus(num_evaluation=evaluation.num_evaluation,
+                           description_bonus=form_ajouter_bonus.nom_bonus.data,
+                          bareme_bonus=form_ajouter_bonus.nbr_points_bonus.data,
+                          bonus_individuel=engroupe)
+
+        evaluation.relation_bonus.append(bonus)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"Un nouveau bonus a été ajouté avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/supprimer-bonus/<int:promo_cible>/<string:key_evaluation>/<int:id_bonus>/")
+def supprimer_bonus_sae(key_evaluation, promo_cible,id_bonus):
+    evaluation = cache.get(key_evaluation)
+    bonus_to_remove = None
+    for bonus in evaluation.relation_bonus:
+        if bonus.id_bonus == id_bonus:
+            bonus_to_remove = bonus
+            break
+    if bonus_to_remove:
+        evaluation.relation_bonus.remove(bonus_to_remove)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"bonus supprimé avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
 
 @app.route("/professeur/gerer-acs/")
 def gerer_acs():
