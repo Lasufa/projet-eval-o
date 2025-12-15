@@ -16,7 +16,7 @@ def main_page():
     Returns:
         redirect: redirection vers la page du professeur
     """
-    return redirect(url_for("main_professeur"))
+    return redirect(url_for("dernieres_notes", id_etudiant=3))
 
 @app.route("/index/")
 def hello_world():
@@ -106,7 +106,38 @@ def dernieres_notes(id_etudiant):
     evaluations = [e for e in list_evals_bonne_annee if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
     non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
     sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
-    return render_template("dernieres_notes.html",eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
+    return render_template("dernieres_notes.html", eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:id_evaluation>/statistiques")
+def pop_up_statistiques(id_etudiant, id_evaluation):
+    les_evaluations = session.query(Evaluation).filter_by().all()
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    list_evals_bonne_annee = []
+    for e in les_evaluations:
+        ressource = e.get_ressource()
+        if ressource.promo_cible == etudiant.annee_but:
+            list_evals_bonne_annee.append(e)
+    evaluations = [e for e in list_evals_bonne_annee if
+                   str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
+    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
+
+    note_eleve=Recevoir.get_one(id_etudiant, id_evaluation).get_note_finale()
+    note_auto_eval=ObtenirTotal.get_one(id_etudiant, id_evaluation).get_note_auto_eval()
+    evaluation=Evaluation.get_one(id_evaluation)
+    moyenne_eval=evaluation.moyenne_evaluation()
+    note_min=evaluation.min_promo()
+    note_max=evaluation.max_promo()
+    return render_template("pop_up_statistiques.html",
+                           id_etudiant=id_etudiant,
+                           evaluation=evaluation,
+                           note_eleve=note_eleve,
+                           auto_evaluation=note_auto_eval,
+                           note_moyenne=moyenne_eval,
+                           note_maximum=note_max,
+                           note_minimum=note_min,
+                           eval_non_sae=non_sae,
+                           eval_sae=sae)
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 def notes_par_ressource(id_etudiant):

@@ -1,3 +1,4 @@
+from __future__ import annotations
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
@@ -25,3 +26,10 @@ class ObtenirTotal(db.Model):
 
     def __repr__(self) -> str:
         return "<Obtenir_total Etudiant %d Evaluation %d> " % (self.id_etudiant, self.id_evaluation)
+
+    @classmethod
+    def get_one(cls, id_etudiant, id_evaluation) -> ObtenirTotal:
+        return cls.query.filter_by(id_etudiant=id_etudiant, id_evaluation=id_evaluation).first()
+
+    def get_note_auto_eval(self):
+        return self.note_auto_eval
