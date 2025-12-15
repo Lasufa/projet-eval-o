@@ -16,7 +16,7 @@ def main_page():
     Returns:
         redirect: redirection vers la page du professeur
     """
-    return redirect(url_for("dernieres_notes", id_etudiant=3))
+    return redirect(url_for("main_professeur"))
 
 @app.route("/index/")
 def hello_world():

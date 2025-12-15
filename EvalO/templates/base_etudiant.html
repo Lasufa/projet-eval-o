@@ -16,30 +16,23 @@
                         <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo" width="120" height="60">
                     </a>
                     <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }} </h2>
-                    <ul class="navbar-nav ms-auto mb-2 mb-md-0">
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" id="optionDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" href="#">
-                                <svg viewBox="0 0 100 80" width="40" height="40" id="menu-toggle">
-                                    <rect width="100" height="20" style="fill: #98269c;"></rect>
-                                    <rect y="30" width="100" height="20" style="fill: #98269c;"></rect>
-                                    <rect y="60" width="100" height="20" style="fill: #98269c;"></rect>
-                                </svg>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="optionDropdown">
-                                <li><a class="dropdown-item" href="{{ url_for('dernieres_notes', id_etudiant=id_etudiant) }}">Dernières notes</a></li>
-                                <li><a class="dropdown-item" href="{{ url_for('notes_par_competences', id_etudiant=id_etudiant) }}">Notes par compétences</a></li>
-                                <li><a class="dropdown-item" href="{{ url_for('notes_par_ressource', id_etudiant=id_etudiant) }}">Notes par ressources</a></li>
-                                <li><a class="dropdown-item" href="{{ url_for('notes_par_sae', id_etudiant=id_etudiant) }}">Note SAE</a></li>
-                                <li><a class="dropdown-item" href="#">Déconnexion</a></li>
-                            </ul>
-                        </li>
-                    </ul>
                 </div>
             </nav>
         </header>
-        <main role="main" class="container" id="main">
-            {% block main %}{% endblock %}
-        </main>
+        <div class="form">
+            <main role="main" class="container" id="main">
+                {% block main %}{% endblock %}
+            </main>
+            <aside>
+                <ul class="list-unstyled">
+                    <li><a href="{{ url_for('dernieres_notes', id_etudiant=id_etudiant) }}"class="btn btn-primary">Dernières notes</a></li>
+                    <li><a href="{{ url_for('notes_par_competences', id_etudiant=id_etudiant) }}"class="btn btn-primary">Notes par compétences</a></li>
+                    <li><a href="{{ url_for('notes_par_ressource', id_etudiant=id_etudiant) }}"class="btn btn-primary">Notes par ressources</a></li>
+                    <li><a href="{{ url_for('notes_par_sae', id_etudiant=id_etudiant) }}"class="btn btn-primary">Note SAE</a></li>
+                    <li><a href="#"class="btn btn-primary">Déconnexion</a></li>
+                </ul>
+            </aside>
+            </div>
         <footer>
             <p class="text-center"> 2025 EvalO. Bastien Monet - Alexandre Guihard - Ilan Godzik - Sileye Franchet</p>
         </footer>

@@ -16,27 +16,20 @@
                         <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo" width="120" height="60">
                     </a>
                     <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }} </h2>
-                    <ul class="navbar-nav ms-auto mb-2 mb-md-0">
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" id="optionDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" href="#">
-                                <svg viewBox="0 0 100 80" width="40" height="40" id="menu-toggle">
-                                    <rect width="100" height="20" style="fill: #98269c;"></rect>
-                                    <rect y="30" width="100" height="20" style="fill: #98269c;"></rect>
-                                    <rect y="60" width="100" height="20" style="fill: #98269c;"></rect>
-                                </svg>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="optionDropdown">
-                                <li><a class="dropdown-item" href="#">Gérer les evaluations</a></li>
-                                <li><a class="dropdown-item" href="#">Noter les étudiants</a></li>
-                            </ul>
-                        </li>
-                    </ul>
                 </div>
             </nav>
         </header>
+        <div class="form">
         <main role="main" class="container" id="main">
             {% block main %}{% endblock %}
         </main>
+        <aside>
+            <ul class="list-unstyled">
+                <li><a href="#"class="btn btn-primary">Gérer les évaluations</a></li>
+                <li><a href="#"class="btn btn-primary">Noter les étudiants</a></li>
+            </ul>
+        </aside>
+        </div>
         <footer>
             <p class="text-center"> 2025 EvalO. Bastien Monet - Alexandre Guihard - Ilan Godzik - Sileye Franchet</p>
         </footer>
