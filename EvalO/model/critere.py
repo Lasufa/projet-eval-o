@@ -21,7 +21,7 @@ class Critere(db.Model):
     id_critere = db.Column(db.Integer, primary_key=True)
     nom_critere = db.Column(db.String(30))
     bareme_critere = db.Column(db.Double)
-    critere_individuel = db.Column(db.String(1))
+    critere_individuel = db.Column(db.Boolean)
     num_apprentissage = db.Column(db.String(10), ForeignKey('apprentissage.num_apprentissage'))
     num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
 

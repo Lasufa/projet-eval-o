@@ -285,6 +285,7 @@ def modif_info_sae(promo_cible, key_evaluation):
         evaluation.description_evaluation = form_creer_sae.description.data
 
         cache.set(key_evaluation, evaluation, timeout=3000)
+        flash("Informations mises à jour avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/ajouter-critere/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
@@ -307,6 +308,21 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash(f"Critère {critere.nom_critere} ajouté avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/supprimer-cirtere/<int:promo_cible>/<string:key_evaluation>/<int:id_critere>/")
+def supprimer_critere_sae(key_evaluation, promo_cible,id_critere):
+    evaluation = cache.get(key_evaluation)
+    critere_to_remove = None
+    for critere in evaluation.relation_critere:
+        if critere.id_critere == id_critere:
+            critere_to_remove = critere
+            break
+    if critere_to_remove:
+        evaluation.relation_critere.remove(critere_to_remove)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"Critère {critere_to_remove.nom_critere} supprimé avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
 
 @app.route("/professeur/gerer-acs/")
 def gerer_acs():
