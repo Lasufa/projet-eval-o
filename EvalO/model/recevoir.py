@@ -1,5 +1,6 @@
 from __future__ import annotations
 from ..app import db, session
+from .etudiant import Etudiant
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
