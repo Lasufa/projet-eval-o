@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 class Livrable(db.Model):
 
-    __tablename__ = 'livrable'
+    __tablename__ = 'LIVRABLE'
 
     id_livrable = db.Column(db.Integer, primary_key=True)
     description_livrable = db.Column(db.String(100))
@@ -15,7 +15,7 @@ class Livrable(db.Model):
     livrable_individuel = db.Column(db.Boolean, nullable=True)
     
 
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     
     relation_evaluation = relationship("Evaluation", back_populates="relation_livrables")
     relation_obtenir_livrable = relationship("ObtenirLivrable", back_populates="relation_livrable")

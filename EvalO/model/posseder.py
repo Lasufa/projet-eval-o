@@ -6,10 +6,10 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Posseder(db.Model):
 
-    __tablename__ = 'posseder'
+    __tablename__ = 'POSSEDER'
     
-    id_ressource = db.Column(db.Integer, ForeignKey('ressource.id_ressource'), primary_key=True)
-    num_competence = db.Column(db.Integer, ForeignKey('competence.num_competence'), primary_key=True)
+    id_ressource = db.Column(db.Integer, ForeignKey('RESSOURCE.id_ressource'), primary_key=True)
+    num_competence = db.Column(db.Integer, ForeignKey('COMPETENCE.num_competence'), primary_key=True)
     coeff_ressource = db.Column(db.Float, default=1.0)
 
     relation_ressource = relationship("Ressource", back_populates="relation_posseder")

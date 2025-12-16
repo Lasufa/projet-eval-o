@@ -9,7 +9,7 @@ from EvalO.model.recevoir import Recevoir
 
 
 class Evaluation(db.Model):
-    __tablename__ = 'evaluation'
+    __tablename__ = 'EVALUATION'
 
     num_evaluation = Column(Integer, primary_key=True, autoincrement=True)
     nom_evaluation = Column(String(50))
@@ -17,7 +17,7 @@ class Evaluation(db.Model):
     date_creation = Column(String(20))
     coef_evaluation = Column(Integer)
     git_demande = Column(Boolean)
-    id_ressource = Column(Integer, ForeignKey('ressource.id_ressource'))
+    id_ressource = Column(Integer, ForeignKey('RESSOURCE.id_ressource'))
 
     relation_obtenir_total = relationship("ObtenirTotal", back_populates="relation_evaluation")
     relation_recevoir = relationship("Recevoir", back_populates="relation_evaluation")
