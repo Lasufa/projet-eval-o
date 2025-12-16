@@ -5,7 +5,7 @@ from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
-#from EvalO.model.recevoir import Recevoir
+from EvalO.model.recevoir import Recevoir
 
 
 class Evaluation(db.Model):
