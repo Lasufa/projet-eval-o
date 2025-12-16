@@ -1,6 +1,7 @@
-from ..app import db
+from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
+from EvalO.model.apprentissage import Apprentissage
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from sqlalchemy.orm import Session
 
@@ -11,6 +12,8 @@ class Livrable(db.Model):
     id_livrable = db.Column(db.Integer, primary_key=True)
     description_livrable = db.Column(db.String(100))
     bareme_livrable = db.Column(db.Float)
+    livrable_individuel = db.Column(db.Boolean, nullable=True)
+    
 
     num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
     
@@ -25,6 +28,7 @@ class Livrable(db.Model):
         self.description_livrable = description_livrable
         self.bareme_livrable = bareme_livrable
         self.num_evaluation = num_evaluation
+        self.livrable_individuel = livrable_individuel
 
     def __repr__(self) -> str:
-        return '<Livrable %s>' % (self.nom_livrable)
+        return '<Livrable %s>' % (self.description_livrable)

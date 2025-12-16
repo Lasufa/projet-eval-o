@@ -224,10 +224,3 @@ def loaddb(filename):
     db.session.commit()
 
     lg.warning('Database initialized!')
-
-
-
-
-    
-
-

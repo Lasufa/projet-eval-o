@@ -1,4 +1,4 @@
-from .app import app, session, db
+from .app import app, session, db, cache
 from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluationForm
 from EvalO.model import *
 from EvalO.tools import *
@@ -330,19 +330,324 @@ def insert_eval_simple(promo_cible):
         return redirect(url_for('main_professeur'))
     return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=un_form, promo_cible=promo_cible)
 
-@app.route("/professeur/creer-sae/<int:promo_cible>/")
-def creer_sae_menu(promo_cible):
-    form_creer_sae = CreerSaeForm(promo_cible)
-    form_rechercher_acs = RechercherACSForm()
+@app.route("/professeur/creer-sae/<int:promo_cible>/", defaults={'key_evaluation': None})
+@app.route("/professeur/creer-sae/<int:promo_cible>/<string:key_evaluation>/")
+def creer_sae_menu(promo_cible, key_evaluation):
+    if key_evaluation is None:
+        evaluation = Evaluation(nom_evaluation="", description_evaluation="",
+                                date_creation=str(datetime.now().date()),
+                                coef_evaluation=1, git_demande=False, ressource=0)
+        key_evaluation = 'new_sae'
+        cache.set(key_evaluation, evaluation, timeout=3000)
+    else:
+        evaluation = cache.get(key_evaluation)
+    print(evaluation)
+    is_new = sae_is_new()
+    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
+                                  coef_sae=evaluation.coef_evaluation,
+                                  combo_box_ressource=evaluation.ressource,
+                                  description=evaluation.description_evaluation)
+    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
+    form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
+    form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
+    return render_template("creer_sae.html", title="Gérer les évaluations", subtitle="Créer une SAE", form_creer_sae=form_creer_sae, 
+                           form_ajouter_critere=form_ajouter_critere,
+                           form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus,
+                           promo_cible=promo_cible, key_evaluation=key_evaluation, evaluation=evaluation, sae_is_new=is_new)
+
+
+@app.route("/professeur/creer-sae/redirect/retour/<int:promo_cible>/")
+def retour_creer_sae(promo_cible):
+    if sae_is_new():
+        return redirect(url_for('main_professeur'))
+    else:
+        cache.delete('new_sae')
+        return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
+
+@app.route("/professeur/creer-sae/put_in_cache/<int:promo_cible>/eval/<int:num_evaluation>/")
+def put_in_cache_sae(promo_cible, num_evaluation):
+    evaluation = session.query(Evaluation).filter_by(num_evaluation=num_evaluation).first()
+    if not evaluation:
+        flash("Évaluation introuvable.", "danger")
+        return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))  
+    key_evaluation = set_key_eval_in_cache(evaluation)
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+
+@app.route("/professeur/creer-sae/modif-info/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
+def modif_info_sae(promo_cible, key_evaluation):
+    evaluation = cache.get(key_evaluation)
+    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
+                                coef_sae=evaluation.coef_evaluation,
+                                combo_box_ressource=evaluation.ressource,
+                                description=evaluation.description_evaluation)
+    if form_creer_sae.validate_on_submit():
+        all_eval_name = session.query(Evaluation.nom_evaluation).all()
+        if evaluation.nom_evaluation in all_eval_name:
+            flash ("Le nom de l'évaluation existe déjà. Veuillez en choisir un autre.", "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        evaluation.nom_evaluation = form_creer_sae.nom_sae.data
+        evaluation.coef_evaluation = form_creer_sae.coef_sae.data
+        evaluation.ressource = form_creer_sae.combo_box_ressource.data
+        evaluation.description_evaluation = form_creer_sae.description.data
+
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash("Informations mises à jour avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/ajouter-critere/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
+def ajouter_critere_sae(promo_cible, key_evaluation):
+    evaluation = cache.get(key_evaluation)
+    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
+    if form_ajouter_critere.validate_on_submit():
+        if form_ajouter_critere.checkbox_en_groupe.data == 'O':
+            engroupe = True
+        else:
+            engroupe = False
+        if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
+            flash("Le barème du critere doit être supérieur à 0 et inferieur à 1000.", "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        critere = Critere(num_evaluation=evaluation.num_evaluation,
+                          nom_critere=form_ajouter_critere.nom_critere.data,
+                          bareme_critere=form_ajouter_critere.nbr_points_critere.data,
+                          critere_individuel=engroupe,
+                          num_apprentissage=form_ajouter_critere.acs_associe.data)
+
+        evaluation.relation_critere.append(critere)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"Critère {critere.nom_critere} ajouté avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/supprimer-cirtere/<int:promo_cible>/<string:key_evaluation>/<int:id_critere>/")
+def supprimer_critere_sae(key_evaluation, promo_cible,id_critere):
+    evaluation = cache.get(key_evaluation)
+    critere_to_remove = None
+    for critere in evaluation.relation_critere:
+        if critere.id_critere == id_critere:
+            critere_to_remove = critere
+            break
+    if critere_to_remove:
+        evaluation.relation_critere.remove(critere_to_remove)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"Critère {critere_to_remove.nom_critere} supprimé avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/ajouter-livrable/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
+def ajouter_livrable_sae(promo_cible, key_evaluation):
+    evaluation = cache.get(key_evaluation)
+    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
+    if form_ajouter_livrable.validate_on_submit():
+        if form_ajouter_livrable.checkbox_en_groupe.data == 'O':
+            engroupe = True
+        else:
+            engroupe = False
+        if form_ajouter_livrable.nbr_points_livrable.data <= 0 or form_ajouter_livrable.nbr_points_livrable.data >= 1000:
+            flash("Le barème du livrable doit être supérieur à 0 et inferieur à 1000.", "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        livrable = Livrable(num_evaluation=evaluation.num_evaluation,
+                           description_livrable=form_ajouter_livrable.nom_livrable.data,
+                          bareme_livrable=form_ajouter_livrable.nbr_points_livrable.data,
+                          livrable_individuel=engroupe)
+
+        evaluation.relation_livrables.append(livrable)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"Un nouveau livrable a été ajouté avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/supprimer-livrable/<int:promo_cible>/<string:key_evaluation>/<int:id_livrable>/")
+def supprimer_livrable_sae(key_evaluation, promo_cible,id_livrable):
+    evaluation = cache.get(key_evaluation)
+    livrable_to_remove = None
+    for livrable in evaluation.relation_livrables:
+        if livrable.id_livrable == id_livrable:
+            livrable_to_remove = livrable
+            break
+    if livrable_to_remove:
+        evaluation.relation_livrables.remove(livrable_to_remove)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"livrable supprimé avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/ajouter-bonus/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
+def ajouter_bonus_sae(promo_cible, key_evaluation):
+    evaluation = cache.get(key_evaluation)
+    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
+    if form_ajouter_bonus.validate_on_submit():
+        if form_ajouter_bonus.checkbox_en_groupe.data == 'O':
+            engroupe = True
+        else:
+            engroupe = False
+        if form_ajouter_bonus.form_ajouter_bonus.data <= 0 or form_ajouter_bonus.form_ajouter_bonus.data >= 1000:
+            flash("Le barème du bonus doit être supérieur à 0 et inferieur à 1000.", "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        bonus = Bonus(num_evaluation=evaluation.num_evaluation,
+                           description_bonus=form_ajouter_bonus.nom_bonus.data,
+                          bareme_bonus=form_ajouter_bonus.nbr_points_bonus.data,
+                          bonus_individuel=engroupe)
+
+        evaluation.relation_bonus.append(bonus)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"Un nouveau bonus a été ajouté avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+@app.route("/professeur/creer-sae/supprimer-bonus/<int:promo_cible>/<string:key_evaluation>/<int:id_bonus>/")
+def supprimer_bonus_sae(key_evaluation, promo_cible,id_bonus):
+    evaluation = cache.get(key_evaluation)
+    bonus_to_remove = None
+    for bonus in evaluation.relation_bonus:
+        if bonus.id_bonus == id_bonus:
+            bonus_to_remove = bonus
+            break
+    if bonus_to_remove:
+        evaluation.relation_bonus.remove(bonus_to_remove)
+        cache.set(key_evaluation, evaluation, timeout=3000)
+        flash(f"bonus supprimé avec succès.", "success")
+    return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+
+@app.route("/professeur/creer-sae/ajouter-sae/<int:promo_cible>/<string:key_evaluation>/", methods=("POST","GET"))
+def inserer_sae(promo_cible, key_evaluation):
+    cached_evaluation = cache.get(key_evaluation)
+    if cached_evaluation.nom_evaluation == "":
+        flash("Le nom de la SAE ne peut pas être vide.", "danger")
+        return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+
+    if cached_evaluation.relation_critere == [] and cached_evaluation.relation_livrables == [] and cached_evaluation.relation_bonus == []:
+        flash("Une SAE doit contenir au moins un critère ou un livrable ou bonus.", "danger")
+        return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+
+    allevalnum = [eval.num_evaluation for eval in session.query(Evaluation).all()]
+
+    if cached_evaluation.num_evaluation in allevalnum:
+        try:
+
+            existing_eval = session.query(Evaluation).filter_by(num_evaluation=cached_evaluation.num_evaluation).first()
+
+            for critere in existing_eval.relation_critere:
+                if critere not in cached_evaluation.relation_critere:
+                    db.session.delete(critere)
+            for livrable in existing_eval.relation_livrables:
+                if livrable not in cached_evaluation.relation_livrables:
+                    db.session.delete(livrable)
+            for bonus in existing_eval.relation_bonus:
+                if bonus not in cached_evaluation.relation_bonus:
+                    db.session.delete(bonus)
+            
+            db.session.commit()
+
+            existing_eval = session.merge(cached_evaluation)
+            
+            db.session.commit()
+            flash("modifiction effective.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de la mise à jour de la SAE : " + str(e), "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        cache.delete(key_evaluation)
+        return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
+    else :
+        try :
+            db.session.add(cached_evaluation)
+            db.session.commit()
+            flash("nouvelle Sae " + cached_evaluation.nom_evaluation + " créer", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion de la SAE : " + str(e), "danger")
+            return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        cache.delete(key_evaluation)
+        return redirect(url_for('main_professeur'))
+
+@app.route("/professeur/gerer-acs/")
+def gerer_acs():
+    apprentissages = session.query(Apprentissage).all()
+    return render_template("gerer_acs.html", title="Gérer les apprentissages critiques", subtitle="", apprentissages=apprentissages)
+
+@app.route('/professeur/creer-ACS/')
+def creer_acs():    
     form_creer_acs = CreerACSForm()
-    form_ajouter_critere = AjouterCritereForm()
-    form_ajouter_livrable = AjouterLivrableForm()
-    form_ajouter_bonus = AjouterBonusForm()
-    form_ajouter_description = AjouterDescriptionSAEForm()
-    return render_template("creer_sae.html", title="Gérer les évaluations", subtitle="Créer une SAE", form_creer_sae=form_creer_sae,
-                           form_rechercher_acs=form_rechercher_acs, form_creer_acs=form_creer_acs, form_ajouter_critere=form_ajouter_critere,
-                           form_ajouter_livrable=form_ajouter_livrable, form_ajouter_bonus=form_ajouter_bonus, form_ajouter_description=form_ajouter_description,
-                           promo_cible=promo_cible)
+    return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs)
+
+@app.route('/professeur/modif-ACS/<string:num_apprentissage>/')
+def modif_acs(num_apprentissage):
+    app = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()    
+    form_creer_acs = CreerACSForm(
+        nom_acs=app.num_apprentissage,
+        description_acs=app.desc_apprentissage,
+        combo_box_competences=app.num_competence
+    )
+    return render_template("update_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", 
+                           form_creer_acs=form_creer_acs, num_apprentissage=app.num_apprentissage)
+
+@app.route('/professeur/update-ACS/<string:num_apprentissage>/', methods=("POST",))
+def update_acs(num_apprentissage):
+    app = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()    
+    form_creer_acs = CreerACSForm(
+        nom_acs=app.num_apprentissage,
+        description_acs=app.desc_apprentissage,
+        combo_box_competences=app.num_competence
+    )
+    if form_creer_acs.validate_on_submit():
+        apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
+        try:
+            apprentissage.desc_apprentissage = form_creer_acs.description_acs.data
+            apprentissage.num_competence = form_creer_acs.combo_box_competences.data
+            db.session.commit()
+            flash("Opération réussie.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de la mise à jour de l'ACS : " + str(e), "danger")
+            return redirect(url_for('gerer_acs'))
+    return render_template("update_acs.html", title="Gérer les évaluations", subtitle="Mettre à jour une ACS", form_creer_acs=form_creer_acs, num_apprentissage=num_apprentissage)
+
+
+@app.route('/professeur/pop_up-supprimer-ACS/<string:num_apprentissage>/')
+def pop_up_supprimer_acs(num_apprentissage):
+    apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
+    return render_template("pop_up_supprimer_acs.html", title="Gérer les apprentissages critiques", subtitle="", apprentissage=apprentissage)
+
+
+@app.route('/professeur/erase_acs/<string:num_apprentissage>/', methods=("POST","GET"))
+def erase_acs(num_apprentissage):
+    apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
+    try:
+        db.session.delete(apprentissage)
+        db.session.commit()
+        flash("Apprentissage critique supprimé avec succès.", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la suppression de l'apprentissage critique : " + str(e), "danger")
+    return redirect(url_for('gerer_acs'))
+    
+
+
+@app.route('/professeur/insert-ACS/', methods =("POST" ,))
+def insert_acs():
+    form_creer_acs = CreerACSForm()
+    if form_creer_acs.validate_on_submit():
+        try :
+            if session.query(Apprentissage).filter_by(num_apprentissage=form_creer_acs.nom_acs.data).first() is not None:
+                flash(f"L'ACS {form_creer_acs.nom_acs.data} existe déjà., veuillé changer le nom", "danger")
+            else:
+                inserted_acs = Apprentissage(
+                    num_apprentissage=form_creer_acs.nom_acs.data,
+                    desc_apprentissage=form_creer_acs.description_acs.data,
+                    num_competence=form_creer_acs.combo_box_competences.data
+                )
+                db.session.add(inserted_acs)
+                db.session.commit()
+                flash(f"Opération réussie., apprentissage {inserted_acs.num_apprentissage} créer avec sucess", "success")
+
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion de l'ACS : " + str(e), "danger")
+        return redirect(url_for('gerer_acs'))
+    return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs)
+
 
 @app.route("/professeur/noter-etudiant/<int:id_evaluation>/")
 def noter_etudiant(id_evaluation):

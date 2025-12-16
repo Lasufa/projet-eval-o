@@ -1,4 +1,4 @@
-from ..app import db
+from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
@@ -13,7 +13,7 @@ class Critere(db.Model):
     id_critere = db.Column(db.Integer, primary_key=True)
     nom_critere = db.Column(db.String(100))
     bareme_critere = db.Column(db.Double)
-    critere_individuel = db.Column(db.String(1))
+    critere_individuel = db.Column(db.Boolean)
     num_apprentissage = db.Column(db.String(10), ForeignKey('apprentissage.num_apprentissage'))
     num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
 
@@ -38,6 +38,9 @@ class Critere(db.Model):
 
     def get_relation_obtenir_critere_groupe(self):
         return self.relation_obtenir_critere_groupe
+    
+    def get_apprentissage_associe(self):
+        return session.query(Apprentissage).filter_by(num_apprentissage=self.num_apprentissage).first()
 
     def get_num_apprentissage(self):
         return self.num_apprentissage

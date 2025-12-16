@@ -1,77 +1,123 @@
+import pytest
 from EvalO.model.evaluation import Evaluation
 from EvalO.model.recevoir import Recevoir
+from EvalO.model.ressource import Ressource
+from EvalO.model.competence import Competence
+from EvalO.model.posseder import Posseder
+from EvalO.app import db
 
-def test_moyenne_evaluation():
-    # --- Création d'une évaluation ---
-    eval1 = Evaluation("DS1", "Description DS1", "2025-11-05", 1, False, 0)
 
-    # --- Création des "recevoir" avec des notes ---
-    r1 = Recevoir(id_etudiant=1, num_evaluation=1, note_finale=12.0)
-    r2 = Recevoir(id_etudiant=2, num_evaluation=1, note_finale=15.0)
-    r3 = Recevoir(id_etudiant=3, num_evaluation=1, note_finale=18.0)
+@pytest.fixture(scope="function")
+def testapp():
+    from flask import Flask
+    app = Flask(__name__)
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+        yield app
+        db.session.remove()
+        db.drop_all()
 
-    # --- Liaison manuelle à l'évaluation ---
-    eval1.relation_recevoir = [r1, r2, r3]
 
-    # --- Calcul de la moyenne ---
-    moyenne = eval1.moyenne_evaluation()
+def test_moyenne_min_max_evaluation(testapp):
+    with testapp.app_context():
+        eval1 = Evaluation("DS1", "Description DS1", "2025-11-05", 1, False, 0)
+        eval2 = Evaluation("DS2", "Description DS2", "2025-12-05", 1, False, 0)
 
-    # --- Vérifications ---
-    assert moyenne == (12.0 + 15.0 + 18.0) / 3
-    assert moyenne == 15.0
+        r1 = Recevoir(id_etudiant=1, num_evaluation=1, note_finale=12.0)
+        r2 = Recevoir(id_etudiant=2, num_evaluation=1, note_finale=15.0)
+        r3 = Recevoir(id_etudiant=3, num_evaluation=1, note_finale=18.0)
 
-    # --- Cas d'une évaluation sans notes ---
-    eval2 = Evaluation("DS2", "Description DS2", "2025-11-05", 1, False, 0)
-    eval2.relation_recevoir = []
+        r21 = Recevoir(id_etudiant=1, num_evaluation=2, note_finale=20.0)
+        r22 = Recevoir(id_etudiant=2, num_evaluation=2, note_finale=13.0)
+        r23 = Recevoir(id_etudiant=3, num_evaluation=2, note_finale=1.0)
 
-    assert eval2.moyenne_evaluation() is None
+        eval1.relation_recevoir = [r1, r2, r3]
+        eval2.relation_recevoir = [r21, r22, r23]
 
-def test_min_evaluation():
-    # --- Création d'une évaluation ---
-    eval1 = Evaluation("DS1", "Description DS1", "2025-11-05", 1, False, 0)
+        assert eval1.moyenne_evaluation() == 15.0
+        assert eval2.moyenne_evaluation() == (20 + 13 + 1) / 3
 
-    # --- Création des "recevoir" avec des notes ---
-    r11 = Recevoir(id_etudiant=1, num_evaluation=1, note_finale=12.0)
-    r12 = Recevoir(id_etudiant=2, num_evaluation=1, note_finale=15.0)
-    r13 = Recevoir(id_etudiant=3, num_evaluation=1, note_finale=18.0)
+        assert eval1.min_promo() == 12.0
+        assert eval1.max_promo() == 18.0
+        assert eval2.min_promo() == 1.0
+        assert eval2.max_promo() == 20.0
 
-    # --- Liaison manuelle à l'évaluation ---
-    eval1.relation_recevoir = [r11, r12, r13]
+        eval3 = Evaluation("DS3", "Desc", "2025-12-01", 1, False, 0)
+        eval3.relation_recevoir = []
+        assert eval3.moyenne_evaluation() is None
+        assert eval3.min_promo() is None
+        assert eval3.max_promo() is None
 
-    eval2 = Evaluation("DS2", "Description DS2", "2025-12-05", 1, False, 0)
 
-    # --- Création des "recevoir" avec des notes ---
-    r21 = Recevoir(id_etudiant=1, num_evaluation=2, note_finale=20.0)
-    r22 = Recevoir(id_etudiant=2, num_evaluation=2, note_finale=13.0)
-    r23 = Recevoir(id_etudiant=3, num_evaluation=2, note_finale=1.0)
+def test_est_sae_et_en_groupe(testapp):
+    with testapp.app_context():
+        class RessourceMock:
+            def est_sae(self): return True
+            def est_en_groupe(self): return False
 
-    # --- Liaison manuelle à l'évaluation ---
-    eval2.relation_recevoir = [r21, r22, r23]
+        eval1 = Evaluation("DS1", "Desc", "2025-11-05", 1, False, 1)
+        eval1.get_ressource = lambda: RessourceMock()
+        assert eval1.est_sae() is True
+        assert eval1.est_en_groupe() is False
 
-    assert eval1.min_promo()==12.
-    assert eval2.min_promo()==1.
 
-def test_max_evaluation():
-    # --- Création d'une évaluation ---
-    eval1 = Evaluation("DS1", "Description DS1", "2025-11-05", 1, False, 0)
+def test_get_coef_note_etudiant(testapp):
+    with testapp.app_context():
+        eval1 = Evaluation("DS1", "Desc", "2025-11-05", 2, False, 0)
+        assert eval1.get_coef() == 2
 
-    # --- Création des "recevoir" avec des notes ---
-    r11 = Recevoir(id_etudiant=1, num_evaluation=1, note_finale=12.0)
-    r12 = Recevoir(id_etudiant=2, num_evaluation=1, note_finale=15.0)
-    r13 = Recevoir(id_etudiant=3, num_evaluation=1, note_finale=18.0)
+        r1 = Recevoir(id_etudiant=1, num_evaluation=1, note_finale=14.0)
+        eval1.num_evaluation = 1
 
-    # --- Liaison manuelle à l'évaluation ---
-    eval1.relation_recevoir = [r11, r12, r13]
+        # Mock SQLAlchemy query
+        class QueryMock:
+            def filter_by(self, **kwargs):
+                class FirstMock:
+                    def first(self_inner):
+                        if kwargs.get('id_etudiant') == 1 and kwargs.get('num_evaluation') == 1:
+                            return r1
+                        return None
+                return FirstMock()
+        Recevoir.query = QueryMock()
+        assert eval1.note_etudiant(1) == 14.0
+        assert eval1.note_etudiant(999) is None
 
-    eval2 = Evaluation("DS2", "Description DS2", "2025-12-05", 1, False, 0)
 
-    # --- Création des "recevoir" avec des notes ---
-    r21 = Recevoir(id_etudiant=1, num_evaluation=2, note_finale=20.0)
-    r22 = Recevoir(id_etudiant=2, num_evaluation=2, note_finale=13.0)
-    r23 = Recevoir(id_etudiant=3, num_evaluation=2, note_finale=1.0)
+def test_competences_evaluation(testapp):
+    with testapp.app_context():
+        comp1 = Competence("Comp1"); comp1.num_competence = 1
+        comp2 = Competence("Comp2"); comp2.num_competence = 2
+        poss1 = Posseder(id_ressource=1, num_competence=1)
+        poss2 = Posseder(id_ressource=1, num_competence=2)
 
-    # --- Liaison manuelle à l'évaluation ---
-    eval2.relation_recevoir = [r21, r22, r23]
+        db.session.add_all([comp1, comp2, poss1, poss2])
+        db.session.commit()
 
-    assert eval1.max_promo() == 18.
-    assert eval2.max_promo() == 20.
+        eval1 = Evaluation("DS1", "Desc", "2025-11-05", 1, False, 1)
+
+        # Mock filter_by avec .all()
+        class QueryMock:
+            def filter_by(self, **kwargs):
+                class AllMock:
+                    def all(self_inner):
+                        if kwargs.get('id_ressource') == 1:
+                            return [poss1, poss2]
+                        return []
+                return AllMock()
+        Posseder.query = QueryMock()
+
+        # Mock db.session.get
+        db.session.get = lambda model, key: comp1 if key == 1 else comp2 if key == 2 else None
+
+        comps = eval1.competences_evaluation()
+        assert comp1 in comps
+        assert comp2 in comps
+
+
+def test_ecart_type_evaluation_coverage(testapp):
+    with testapp.app_context():
+        eval1 = Evaluation("DS1", "Desc", "2025-11-05", 1, False, 0)
+        assert eval1.ecart_type_evaluation() is None

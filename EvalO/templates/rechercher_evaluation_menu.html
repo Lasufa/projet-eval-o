@@ -33,7 +33,12 @@
             <tr>
                 <td>{{e.nom_evaluation}}</td>
                 <td>{{e.coef_evaluation}}</td>
-                <td><a href="{{url_for('update_evaluation', promo_cible=promo_cible, id_evaluation=e.num_evaluation)}}" class="btn btn-violet">editer</a> 
+                <td>
+                    {% if e.get_ressource().est_sae %}
+                    <a href="{{url_for('put_in_cache_sae', promo_cible=promo_cible, num_evaluation=e.num_evaluation)}}" class="btn btn-violet">editer</a> 
+                    {% else %}
+                    <a href="{{url_for('update_evaluation', promo_cible=promo_cible, id_evaluation=e.num_evaluation)}}" class="btn btn-violet">editer</a> 
+                    {% endif %}
                     <a href="{{url_for('delete_evaluation', promo_cible=promo_cible, id_evaluation=e.num_evaluation)}}" class="btn btn-danger">supprimer</a>
                 </td>
             </tr>

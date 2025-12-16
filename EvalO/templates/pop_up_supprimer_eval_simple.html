@@ -7,7 +7,7 @@
 <div class="popup">
     <h1>Voulez vous vraiment supprimer {{ eval.nom_evaluation }}</h1>
 
-    <div class="btn">
+    <div class="c-btn">
         <a class="btn" href="{{url_for('erase_evaluation', promo_cible=promo_cible, id_evaluation=eval.num_evaluation)}}">oui</a>
         <a class="btn-danger" href="{{url_for('rechercher_evaluation', promo_cible=promo_cible)}}">non</a>
     </div>

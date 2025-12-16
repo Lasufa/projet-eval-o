@@ -5,7 +5,7 @@ from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
-#from EvalO.model.recevoir import Recevoir
+from EvalO.model.recevoir import Recevoir
 
 
 class Evaluation(db.Model):
@@ -29,13 +29,15 @@ class Evaluation(db.Model):
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
     def __init__(self, nom_evaluation: str, description_evaluation: str, date_creation: str,
-                 coef_evaluation: int, git_demande: bool, id_ressource: int):
+                 coef_evaluation: int, git_demande: bool, id_ressource: int, num_evaluation: int = None):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
         self.date_creation = date_creation
         self.coef_evaluation = coef_evaluation
         self.git_demande = git_demande
         self.id_ressource = id_ressource
+        if num_evaluation is not None:
+            self.num_evaluation = num_evaluation
 
     def __repr__(self) -> str:
         return f"<Evaluation ({self.num_evaluation}) {self.nom_evaluation}>"

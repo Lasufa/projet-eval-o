@@ -16,6 +16,9 @@ class ObtenirBonusGroupe(db.Model):
         self.id_bonus = id_bonus
         self.note_bonus_groupe = note_bonus_groupe
 
+    def get_id_groupe(self) -> int:
+        return self.id_groupe
+
     def get_note_bonus_groupe(self) -> float:
         return self.note_bonus_groupe
 

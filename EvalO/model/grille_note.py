@@ -1,3 +1,4 @@
+from EvalO.app import db
 from EvalO.model.grille import Grille
 from EvalO.model.apprentissage import Apprentissage
 from EvalO.model.competence import Competence
@@ -35,10 +36,12 @@ class GrilleNote(Grille):
                 notes_critere_groupe = NoteCritere(id_groupe, obtention_critere_groupe.get_note_critere_groupe())
 
                 for id_etudiant in obtention_critere_groupe.get_groupe_in_list(id_groupe).get_id_etudiants():
-                    notes_critere_groupe.put_note_etudiant(
-                        id_etudiant,
-                        ObtenirCritere.query.get((id_etudiant, critere.get_id_critere())).get_note_critere_etudiant()
-                    )
+                    obt_etudiant = db.session.get(ObtenirCritere, (id_etudiant, critere.get_id_critere()))
+                    if obt_etudiant:
+                        notes_critere_groupe.put_note_etudiant(
+                            id_etudiant,
+                            obt_etudiant.get_note_critere_etudiant()
+                        )
                 self.put(competences, apprentissages, critere, notes_critere_groupe)
                 return None
 

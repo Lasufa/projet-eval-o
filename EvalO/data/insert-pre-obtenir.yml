@@ -3,13 +3,29 @@ COMPETENCE:
   - nomCompetence: "Gestion de projet"
   - nomCompetence: "Communication"
 
+
 APPRENTISSAGE:
-  - descriptionApprentissage: "AC1.01 Utiliser un framework web moderne"
+  - numApprentissage: "AC1.01"
+    descriptionApprentissage: "Utiliser un framework web moderne"
     numCompetence: 1
-  - descriptionApprentissage: "AC2.03 Collaborer sur un projet en équipe"
-    numCompetence: 2
-  - descriptionApprentissage: "AC3.11 Présenter un projet à l’oral"
+  - numApprentissage: "AC1.02"
+    descriptionApprentissage: "Collaborer sur un projet en équipe"
+    numCompetence: 1
+  - numApprentissage: "AC1.03"
+    descriptionApprentissage: "Présenter un projet à l’oral"
     numCompetence: 3
+  - numApprentissage: "AC1.04"
+    descriptionApprentissage: "Mettre en place des tests unitaires"
+    numCompetence: 1
+  - numApprentissage: "AC1.05"
+    descriptionApprentissage: "Gérer un backlog produit"
+    numCompetence: 2
+  - numApprentissage: "AC1.06"
+    descriptionApprentissage: "Modéliser une base de données relationnelle"
+    numCompetence: 5
+  - numApprentissage: "AC1.07"
+    descriptionApprentissage: "Appliquer les bonnes pratiques de sécurité web"
+    numCompetence: 4
 
 RESSOURCE:
   - nomRessource: "R3.01 Dev Web"
