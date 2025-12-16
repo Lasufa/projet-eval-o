@@ -3,7 +3,7 @@ from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from EvalO.model.evaluation import Evaluation
+#from EvalO.model.evaluation import Evaluation
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
 
