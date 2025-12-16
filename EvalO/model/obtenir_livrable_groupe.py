@@ -4,6 +4,9 @@ from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirLivrableGroupe(db.Model):
+
+    __tablename__ = "OBTENIR_LIVRABLE_GROUPE"
+
     id_groupe = db.Column(db.Integer, ForeignKey("GROUPE.id_groupe"), primary_key=True)
     id_livrable = db.Column(db.Integer, db.ForeignKey("LIVRABLE.id_livrable"), primary_key=True)
     note_livrable_groupe = db.Column(db.Float)

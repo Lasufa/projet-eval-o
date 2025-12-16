@@ -131,12 +131,7 @@ def creer_groupe(id_etudiant, id_evaluation):
 @app.route("/etudiant/<int:id_etudiant>/eraser-groupe/<int:id_evaluation>/", methods=["POST"])
 def eraser_groupe(id_etudiant, id_evaluation):
     lien = (
-        db.session.query(Appartenir)
-        .join(Groupe)
-        .filter(Appartenir.id_etudiant == id_etudiant)
-        .filter(Groupe.num_evaluation == id_evaluation)
-        .first()
-    )
+        db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant).filter(Groupe.num_evaluation == id_evaluation).first())
 
     if lien is None:
         flash("Vous n'appartenez à aucun groupe pour cette évaluation.", "warning")
@@ -145,12 +140,10 @@ def eraser_groupe(id_etudiant, id_evaluation):
     groupe = lien.relation_groupe
     db.session.delete(lien)
     db.session.flush()
-    db.session.commit()
     nb_membres = db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count()
     if nb_membres == 0:
-        db.session.delete(groupe)
-        db.session.commit()
-
+        db.session.delete(groupe) 
+    db.session.commit()
     return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")

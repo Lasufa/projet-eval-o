@@ -4,6 +4,9 @@ from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirCritere(db.Model):
+
+    __tablename__ = "OBTENIR_CRITERE"
+
     id_etudiant = db.Column(db.Integer, ForeignKey("ETUDIANT.id_etudiant"), primary_key=True)
     num_evaluation = db.Column(db.Integer, ForeignKey("CRITERE.num_evaluation"), primary_key=True)
     id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere"), primary_key=True)

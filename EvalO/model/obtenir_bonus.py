@@ -4,6 +4,9 @@ from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirBonus(db.Model):
+
+    __tablename__ = "OBTENIR_BONUS"
+
     id_etudiant = db.Column(db.Integer, ForeignKey("ETUDIANT.id_etudiant"), primary_key=True)
     note_bonus_etudiant = db.Column(db.Float)
     id_bonus = db.Column(db.Integer, ForeignKey("BONUS.id_bonus"), primary_key=True)
