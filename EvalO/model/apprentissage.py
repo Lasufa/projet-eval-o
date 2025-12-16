@@ -1,4 +1,4 @@
-from ..app import db
+from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
@@ -33,3 +33,11 @@ class Apprentissage(db.Model):
 
     def get_num_apprentissage(self):
         return self.num_apprentissage
+
+    @classmethod
+    def liste_acs(cls) -> list:
+        les_acs = session.query(cls).all()
+        liste_des_acs = []
+        for ac in les_acs:
+            liste_des_acs.append((ac.num_apprentissage, ac.desc_apprentissage))
+        return liste_des_acs

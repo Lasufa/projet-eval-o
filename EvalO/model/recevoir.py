@@ -43,5 +43,5 @@ class Recevoir(db.Model):
         return self.relation_evaluation
     
 
-    def get_etudiant(self, id_etudiant):
+    def get_etudiant_object(self, id_etudiant):
         return session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()

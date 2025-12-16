@@ -1,4 +1,5 @@
-from ..app import db
+from ..app import db, session
+from sqlalchemy import and_
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
@@ -44,3 +45,21 @@ class Ressource(db.Model):
         for possede_competence in self.relation_posseder:
             competences.append(possede_competence.get_relation_competence())
         return competences
+
+    @classmethod
+    def liste_ressource(cls, promo_cible: int) -> list:
+        les_ressources = session.query(cls).filter(and_(cls.promo_cible == promo_cible, cls.est_sae == False)).all()
+        liste_des_ressources = []
+        for res in les_ressources:
+            liste_des_ressources.append((res.id_ressource, res.nom_ressource))
+        return liste_des_ressources
+
+    @classmethod
+    def liste_ressource_sae(cls, promo_cible: int) -> list:
+        les_ressources = session.query(cls).filter(
+            and_(cls.promo_cible == promo_cible, cls.est_sae == True)).all()
+        liste_des_ressources = []
+        for res in les_ressources:
+            liste_des_ressources.append((res.id_ressource,
+                                         res.nom_ressource + " (en groupe)" if res.est_en_groupe else res.nom_ressource + " (individuel)"))
+        return liste_des_ressources

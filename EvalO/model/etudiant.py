@@ -2,7 +2,7 @@ from __future__ import annotations
 from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from sqlalchemy import or_
 #from EvalO.model.evaluation import Evaluation
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
@@ -142,3 +142,26 @@ class Etudiant(db.Model):
             if id_e == self.id_etudiant:
                 return i
         return None
+
+    @classmethod
+    def liste_etudiant(cls, promo_cible: int, etudiants_a_retirer) -> list:
+        """_summary_
+
+        Args:
+            promo_cible (int): _description_
+            etudiants_a_retirer (_type_): _description_
+
+        Returns:
+            list: revoie la liste des etudiants de la promo cible n'appartenant pas a id_etudiants
+        """
+        lesEtudiants = session.query(cls).filter(or_(cls.annee_but == promo_cible)).all()
+        liste = []
+        for etu in lesEtudiants:
+            if etu not in etudiants_a_retirer:
+                liste.append((etu.id_etudiant, etu.nom_etudiant + " " + etu.prenom_etudiant))
+        return liste
+
+    @classmethod
+    def get_etudiant(cls, id_etudiant):
+        etudiant = session.query(cls).filter_by(id_etudiant=id_etudiant).first()
+        return etudiant.nom_etudiant + " " + etudiant.prenom_etudiant

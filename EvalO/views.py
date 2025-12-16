@@ -1,7 +1,6 @@
 from .app import app, session, db, cache
 from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluationForm
 from EvalO.model import *
-from EvalO.tools import *
 
 from flask import render_template, request, redirect, url_for, flash
 
@@ -201,7 +200,7 @@ def dernieres_notes(id_etudiant):
         ressource = e.get_ressource()
         if ressource.promo_cible == etudiant.annee_but:
             list_evals_bonne_annee.append(e)
-    evaluations = [e for e in list_evals_bonne_annee if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    evaluations = [e for e in list_evals_bonne_annee if e.str_to_date() > datetime.now().date() - relativedelta(year=1)]
     non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
     sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
     return render_template("dernieres_notes.html", eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
@@ -216,7 +215,7 @@ def pop_up_statistiques(id_etudiant, id_evaluation):
         if ressource.promo_cible == etudiant.annee_but:
             list_evals_bonne_annee.append(e)
     evaluations = [e for e in list_evals_bonne_annee if
-                   str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+                   e.str_to_date() > datetime.now().date() - relativedelta(year=1)]
     non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
     sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
 
@@ -342,7 +341,7 @@ def creer_sae_menu(promo_cible, key_evaluation):
     else:
         evaluation = cache.get(key_evaluation)
     print(evaluation)
-    is_new = sae_is_new()
+    is_new = Evaluation.sae_is_new()
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
                                   coef_sae=evaluation.coef_evaluation,
                                   combo_box_ressource=evaluation.ressource,
@@ -359,7 +358,7 @@ def creer_sae_menu(promo_cible, key_evaluation):
 
 @app.route("/professeur/creer-sae/redirect/retour/<int:promo_cible>/")
 def retour_creer_sae(promo_cible):
-    if sae_is_new():
+    if Evaluation.sae_is_new():
         return redirect(url_for('main_professeur'))
     else:
         cache.delete('new_sae')
@@ -371,7 +370,7 @@ def put_in_cache_sae(promo_cible, num_evaluation):
     if not evaluation:
         flash("Évaluation introuvable.", "danger")
         return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))  
-    key_evaluation = set_key_eval_in_cache(evaluation)
+    key_evaluation = evaluation.set_key_eval_in_cache()
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 

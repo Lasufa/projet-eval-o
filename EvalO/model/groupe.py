@@ -1,4 +1,4 @@
-from ..app import db
+from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
@@ -47,3 +47,11 @@ class Groupe(db.Model):
 
     def __repr__(self) -> str:
         return '<Groupe %s %s %s %s>' % (self.nom_groupe, self.note_groupe, self.nb_etu_max_groupe, self.num_evaluation)
+
+    @classmethod
+    def liste_groupe(cls, num_evaluation: int) -> list:
+        les_groupes = session.query(cls).filter(cls.num_evaluation == num_evaluation).all()
+        liste_des_groupes = []
+        for grp in les_groupes:
+            liste_des_groupes.append((grp.id_groupe, grp.nom_groupe))
+        return liste_des_groupes

@@ -1,11 +1,12 @@
 from __future__ import annotations
-from ..app import db, session
+from ..app import db, session, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
 from EvalO.model.recevoir import Recevoir
+from datetime import datetime
 
 
 class Evaluation(db.Model):
@@ -109,3 +110,16 @@ class Evaluation(db.Model):
 
     def get_relation_ressource(self):
         return self.relation_ressource
+
+    def str_to_date(self) -> datetime:
+        return datetime.strptime(str(self.date_creation), "%Y-%m-%d")
+
+    def set_key_eval_in_cache(self):
+        key_evaluation = 'new_sae'
+        cache.set(key_evaluation, self, timeout=3000)
+        return key_evaluation
+
+    @classmethod
+    def sae_is_new(cls):
+        all_evals_ids = [e.num_evaluation for e in session.query(cls).all()]
+        return not cache.get('new_sae').num_evaluation in all_evals_ids

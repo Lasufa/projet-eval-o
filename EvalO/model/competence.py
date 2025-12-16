@@ -1,4 +1,4 @@
-from ..app import db
+from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
@@ -31,3 +31,11 @@ class Competence(db.Model):
             if res is not None:
                 ressources.append(res)
         return ressources
+
+    @classmethod
+    def liste_competences(cls) -> list:
+        les_competences = session.query(cls).all()
+        liste_des_competences = []
+        for comp in les_competences:
+            liste_des_competences.append((comp.num_competence, comp.nom_competence))
+        return liste_des_competences
