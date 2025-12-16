@@ -6,20 +6,12 @@ from sqlalchemy.orm import Session
 from EvalO.model.apprentissage import Apprentissage
 from EvalO.model.competence import Competence
 
-
-def autoincrement_critere():
-    session = Session(db.engine)
-    for i in range(1, 1000):
-        critere = session.query(Critere).filter_by(id_critere=i).first()
-        if not critere:
-            return i
-
 class Critere(db.Model):
 
-    tablename__ = 'critere'
+    __tablename__ = 'critere'
 
     id_critere = db.Column(db.Integer, primary_key=True)
-    nom_critere = db.Column(db.String(30))
+    nom_critere = db.Column(db.String(100))
     bareme_critere = db.Column(db.Double)
     critere_individuel = db.Column(db.Boolean)
     num_apprentissage = db.Column(db.String(10), ForeignKey('apprentissage.num_apprentissage'))
@@ -27,11 +19,11 @@ class Critere(db.Model):
 
     relation_apprentissage = relationship("Apprentissage", back_populates="relation_critere")
     relation_evaluation = relationship("Evaluation", back_populates="relation_critere")
-    relation_obtenir_critere = relationship("ObtenirCritere", back_populates="relation_critere")
-    relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_critere")
+    relation_obtenir_critere = relationship("ObtenirCritere", back_populates="relation_critere", foreign_keys="[ObtenirCritere.id_critere]")
+    relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_critere", foreign_keys="[ObtenirCritereGroupe.id_critere]")
 
-    def __init__(self, nom_critere: str, bareme_critere: float, critere_individuel: str, num_apprentissage: str, num_evaluation: int) -> None :
-        self.id_critere = autoincrement_critere()
+    def __init__(self, id_critere: int, nom_critere: str, bareme_critere: float, critere_individuel: str, num_apprentissage: str, num_evaluation: int) -> None :
+        self.id_critere = id_critere
         self.nom_critere = nom_critere
         self.bareme_critere = bareme_critere
         self.critere_individuel = critere_individuel

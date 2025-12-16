@@ -6,17 +6,19 @@ from EvalO.model.groupe import Groupe
 
 class ObtenirCritereGroupe(db.Model):
     id_groupe = db.Column(db.Integer, ForeignKey("groupe.id_groupe"), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey("critere.num_evaluation"), primary_key=True)
     id_critere = db.Column(db.Integer, ForeignKey("critere.id_critere"), primary_key=True)
     note_critere_groupe = db.Column(db.Integer)
 
     relation_groupe = relationship("Groupe", back_populates="relation_obtenir_critere_groupe")
-    relation_critere = relationship("Critere", back_populates="relation_obtenir_critere_groupe")
+    relation_critere = relationship("Critere", back_populates="relation_obtenir_critere_groupe", foreign_keys=[id_critere])
 
-    def __init__(self, id_groupe : int, id_critere : int, note_critere_groupe : float):
+    def __init__(self, id_groupe : int, id_critere : int, note_critere_groupe : float, num_evaluation: int):
         self.note_critere_groupe = note_critere_groupe
         self.id_groupe = id_groupe
         self.id_critere = id_critere
         self.note_critere_groupe = note_critere_groupe
+        self.num_evaluation = num_evaluation
 
     def __repr__(self) -> str:
         return "<Note Groupe %d>" % self.id_groupe

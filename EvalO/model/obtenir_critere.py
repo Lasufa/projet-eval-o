@@ -5,16 +5,18 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirCritere(db.Model):
     id_etudiant = db.Column(db.Integer, ForeignKey("etudiant.id_etudiant"), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey("critere.num_evaluation"), primary_key=True)
     id_critere = db.Column(db.Integer, ForeignKey("critere.id_critere"), primary_key=True)
     note_critere_etudiant = db.Column(db.Integer)
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_critere")
-    relation_critere = relationship("Critere", back_populates="relation_obtenir_critere")
+    relation_critere = relationship("Critere", back_populates="relation_obtenir_critere", foreign_keys=[id_critere])
 
-    def __init__(self, id_etudiant : int, id_critere : int, note_critere_etudiant : float):
+    def __init__(self, id_etudiant : int, id_critere : int, note_critere_etudiant : float, num_evaluation: int):
         self.id_etudiant = id_etudiant
         self.id_critere = id_critere
         self.note_critere_etudiant = note_critere_etudiant
+        self.num_evaluation = num_evaluation
 
     def __repr__(self) -> str:
         return "<Note Etudiant %d>" % self.id_etudiant

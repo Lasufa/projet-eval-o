@@ -14,16 +14,16 @@ class Apprentissage(db.Model):
     relation_competence = relationship("Competence", back_populates="relation_apprentissage")
     relation_critere = relationship("Critere", back_populates="relation_apprentissage")
 
-    def __init__(self, num_apprentissage : str , desc_apprentissage: str, num_competence : int):
+    def __init__(self, num_apprentissage: str, desc_apprentissage: str, num_competence : int):
         self.num_apprentissage = num_apprentissage
         self.desc_apprentissage = desc_apprentissage
         self.num_competence = num_competence
 
     def ajouter_critere(self, critere) -> None:
-        self.criteres.append(critere)
+        self.relation_critere.append(critere)
 
     def retirer_critere(self, index: int) -> None:
-        self.criteres.pop(index)
+        self.relation_critere.pop(index)
 
     def __repr__(self) -> str:
         return "<Apprentissage (%s) %s>" % (self.num_apprentissage, self.desc_apprentissage)

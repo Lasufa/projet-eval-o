@@ -62,6 +62,7 @@ def loaddb(filename):
             case 'LIVRABLE':
                 for row in rows:
                     livr = Livrable(
+                        id_livrable=row['idLivrable'],
                         description_livrable=row['descriptionLivrable'],
                         bareme_livrable=row['baremeLivrable'],
                         num_evaluation=row['numEvaluation']
@@ -98,6 +99,7 @@ def loaddb(filename):
             case 'BONUS':
                 for row in rows:
                     bon = Bonus(
+                        id_bonus=row['idBonus'],
                         description_bonus=row['descriptionBonus'],
                         bareme_bonus=row['baremeBonus'],
                         num_evaluation=row['numEvaluation']
@@ -144,6 +146,7 @@ def loaddb(filename):
             case 'CRITERE':
                 for row in rows:
                     crit = Critere(
+                        id_critere=row['idCritere'],
                         nom_critere=row['nomCritere'],
                         bareme_critere=row['baremeCritere'],
                         critere_individuel=row['critereIndividuel'],
@@ -167,7 +170,8 @@ def loaddb(filename):
                     obtc = ObtenirCritere(
                         id_etudiant=row['idEtudiant'],
                         id_critere=row['idCritere'],
-                        note_critere_etudiant=row['noteCritere']
+                        note_critere_etudiant=row['noteCritere'],
+                        num_evaluation=row['numEvaluation']
                     )
                     db.session.add(obtc)
                     db.session.commit()
@@ -203,7 +207,8 @@ def loaddb(filename):
                     obtcg = ObtenirCritereGroupe(
                         id_groupe=row['idGroupe'],
                         id_critere=row['idCritere'],
-                        note_critere_groupe=row['noteCritereGroupe']
+                        note_critere_groupe=row['noteCritereGroupe'],
+                        num_evaluation=row['numEvaluation']
                     )
                     db.session.add(obtcg)
                     db.session.commit()

@@ -5,15 +5,6 @@ from EvalO.model.apprentissage import Apprentissage
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from sqlalchemy.orm import Session
 
-
-def autoincrement_livrable():
-    session = Session(db.engine)
-    for i in range(1000):
-        livrable = session.query(Livrable).filter_by(id_livrable=i).first()
-        if not livrable:
-            return i
-
-
 class Livrable(db.Model):
 
     __tablename__ = 'livrable'
@@ -32,8 +23,8 @@ class Livrable(db.Model):
 
 
 
-    def __init__(self, description_livrable: str, bareme_livrable: float, num_evaluation: int, livrable_individuel: bool=None) -> None:
-        self.id_livrable = autoincrement_livrable()
+    def __init__(self, id_livrable: int, description_livrable: str, bareme_livrable: float, num_evaluation: int) -> None:
+        self.id_livrable = id_livrable
         self.description_livrable = description_livrable
         self.bareme_livrable = bareme_livrable
         self.num_evaluation = num_evaluation

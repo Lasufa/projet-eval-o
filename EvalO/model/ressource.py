@@ -8,7 +8,7 @@ class Ressource(db.Model):
     __tablename__ = 'ressource'
 
     id_ressource = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    nom_ressource = db.Column(db.String(30))
+    nom_ressource = db.Column(db.String(100))
     promo_cible = db.Column(db.Integer)
     est_sae = db.Column(db.Boolean)
     est_en_groupe = db.Column(db.Boolean)
