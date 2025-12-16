@@ -7,7 +7,7 @@ from EvalO.model.ressource import Ressource
 
 class Competence(db.Model):
 
-    __tablename__ = 'competence'
+    __tablename__ = 'COMPETENCE'
 
     num_competence = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_competence = db.Column(db.String(30))

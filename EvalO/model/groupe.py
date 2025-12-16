@@ -7,14 +7,14 @@ from EvalO.model.appartenir import Appartenir
 
 class Groupe(db.Model):
 
-    __tablename__ = 'groupe'
+    __tablename__ = 'GROUPE'
 
     id_groupe = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_groupe = db.Column(db.String(30))
     note_groupe = db.Column(db.Float, default=None)
     nb_etu_max_groupe = db.Column(db.Integer, default=3)
     lien_git = db.Column(db.String(100), default=None)
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'))
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'))
 
     relation_appartenir = relationship("Appartenir", back_populates="relation_groupe")
     relation_evaluation = relationship("Evaluation", back_populates="relation_groupe")

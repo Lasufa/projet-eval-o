@@ -6,12 +6,12 @@ from sqlalchemy.orm import Session
 
 class Bonus(db.Model):
 
-    __tablename__ = 'bonus'
+    __tablename__ = 'BONUS'
 
     id_bonus = db.Column(db.Integer, primary_key=True)
     description_bonus = db.Column(db.String(100))
     bareme_bonus = db.Column(db.Float)
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     bonus_individuel = db.Column(db.Boolean)
 
     relation_evaluation = relationship("Evaluation", back_populates="relation_bonus")

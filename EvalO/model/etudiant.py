@@ -10,7 +10,7 @@ from EvalO.model.competence import Competence
 
 class Etudiant(db.Model):
 
-    __tablename__ = 'etudiant'
+    __tablename__ = 'ETUDIANT'
 
     id_etudiant = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_etudiant = db.Column(db.String(30))

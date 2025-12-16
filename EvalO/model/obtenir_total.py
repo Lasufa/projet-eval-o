@@ -7,10 +7,10 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirTotal(db.Model):
 
-    __tablename__ = 'obtenir_total'
+    __tablename__ = 'OBTENIR_TOTAL'
 
-    id_etudiant = db.Column(db.Integer, ForeignKey('etudiant.id_etudiant'), primary_key=True)
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+    id_etudiant = db.Column(db.Integer, ForeignKey('ETUDIANT.id_etudiant'), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     note_etu = db.Column(db.Float, default=None)
     note_auto_eval = db.Column(db.Float, default=None)
 
