@@ -341,10 +341,6 @@ def creer_sae_menu(promo_cible, key_evaluation):
         cache.set(key_evaluation, evaluation, timeout=3000)
     else:
         evaluation = cache.get(key_evaluation)
-    print(evaluation)
-    print(evaluation.relation_critere)
-    print(evaluation.relation_livrables)
-    print(evaluation.relation_bonus)
     is_new = sae_is_new()
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
                                   coef_sae=evaluation.coef_evaluation,
@@ -529,29 +525,55 @@ def inserer_sae(promo_cible, key_evaluation):
     if cached_evaluation.num_evaluation in allevalnum:
         try:
 
-            existing_eval = session.query(Evaluation).filter_by(num_evaluation=cached_evaluation.num_evaluation).first()
+            existing_eval = session.query(Evaluation).filter_by(
+                num_evaluation=cached_evaluation.num_evaluation
+            ).first()
 
-            cached_evaluation_id_crit = {c.id_critere for c in cached_evaluation.relation_critere}
+            session.commit()
 
-            cached_evaluation_id_livr = {l.id_livrable for l in cached_evaluation.relation_livrables}
-
-            cached_evaluation_id_bonus = {b.id_bonus for b in cached_evaluation.relation_bonus}
+            existing_crit_ids = {c.id_critere for c in existing_eval.relation_critere}
+            cached_crit_ids = {c.id_critere for c in cached_evaluation.relation_critere}
 
             for critere in existing_eval.relation_critere:
-                if critere.id_critere not in cached_evaluation_id_crit:
+                if critere.id_critere not in cached_crit_ids:
                     session.delete(critere)
-            for livrable in existing_eval.relation_livrables:
-                if livrable.id_livrable not in cached_evaluation_id_livr:
-                    session.delete(livrable)
-            for bonus in existing_eval.relation_bonus:
-                if bonus.id_bonus not in cached_evaluation_id_bonus:
-                    session.delete(bonus)
-            
-            session.flush()
+                    session.commit()
 
-            session.merge(cached_evaluation)
+            for critere in cached_evaluation.relation_critere:
+                if critere.id_critere not in existing_crit_ids:
+                    existing_eval.relation_critere.append(critere)
+                    session.commit()
+
+
+            existing_livr_ids = {l.id_livrable for l in existing_eval.relation_livrables}
+            cached_livr_ids = {l.id_livrable for l in cached_evaluation.relation_livrables}
+
+            for livrable in existing_eval.relation_livrables:
+                if livrable.id_livrable not in cached_livr_ids:
+                    session.delete(livrable)
+                    session.commit()
+
+            for livrable in cached_evaluation.relation_livrables:
+                if livrable.id_livrable not in existing_livr_ids:
+                    existing_eval.relation_livrables.append(livrable)
+                    session.commit()
             
+
+            existing_bonus_ids = {b.id_bonus for b in existing_eval.relation_bonus}
+            cached_bonus_ids = {b.id_bonus for b in cached_evaluation.relation_bonus}
+
+            for bonus in existing_eval.relation_bonus:
+                if bonus.id_bonus not in cached_bonus_ids:
+                    session.delete(bonus)
+                    session.commit()
+
+            for bonus in cached_evaluation.relation_bonus:
+                if bonus.id_bonus not in existing_bonus_ids:
+                    existing_eval.relation_bonus.append(bonus)
+                    session.commit()
+
             session.commit()
+
             flash("modifiction effective.", "success")
         except Exception as e:
             db.session.rollback()
