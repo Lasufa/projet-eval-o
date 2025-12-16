@@ -67,6 +67,7 @@ create or replace table BONUS(
     num_evaluation int,
     description_bonus varchar(100) default '',
     bareme_bonus decimal(4, 2) default 0 check (bareme_bonus between 0 and 20),
+    bonus_individuel boolean default false,
     primary key(id_bonus, num_evaluation)
 );
 
@@ -75,6 +76,7 @@ create or replace table LIVRABLE(
     num_evaluation int,
     description_livrable varchar(100),
     bareme_livrable decimal(4, 2) default 0 check (bareme_livrable between 0 and 20),
+    livrable_individuel boolean default false,
     primary key(id_livrable, num_evaluation)
 );
 
