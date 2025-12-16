@@ -4,8 +4,48 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/popup.css') }}">
 
 <div class="popup">
-
-
+    <table  class="table table-striped table-bordered table-hover">
+        <thead>
+            <td>Competence</td>
+            <td>Apprentissage</td>
+            <td>Critere</td>
+            <td>Groupe</td>
+            <td>Individuel</td>
+        </thead>
+        <tbody>
+            {% for competence in grille_info %}
+                {% for apprentissage in grille_info[competence] %}
+                    {% for critere in grille_info[competence][apprentissage] %}
+                    <tr>
+                        <td>{{ competence }}</td>
+                        <td>{{ apprentissage }}</td>
+                        <td>{{ critere.nom_critere }} ( / {{critere.bareme_critere}} pts )</td>
+                        <td>{% if critere.critere_individuel %} {% else %} X {% endif %}</td>
+                        <td>{% if critere.critere_individuel %} X {% else %} {% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                {% endfor %}
+            {% endfor %} 
+            {% for l in livrables%}
+            <tr>
+                <td>Livrable</td>
+                <td></td>
+                <td>{{ l.description_livrable }} ( / {{l.bareme_livrable}} pts)</td>
+                <td>{% if l.livrable_individuel %}  {% else %} X {% endif %}</td>
+                <td>{% if l.livrable_individuel %} X {% else %}  {% endif %}</td>
+            </tr>
+            {% endfor %}
+            {% for b in bonus%}
+            <tr>
+                <td>Bonus</td>
+                <td></td>
+                <td>{{ b.description_bonus }} ( / {{b.bareme_bonus}} pts)</td>
+                <td>{% if b.bonus_individuel %}  {% else %} X {% endif %}</td>
+                <td>{% if b.bonus_individuel %} X {% else %}  {% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 
 {% endblock %}

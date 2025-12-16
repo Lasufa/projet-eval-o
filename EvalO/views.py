@@ -631,15 +631,18 @@ def submit_feedback(id_evaluation, id_etudiant):
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
 
-@app.route("/<string:vue_associe>/<int:num_evaluation>/")
-def vue_info_evaluation(vue_associe, num_evaluation):
-    eval = session.query(Evaluation).filter(num_evaluation=num_evaluation).first()
+@app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/<int:num_evaluation>/")
+def vue_info_evaluation(vue_associe, num_evaluation, id_etudiant):
+    eval = session.query(Evaluation).filter_by(num_evaluation=num_evaluation).first()
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant)
     init_grille = GrilleInfo()
     for critere in eval.relation_critere:
         init_grille.put_critere(critere)
     grille_info = init_grille.get_grille_info()
+    livrables = eval.relation_livrables
+    bonus = eval.relation_bonus
     print(grille_info)
-    return render_template("pop_up_bareme_info.html", grille_info=grille_info, evaluation=eval, vue_associe=vue_associe)
+    return render_template("pop_up_bareme_info.html", grille_info=grille_info, livrables=livrables, bonus=bonus,  evaluation=eval, vue_associe=vue_associe, id_etudiant=id_etudiant, etudiant=etudiant)
 
 
 @app.route("/auto-eval/")

@@ -8,8 +8,10 @@ class Grille(ABC):
     @classmethod
     def build_apprentissages_from_nums_apprentissages(cls, nums_apprentissages: list[int]) -> list[Apprentissage]:
         apprentissages: list[Apprentissage] = []
+        print(nums_apprentissages)
         for num in nums_apprentissages:
             apprentissages.append(Apprentissage.query.get(num))
+            print(apprentissages)
         return apprentissages
 
     @classmethod

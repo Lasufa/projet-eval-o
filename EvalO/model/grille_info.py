@@ -16,7 +16,8 @@ class GrilleInfo(Grille):
             self.grille_info[apprentissage.get_num_competence()][apprentissage.get_num_apprentissage()].append(critere)
 
     def put_critere(self, critere: Critere) -> None:
-        apprentissages = Grille.build_apprentissages_from_nums_apprentissages(critere.get_num_apprentissage())
+        apprentissages = Grille.build_apprentissages_from_nums_apprentissages([critere.get_num_apprentissage()])
+        print(apprentissages)
         competences = Grille.build_competences_from_apprentissages(apprentissages)
         self.put(competences, apprentissages, critere)
 
