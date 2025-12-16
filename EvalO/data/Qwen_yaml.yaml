@@ -263,18 +263,22 @@ BONUS:
     numEvaluation: 1
     descriptionBonus: "Design exceptionnel"
     baremeBonus: 2
+    bonusIndividuel: false
   - idBonus: 2
     numEvaluation: 3
     descriptionBonus: "Livraison anticipée"
     baremeBonus: 1
+    bonusIndividuel: true
   - idBonus: 3
     numEvaluation: 5
     descriptionBonus: "Tests de pénétration fournis"
     baremeBonus: 3
+    bonusIndividuel: true
   - idBonus: 4
     numEvaluation: 7
     descriptionBonus: "Monitoring avec Grafana"
     baremeBonus: 2.5
+    bonusIndividuel: false
 
 
 LIVRABLE:
@@ -282,26 +286,32 @@ LIVRABLE:
     numEvaluation: 1
     descriptionLivrable: "Code source sur GitHub"
     baremeLivrable: 10
+    livrableIndividuel: false
   - idLivrable: 2
     numEvaluation: 2
     descriptionLivrable: "Rapport PDF"
     baremeLivrable: 10
+    livrableIndividuel: false
   - idLivrable: 3
     numEvaluation: 3
     descriptionLivrable: "Appli + Présentation orale"
     baremeLivrable: 20
+    livrableIndividuel: true
   - idLivrable: 4
     numEvaluation: 5
     descriptionLivrable: "Rapport de sécurité + démo"
     baremeLivrable: 15
+    livrableIndividuel: false
   - idLivrable: 5
     numEvaluation: 6
     descriptionLivrable: "Fichier .sql + documentation"
     baremeLivrable: 12
+    livrableIndividuel: true
   - idLivrable: 6
     numEvaluation: 7
     descriptionLivrable: "Infrastructure as Code + démo vidéo"
     baremeLivrable: 25
+    livrableIndividuel: true
 
 
 POSSEDER:
@@ -570,10 +580,6 @@ RECEVOIR:
     idEtudiant: 2
     noteFinale: 18.5
     feedback: "très bonne autonomie"
-  - numEvaluation: 3
-    idEtudiant: 3
-    noteFinale: 19.5
-    feedback: "solution élégante"
   - numEvaluation: 4
     idEtudiant: 6
     noteFinale: 17.0

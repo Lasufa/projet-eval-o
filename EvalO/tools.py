@@ -69,7 +69,7 @@ def set_key_eval_in_cache(eval):
                                 date_creation=eval.date_creation,
                                 coef_evaluation=eval.coef_evaluation, 
                                 git_demande=eval.git_demande, 
-                                ressource=eval.ressource,
+                                id_ressource=eval.id_ressource,
                                 num_evaluation=eval.num_evaluation)
     new_evaluation.relation_critere = eval.relation_critere
     new_evaluation.relation_livrables = eval.relation_livrables

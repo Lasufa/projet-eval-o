@@ -336,16 +336,19 @@ def creer_sae_menu(promo_cible, key_evaluation):
     if key_evaluation is None:
         evaluation = Evaluation(nom_evaluation="", description_evaluation="",
                                 date_creation=str(datetime.now().date()),
-                                coef_evaluation=1, git_demande=False, ressource=0)
+                                coef_evaluation=1, git_demande=False, id_ressource=0)
         key_evaluation = 'new_sae'
         cache.set(key_evaluation, evaluation, timeout=3000)
     else:
         evaluation = cache.get(key_evaluation)
     print(evaluation)
+    print(evaluation.relation_critere)
+    print(evaluation.relation_livrables)
+    print(evaluation.relation_bonus)
     is_new = sae_is_new()
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
                                   coef_sae=evaluation.coef_evaluation,
-                                  combo_box_ressource=evaluation.ressource,
+                                  combo_box_ressource=evaluation.id_ressource,
                                   description=evaluation.description_evaluation)
     engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
@@ -380,7 +383,7 @@ def modif_info_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
                                 coef_sae=evaluation.coef_evaluation,
-                                combo_box_ressource=evaluation.ressource,
+                                combo_box_ressource=evaluation.id_ressource,
                                 description=evaluation.description_evaluation)
     if form_creer_sae.validate_on_submit():
         all_eval_name = session.query(Evaluation.nom_evaluation).all()
@@ -389,7 +392,7 @@ def modif_info_sae(promo_cible, key_evaluation):
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         evaluation.nom_evaluation = form_creer_sae.nom_sae.data
         evaluation.coef_evaluation = form_creer_sae.coef_sae.data
-        evaluation.ressource = form_creer_sae.combo_box_ressource.data
+        evaluation.id_ressource = form_creer_sae.combo_box_ressource.data
         evaluation.description_evaluation = form_creer_sae.description.data
 
         cache.set(key_evaluation, evaluation, timeout=3000)
@@ -409,7 +412,7 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
         if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
             flash("Le barème du critere doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        critere = Critere(num_evaluation=evaluation.num_evaluation,
+        critere = Critere( id_critere=Critere.get_available_id() ,num_evaluation=evaluation.num_evaluation,
                           nom_critere=form_ajouter_critere.nom_critere.data,
                           bareme_critere=form_ajouter_critere.nbr_points_critere.data,
                           critere_individuel=engroupe,
@@ -447,7 +450,7 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
         if form_ajouter_livrable.nbr_points_livrable.data <= 0 or form_ajouter_livrable.nbr_points_livrable.data >= 1000:
             flash("Le barème du livrable doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        livrable = Livrable(num_evaluation=evaluation.num_evaluation,
+        livrable = Livrable(id_livrable= Livrable.get_available_id(),num_evaluation=evaluation.num_evaluation,
                            description_livrable=form_ajouter_livrable.nom_livrable.data,
                           bareme_livrable=form_ajouter_livrable.nbr_points_livrable.data,
                           livrable_individuel=engroupe)
@@ -481,10 +484,10 @@ def ajouter_bonus_sae(promo_cible, key_evaluation):
             engroupe = True
         else:
             engroupe = False
-        if form_ajouter_bonus.form_ajouter_bonus.data <= 0 or form_ajouter_bonus.form_ajouter_bonus.data >= 1000:
+        if form_ajouter_bonus.nbr_points_bonus.data <= 0 or form_ajouter_bonus.nbr_points_bonus.data >= 1000:
             flash("Le barème du bonus doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        bonus = Bonus(num_evaluation=evaluation.num_evaluation,
+        bonus = Bonus(id_bonus=Bonus.get_available_id() ,num_evaluation=evaluation.num_evaluation,
                            description_bonus=form_ajouter_bonus.nom_bonus.data,
                           bareme_bonus=form_ajouter_bonus.nbr_points_bonus.data,
                           bonus_individuel=engroupe)
@@ -528,21 +531,27 @@ def inserer_sae(promo_cible, key_evaluation):
 
             existing_eval = session.query(Evaluation).filter_by(num_evaluation=cached_evaluation.num_evaluation).first()
 
-            for critere in existing_eval.relation_critere:
-                if critere not in cached_evaluation.relation_critere:
-                    db.session.delete(critere)
-            for livrable in existing_eval.relation_livrables:
-                if livrable not in cached_evaluation.relation_livrables:
-                    db.session.delete(livrable)
-            for bonus in existing_eval.relation_bonus:
-                if bonus not in cached_evaluation.relation_bonus:
-                    db.session.delete(bonus)
-            
-            db.session.commit()
+            cached_evaluation_id_crit = {c.id_critere for c in cached_evaluation.relation_critere}
 
-            existing_eval = session.merge(cached_evaluation)
+            cached_evaluation_id_livr = {l.id_livrable for l in cached_evaluation.relation_livrables}
+
+            cached_evaluation_id_bonus = {b.id_bonus for b in cached_evaluation.relation_bonus}
+
+            for critere in existing_eval.relation_critere:
+                if critere.id_critere not in cached_evaluation_id_crit:
+                    session.delete(critere)
+            for livrable in existing_eval.relation_livrables:
+                if livrable.id_livrable not in cached_evaluation_id_livr:
+                    session.delete(livrable)
+            for bonus in existing_eval.relation_bonus:
+                if bonus.id_bonus not in cached_evaluation_id_bonus:
+                    session.delete(bonus)
             
-            db.session.commit()
+            session.flush()
+
+            session.merge(cached_evaluation)
+            
+            session.commit()
             flash("modifiction effective.", "success")
         except Exception as e:
             db.session.rollback()
