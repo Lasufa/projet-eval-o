@@ -23,7 +23,7 @@ class Livrable(db.Model):
 
 
 
-    def __init__(self, id_livrable: int, description_livrable: str, bareme_livrable: float, num_evaluation: int) -> None:
+    def __init__(self, id_livrable: int, description_livrable: str, bareme_livrable: float, num_evaluation: int, livrable_individuel: bool) -> None:
         self.id_livrable = id_livrable
         self.description_livrable = description_livrable
         self.bareme_livrable = bareme_livrable

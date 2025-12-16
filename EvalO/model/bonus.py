@@ -18,7 +18,7 @@ class Bonus(db.Model):
     relation_obtenir_bonus = relationship("ObtenirBonus", back_populates="relation_bonus")
     relation_obtenir_bonus_groupe = relationship("ObtenirBonusGroupe", back_populates="relation_bonus")
 
-    def __init__(self, id_bonus: int, description_bonus: str, bareme_bonus: float, num_evaluation: int):
+    def __init__(self, id_bonus: int, description_bonus: str, bareme_bonus: float, num_evaluation: int, bonus_individuel: bool):
         self.id_bonus = id_bonus
         self.description_bonus = description_bonus
         self.bareme_bonus = bareme_bonus
