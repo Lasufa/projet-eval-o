@@ -632,7 +632,7 @@ def submit_feedback(id_evaluation, id_etudiant):
 
 
 @app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/<int:num_evaluation>/")
-def vue_info_evaluation(vue_associe, num_evaluation, id_etudiant):
+def bareme_info_evaluation(vue_associe, num_evaluation, id_etudiant):
     eval = session.query(Evaluation).filter_by(num_evaluation=num_evaluation).first()
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant)
     init_grille = GrilleInfo()
