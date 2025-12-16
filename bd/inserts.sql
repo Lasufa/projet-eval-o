@@ -1,149 +1,111 @@
--- ======================
--- TABLES DE BASE
--- ======================
+insert into COMPETENCE (nom_competence) values
+('Programmer'),
+('Analyser'),
+('Communiquer');
 
--- COMPETENCE
-insert into COMPETENCE (nomCompetence) values
-('Développement'),
-('Gestion de projet'),
-('Communication');
+insert into APPRENTISSAGE (num_apprentissage, desc_apprentissage, num_competence) values
+('AC1', 'Coder une application', 1),
+('AC2', 'Analyser un besoin', 2),
+('AC3', 'Présenter un projet', 3);
 
--- APPRENTISSAGE
-insert into APPRENTISSAGE (numApprentissage, descriptionApprentissage, numCompetence) values
-('AC1.01', 'Utiliser un framework web moderne', 1),
-('AC2.03', 'Collaborer sur un projet en équipe', 1),
-('AC3.11', 'Présenter un projet à l’oral', 3);
+insert into RESSOURCE (nom_ressource, est_sae, est_en_groupe, semestre_ressource) values
+('SAE Dev Web', true, true, 2),
+('Algorithmique', false, false, 1);
 
--- RESSOURCE
-insert into RESSOURCE (nomRessource, estSAE, estEnGroupe, semestreRessource) values
-('R3.01 Dev Web', false, false, 3),
-('R1.01 Initiation au développement', false, false, 1),
-('SAE Mobile', true, true, 4),
-('SAE Web', true, false, 3);
+insert into EVALUATION
+(nom_evaluation, description_evaluation, promo_cible, coef_evaluation, git_demande, id_ressource) values
+('SAE Web', 'Projet web', 2, 2.00, true, 1),
+('DS Algo', 'Devoir surveillé', 1, 1.00, false, 2);
 
--- EVALUATION
-insert into EVALUATION (nomEvaluation, descriptionEvaluation, dateCreation, promoCible, coefEvaluation, gitDemande, idRessource) values
-('Eval Flask', 'Projet web avec Flask', '2025-05-10', 1, 1.0, false, 1),
-('Eval Agile', 'Rapport Scrum', '2025-06-01', 2,1.5, false, 2),
-('SAE Mobile1', 'Application complète', '2025-07-15', 3, 2.0, true, 3),
-('SAE Mobile2', 'Décrypter des messages', '2025-08-12', 2, 3.5, true, 3);
+insert into ETUDIANT (nom_etudiant, prenom_etudiant, annee_but) values
+('Dupont', 'Alice', 2),
+('Martin', 'Bob', 2),
+('Durand', 'Chloe', 1);
 
--- ETUDIANT
-insert into ETUDIANT (nomEtudiant, prenomEtudiant, anneeBUT) values
-('Durand', 'Alice', 1),
-('Martin', 'Bob', 1),
-('Nguyen', 'Vincent', 3);
+insert into ENSEIGNANT (id_enseignant, nom_enseignant, prenom_enseignant) values
+(1, 'Bernard', 'Luc'),
+(2, 'Petit', 'Emma');
 
--- ENSEIGNANT
-insert into ENSEIGNANT (idEnseignant, nomEnseignant, prenomEnseignant) values
-(1, 'Lefevre', 'Paul'),
-(2, 'Rossi', 'Claire');
+insert into GROUPE
+(nom_groupe, note_groupe, nb_etu_max_groupe, lien_git, num_evaluation) values
+('Groupe A', 15.50, 3, 'https://github.com/groupeA', 1),
+('Groupe B', 14.00, 3, 'https://github.com/groupeB', 1);
 
--- GROUPE
-insert into GROUPE (nomGroupe) values
-('Groupe A'),
-('Groupe B');
+insert into CRITERE
+(num_evaluation, nom_critere, num_apprentissage, bareme_critere, critere_individuel) values
+(1, 'Qualité du code', 'AC1', 10, false),
+(1, 'Analyse du besoin', 'AC2', 10, false),
+(2, 'Algorithmes corrects', 'AC1', 20, true);
 
--- ======================
--- ENTITÉS DÉPENDANTES
--- ======================
+insert into BONUS
+(num_evaluation, description_bonus, bareme_bonus) values
+(1, 'Fonctionnalité bonus', 2),
+(1, 'Interface soignée', 1);
 
--- CRITERE
-insert into CRITERE (numEvaluation, nomCritere, numApprentissage, baremeCritere ,critereIndividuel) values
-(1, 'Code fonctionnel', 'AC1.01', 1, false),
-(1, 'Respect du framework', 'AC1.01', 2, false),
-(2, 'Clarté du sprint report', 'AC2.03', 3, true),
-(3, 'Application complète et documentée','AC1.01', 3.5, true),
-(3, 'Présentation claire', 'AC3.11', 10, false);
+insert into LIVRABLE
+(num_evaluation, description_livrable, bareme_livrable) values
+(1, 'Code source', 10),
+(1, 'Rapport', 10);
 
--- BONUS
-insert into BONUS (numEvaluation, descriptionBonus, baremeBonus) values
-(1, 'Design exceptionnel', 2),
-(3, 'Livraison anticipée', 1);
-
--- LIVRABLE
-insert into LIVRABLE (numEvaluation, descriptionLivrable, baremeLivrable) values
-(1, 'Code source sur GitHub', 10),
-(2, 'Rapport PDF', 10),
-(3, 'Appli + Présentation orale', 20);
-
--- ======================
--- ASSOCIATIONS
--- ======================
-
--- POSSEDER
-insert into POSSEDER (numCompetence, idRessource, coeffRessource) values
+insert into POSSEDER (num_competence, id_ressource, coeff_ressource) values
 (1, 1, 2),
-(2, 2, 1),
-(3, 3, 3);
+(2, 1, 1),
+(1, 2, 1);
 
--- ENVOYER
-insert into ENVOYER (numEvaluation, idGroupe, lienGithub) values
-(1, 1, 'https://github.com/groupeA/flask-project'),
-(3, 2, 'https://github.com/groupeB/webapp-sae');
-
--- REMPLIR
-insert into REMPLIR (numEvaluation, idEtudiant, idEnseignant, noteIndividuelleChoisi) values
-(1, 1, 1, 15.5),
-(1, 2, 1, 14.0),
-(3, 3, 2, 17.0);
-
--- OBTENIR_CRITERE
-insert into OBTENIR_CRITERE (idCritere, idEtudiant, noteCritere) values
-(1, 1, 16.0),
-(2, 1, 15.0),
-(3, 2, 14.0),
-(4, 3, 18.0),
-(5, 3, 19.0);
-
--- OBTENIR_CRITERE_GROUPE
-insert into OBTENIR_CRITERE_GROUPE (idCritere, idGroupe, noteCritereGroupe) values
-(1, 1, 15.5),
-(2, 1, 14.5),
-(3, 2, 16.0),
-(4, 2, 17.0),
-(5, 2, 18.0);
-
--- OBTENIR_BONUS
-insert into OBTENIR_BONUS (idBonus, idEtudiant, noteBonus) values
-(1, 1, 2.0),
-(2, 3, 1.0);
-
--- OBTENIR_BONUS_GROUPE
-insert into OBTENIR_BONUS_GROUPE (idBonus, idGroupe, noteBonusGroupe) values
-(1, 1, 1.5),
-(2, 2, 0.5);
-
--- OBTENIR_LIVRABLE
-insert into OBTENIR_LIVRABLE (idLivrable, idEtudiant, noteLivrable) values
-(1, 1, 17.0),
-(2, 2, 13.5),
-(3, 3, 18.5);
-
--- OBTENIR_LIVRABLE_GROUPE
-insert into OBTENIR_LIVRABLE_GROUPE (idGroupe, idLivrable, noteLivrableGroupe) values
-(1, 1, 16.0),
-(2, 3, 18.0);
-
--- OBTENIR_TOTAL
-insert into OBTENIR_TOTAL (numEvaluation, idEtudiant, noteEtu, noteAutoEvaluation) values
-(1, 1, 16.5, 15.0),
-(1, 2, 14.0, 14.5),
-(3, 3, 18.0, 17.5);
-
--- OBTENIR_TOTAL_GROUPE
-insert into OBTENIR_TOTAL_GROUPE (numEvaluation, idGroupe, noteGroupe, nbEtuMaxGroupe) values
-(4, 1, 15.5, 2),
-(3, 2, 17.5, 4);
-
--- APPARTENIR
-insert into APPARTENIR (idEtudiant, idGroupe) values
+insert into APPARTENIR (id_etudiant, id_groupe) values
 (1, 1),
 (2, 1),
 (3, 2);
 
--- RECEVOIR
-insert into RECEVOIR (numEvaluation, idEtudiant, noteFinale) values
-(1, 1, 16.5),
-(1, 2, 14.0),
-(3, 3, 18.0);
+insert into REMPLIR
+(num_evaluation, id_etudiant, id_enseignant, note_individuelle_choisi) values
+(1, 1, 1, 15),
+(1, 2, 1, 14),
+(2, 3, 2, 12);
+
+insert into OBTENIR_CRITERE_GROUPE
+(id_critere, id_groupe, note_critere_groupe) values
+(1, 1, 8),
+(2, 1, 7),
+(1, 2, 7);
+
+insert into OBTENIR_CRITERE
+(id_critere, id_etudiant, note_critere_etudiant) values
+(1, 1, 8),
+(2, 1, 7),
+(1, 2, 7),
+(3, 3, 12);
+
+insert into OBTENIR_BONUS_GROUPE
+(id_bonus, id_groupe, note_bonus_groupe) values
+(1, 1, 2),
+(2, 1, 1);
+
+insert into OBTENIR_BONUS
+(id_bonus, id_etudiant, note_bonus_etudiant) values
+(1, 1, 1),
+(2, 2, 1);
+
+insert into OBTENIR_TOTAL
+(num_evaluation, id_etudiant, note_etu, note_auto_eval) values
+(1, 1, 15.5, 14),
+(1, 2, 14, 13),
+(2, 3, 12, 12);
+
+insert into OBTENIR_LIVRABLE_GROUPE
+(id_groupe, id_livrable, note_livrable_groupe) values
+(1, 1, 9),
+(1, 2, 8);
+
+insert into OBTENIR_LIVRABLE
+(id_livrable, id_etudiant, note_livrable_etudiant) values
+(1, 1, 9),
+(2, 1, 8),
+(1, 2, 8),
+(2, 2, 7);
+
+insert into RECEVOIR
+(num_evaluation, id_etudiant, note_finale, feedback) values
+(1, 1, 15.5, 'Bon travail'),
+(1, 2, 14, 'Correct'),
+(2, 3, 12, 'Peut mieux faire');
