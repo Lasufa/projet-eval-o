@@ -11,7 +11,8 @@ create or replace table APPRENTISSAGE(
 
 create or replace table RESSOURCE(
     id_ressource int primary key auto_increment,
-    nom_ressource varchar(50) default '',
+    nom_ressource varchar(100) default '',
+    promo_cible int check (promo_cible between 1 and 3),
     est_sae boolean default false,
     est_en_groupe boolean default false,
     semestre_ressource int check (semestre_ressource between 1 and 6)
@@ -19,9 +20,9 @@ create or replace table RESSOURCE(
 
 create or replace table EVALUATION(
     num_evaluation int primary key auto_increment,
-    nom_evaluation varchar(20) default '',
+    nom_evaluation varchar(50) default '',
     description_evaluation varchar(100) default '',
-    promo_cible int check (promo_cible between 1 and 3),
+    date_creation date default null,
     coef_evaluation decimal(4, 2) default 1 check (coef_evaluation>0),
     git_demande boolean default false,
     id_ressource int
@@ -52,7 +53,7 @@ create or replace table GROUPE(
 -- Entités faibles dépendant de EVALUATION
 
 create or replace table CRITERE(
-    id_critere int auto_increment,
+    id_critere int,
     num_evaluation int,
     nom_critere varchar(100) default '',
     num_apprentissage varchar(10),
@@ -62,7 +63,7 @@ create or replace table CRITERE(
 );
 
 create or replace table BONUS(
-    id_bonus int auto_increment,
+    id_bonus int,
     num_evaluation int,
     description_bonus varchar(100) default '',
     bareme_bonus decimal(4, 2) default 0 check (bareme_bonus between 0 and 20),
@@ -70,7 +71,7 @@ create or replace table BONUS(
 );
 
 create or replace table LIVRABLE(
-    id_livrable int auto_increment,
+    id_livrable int,
     num_evaluation int,
     description_livrable varchar(100),
     bareme_livrable decimal(4, 2) default 0 check (bareme_livrable between 0 and 20),
@@ -88,9 +89,10 @@ create or replace table POSSEDER(
 
 create or replace table OBTENIR_CRITERE_GROUPE(
     id_critere int,
+    num_evaluation int,
     id_groupe int,
     note_critere_groupe decimal(4, 2) check (note_critere_groupe between 0 and 20),
-    primary key(id_critere, id_groupe)
+    primary key(id_critere, num_evaluation, id_groupe)
 );
 
 create or replace table REMPLIR(
@@ -103,9 +105,10 @@ create or replace table REMPLIR(
 
 create or replace table OBTENIR_CRITERE(
     id_critere int,
+    num_evaluation int,
     id_etudiant int,
     note_critere_etudiant decimal(4, 2) check (note_critere_etudiant between 0 and 20),
-    primary key(id_critere, id_etudiant)
+    primary key(id_critere, num_evaluation, id_etudiant)
 );
 
 create or replace table OBTENIR_BONUS_GROUPE(
@@ -167,12 +170,12 @@ alter table BONUS add foreign key (num_evaluation) references EVALUATION (num_ev
 alter table LIVRABLE add foreign key (num_evaluation) references EVALUATION (num_evaluation);
 alter table POSSEDER add foreign key (num_competence) references COMPETENCE (num_competence);
 alter table POSSEDER add foreign key (id_ressource) references RESSOURCE (id_ressource);
-alter table OBTENIR_CRITERE_GROUPE add foreign key (id_critere) references CRITERE (id_critere);
+alter table OBTENIR_CRITERE_GROUPE add foreign key (id_critere, num_evaluation) references CRITERE (id_critere, num_evaluation);
 alter table OBTENIR_CRITERE_GROUPE add foreign key (id_groupe) references GROUPE (id_groupe);
 alter table REMPLIR add foreign key (num_evaluation) references EVALUATION (num_evaluation);
 alter table REMPLIR add foreign key (id_enseignant) references ENSEIGNANT (id_enseignant);
 alter table REMPLIR add foreign key (id_etudiant) references ETUDIANT (id_etudiant);
-alter table OBTENIR_CRITERE add foreign key (id_critere) references CRITERE (id_critere);
+alter table OBTENIR_CRITERE add foreign key (id_critere, num_evaluation) references CRITERE (id_critere, num_evaluation);
 alter table OBTENIR_CRITERE add foreign key (id_etudiant) references ETUDIANT (id_etudiant);
 alter table OBTENIR_BONUS_GROUPE add foreign key (id_bonus) references BONUS (id_bonus);
 alter table OBTENIR_BONUS_GROUPE add foreign key (id_groupe) references GROUPE (id_groupe);

@@ -8,19 +8,19 @@ insert into APPRENTISSAGE (num_apprentissage, desc_apprentissage, num_competence
 ('AC2', 'Analyser un besoin', 2),
 ('AC3', 'Présenter un projet', 3);
 
-insert into RESSOURCE (nom_ressource, est_sae, est_en_groupe, semestre_ressource) values
-('SAE Dev Web', true, true, 2),
-('Algorithmique', false, false, 1);
+insert into RESSOURCE (nom_ressource, promo_cible, est_sae, est_en_groupe, semestre_ressource) values
+('SAE Dev Web', 1, true, true, 2),
+('Algorithmique', 2, false, false, 1);
 
 insert into EVALUATION
-(nom_evaluation, description_evaluation, promo_cible, coef_evaluation, git_demande, id_ressource) values
-('SAE Web', 'Projet web', 2, 2.00, true, 1),
-('DS Algo', 'Devoir surveillé', 1, 1.00, false, 2);
+(nom_evaluation, description_evaluation, date_creation, coef_evaluation, git_demande, id_ressource) values
+('SAE Web', 'Projet web', '2022-02-01', 2.00, true, 1),
+('DS Algo', 'Devoir surveillé', '2025-12-25', 1.00, false, 2);
 
 insert into ETUDIANT (nom_etudiant, prenom_etudiant, annee_but) values
-('Dupont', 'Alice', 2),
-('Martin', 'Bob', 2),
-('Durand', 'Chloe', 1);
+('Dupont', 'Alice', 1),
+('Martin', 'Bob', 1),
+('Durand', 'Chloe', 2);
 
 insert into ENSEIGNANT (id_enseignant, nom_enseignant, prenom_enseignant) values
 (1, 'Bernard', 'Luc'),
@@ -32,15 +32,15 @@ insert into GROUPE
 ('Groupe B', 14.00, 3, 'https://github.com/groupeB', 1);
 
 insert into CRITERE
-(num_evaluation, nom_critere, num_apprentissage, bareme_critere, critere_individuel) values
-(1, 'Qualité du code', 'AC1', 10, false),
-(1, 'Analyse du besoin', 'AC2', 10, false),
-(2, 'Algorithmes corrects', 'AC1', 20, true);
+(id_critere, num_evaluation, nom_critere, num_apprentissage, bareme_critere, critere_individuel) values
+(1, 1, 'Qualité du code', 'AC1', 10, false),
+(2, 1, 'Analyse du besoin', 'AC2', 10, false),
+(3, 2, 'Algorithmes corrects', 'AC1', 20, true);
 
 insert into BONUS
-(num_evaluation, description_bonus, bareme_bonus) values
-(1, 'Fonctionnalité bonus', 2),
-(1, 'Interface soignée', 1);
+(id_bonus, num_evaluation, description_bonus, bareme_bonus) values
+(1, 1, 'Fonctionnalité bonus', 2),
+(2, 1, 'Interface soignée', 1);
 
 insert into LIVRABLE
 (num_evaluation, description_livrable, bareme_livrable) values
@@ -64,17 +64,17 @@ insert into REMPLIR
 (2, 3, 2, 12);
 
 insert into OBTENIR_CRITERE_GROUPE
-(id_critere, id_groupe, note_critere_groupe) values
-(1, 1, 8),
-(2, 1, 7),
-(1, 2, 7);
+(id_critere, num_evaluation, id_groupe, note_critere_groupe) values
+(1, 1, 1, 8),
+(2, 1, 1, 7),
+(3, 2, 2, 7);
 
 insert into OBTENIR_CRITERE
-(id_critere, id_etudiant, note_critere_etudiant) values
-(1, 1, 8),
-(2, 1, 7),
-(1, 2, 7),
-(3, 3, 12);
+(id_critere, num_evaluation, id_etudiant, note_critere_etudiant) values
+(1, 1, 1, 8),
+(2, 1, 1, 7),
+(1, 1, 2, 7),
+(3, 2, 3, 12);
 
 insert into OBTENIR_BONUS_GROUPE
 (id_bonus, id_groupe, note_bonus_groupe) values

@@ -12,7 +12,7 @@ class Evaluation(db.Model):
     __tablename__ = 'evaluation'
 
     num_evaluation = Column(Integer, primary_key=True, autoincrement=True)
-    nom_evaluation = Column(String(20))
+    nom_evaluation = Column(String(50))
     description_evaluation = Column(String(100))
     date_creation = Column(String(20))
     coef_evaluation = Column(Integer)

@@ -60,8 +60,10 @@ begin
     declare nom_eval varchar(20) default '';
     declare promo_etu int;
     declare nom_complet_etu varchar(61) default '';
+    declare id_r int;
     select annee_but into promo_etu from ETUDIANT where id_etudiant=id_etu;
-    select promo_cible, nom_evaluation into promo_eval, nom_eval from EVALUATION where num_evaluation=num_eval;
+    select id_ressource, nom_evaluation into id_r, nom_eval from EVALUATION where num_evaluation=num_eval;
+    select promo_cible into promo_eval from RESSOURCE where id_ressource=id_r;
     if promo_eval!=promo_etu then
         set nom_complet_etu=getNomCompletEtu(id_etu);
         call signalerErreur(concat("L'étudiant ", nom_complet_etu, " n'est pas dans la promotion de l'évaluation ", nom_eval, ". Promotion Etu:", promo_etu, ", Evaluation:", promo_eval));

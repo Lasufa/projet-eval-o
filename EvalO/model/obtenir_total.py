@@ -10,7 +10,7 @@ class ObtenirTotal(db.Model):
     __tablename__ = 'obtenir_total'
 
     id_etudiant = db.Column(db.Integer, ForeignKey('etudiant.id_etudiant'), primary_key=True)
-    id_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
     note_etu = db.Column(db.Float, default=None)
     note_auto_eval = db.Column(db.Float, default=None)
 
@@ -20,16 +20,16 @@ class ObtenirTotal(db.Model):
 
     def __init__(self,id_etudiant: int , id_evaluation : int,  note_etu : float = None, note_auto_eval : float = None):
         self.id_etudiant = id_etudiant
-        self.id_evaluation = id_evaluation
+        self.num_evaluation = id_evaluation
         self.note_etu = note_etu
         self.note_auto_eval = note_auto_eval
 
     def __repr__(self) -> str:
-        return "<Obtenir_total Etudiant %d Evaluation %d> " % (self.id_etudiant, self.id_evaluation)
+        return "<Obtenir_total Etudiant %d Evaluation %d> " % (self.id_etudiant, self.num_evaluation)
 
     @classmethod
     def get_one(cls, id_etudiant, id_evaluation) -> ObtenirTotal:
-        return cls.query.filter_by(id_etudiant=id_etudiant, id_evaluation=id_evaluation).first()
+        return cls.query.filter_by(id_etudiant=id_etudiant, num_evaluation=id_evaluation).first()
 
     def get_note_auto_eval(self):
         return self.note_auto_eval
