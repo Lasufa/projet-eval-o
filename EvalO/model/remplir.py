@@ -6,7 +6,7 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Remplir(db.Model):
 
-    tablename__ = 'REMPLIR'
+    __tablename__ = 'REMPLIR'
 
     id_etudiant = db.Column(db.Integer, ForeignKey('ETUDIANT.id_etudiant'), primary_key=True)
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
