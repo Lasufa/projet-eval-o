@@ -55,7 +55,7 @@ def loaddb(filename):
                         date_creation=row['dateCreation'],
                         coef_evaluation=row['coefEvaluation'],
                         git_demande=row['gitDemande'],
-                        ressource=row['idRessource']
+                        id_ressource=row['idRessource']
                     )
                     db.session.add(eval)
                     db.session.commit()
@@ -219,10 +219,3 @@ def loaddb(filename):
     db.session.commit()
 
     lg.warning('Database initialized!')
-
-
-
-
-    
-
-

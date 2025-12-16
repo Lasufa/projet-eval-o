@@ -1,9 +1,13 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, FloatField, TextAreaField, SelectField, BooleanField, IntegerField
 from wtforms.validators import DataRequired, NumberRange
-from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences, liste_ressource_sae
+from EvalO.model.groupe import Groupe
+from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences, liste_ressource_sae, liste_groupe
 
 class FormLienGit(FlaskForm):
+    def __init__(self, num_evaluation, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.num_evaluation = num_evaluation
     lien_git=StringField("Lien Github", validators=[DataRequired()])
 
 
@@ -109,4 +113,11 @@ class AjouterBonusForm(FlaskForm):
 
 
 class RejoindreUnGroupeForm(FlaskForm):
-    nom_groupe = StringField('Nom de groupe', validators=[DataRequired()])
+    def __init__(self, num_evaluation, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.nom_groupe.choices = liste_groupe(num_evaluation)
+    nom_groupe = SelectField('Nom de groupe', validators=[DataRequired()], coerce=int)
+
+
+class FormerGroupeForm(FlaskForm):  
+    nom_groupe = StringField('Nom du groupe', validators=[DataRequired()])

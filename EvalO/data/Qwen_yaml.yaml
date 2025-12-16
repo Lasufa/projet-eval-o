@@ -456,6 +456,10 @@ RECEVOIR:
     noteFinale: 17.5
     feedback: "très clair dans les explications"
   - numEvaluation: 3
+    idEtudiant: 3
+    noteFinale: 18
+    feedback: "tb"
+  - numEvaluation: 3
     idEtudiant: 2
     noteFinale: 13.5
     feedback: "à approfondir pour la prochaine"

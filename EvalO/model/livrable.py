@@ -40,4 +40,4 @@ class Livrable(db.Model):
         self.livrable_individuel = livrable_individuel
 
     def __repr__(self) -> str:
-        return '<Livrable %s>' % (self.nom_livrable)
+        return '<Livrable %s>' % (self.description_livrable)

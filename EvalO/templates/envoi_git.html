@@ -13,21 +13,22 @@
         </section>
     {% for g in groupes %}
     <div class="container-envoi-git">
-    <section class="groupe">
-        <p>Groupe Actuel : {{ g.relation_groupe.nom_groupe }}</p>
-    </section>
-    {% endfor %}
-    {% for g in groupes %}
+    {% if g.relation_groupe.relation_evaluation.num_evaluation == id_evaluation %}
     <p>{{ g.relation_groupe.relation_evaluation.nom_evaluation }}</p>
     <form method="POST">
         {{ form.hidden_tag() }}
         <div class="form-lien-git">
+            <section class="groupe">
+                <p>Groupe Actuel : {{ g.relation_groupe.nom_groupe }}</p>
+            </section>
             {{ form.lien_git.label }}
             {{ form.lien_git(size=50, class_="form-control") }}
         </div>
         <button type="submit" class="btn btn-primary">Confirmer</button>
     </form>
-        {% with messages = get_flashed_messages(with_categories=true) %}
+    {% endif %}
+    {% endfor %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
       {% for category, msg in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
@@ -37,6 +38,8 @@
         {% endfor %}
     {% endif %}
     {% endwith %}
-    {% endfor %}
+    </div>
+    <div>
+        <a href="{{ url_for('notes_par_sae', id_etudiant=id_etudiant) }}" class="btn btn-primary">Note par Sae</a>
     </div>
 {% endblock %}

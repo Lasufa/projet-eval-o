@@ -34,6 +34,3 @@ class Bonus(db.Model):
 
     def __repr__(self) -> str:
         return '<Bonus %s>' % (self.description_bonus)
-    
-
-

@@ -25,7 +25,9 @@ class Competence(db.Model):
         return self.num_competence
 
     def get_ressources(self) -> list[Ressource]:
-        ressources=[]
+        ressources = []
         for possede_ressources in self.relation_posseder:
-            ressources.append(Ressource.query.get(possede_ressources.get_id_ressource()))
+            res = db.session.get(Ressource, possede_ressources.get_id_ressource())
+            if res is not None:
+                ressources.append(res)
         return ressources

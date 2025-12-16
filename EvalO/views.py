@@ -8,7 +8,6 @@ from flask import render_template, request, redirect, url_for, flash
 from .forms import *
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
-import statistics
 
 @app.route("/")
 def main_page():
@@ -23,8 +22,8 @@ def main_page():
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
 
-@app.route("/etudiant/sae/<int:id_etudiant>/git/", methods=("POST", "GET"))
-def envoi_git(id_etudiant):
+@app.route("/etudiant/sae/<int:id_etudiant>/git/<int:id_evaluation>/", methods=("POST", "GET"))
+def envoi_git(id_etudiant, id_evaluation):
     """L'etudiant peut envoyer son lien git pour une sae
 
     Args:
@@ -34,112 +33,163 @@ def envoi_git(id_etudiant):
         render_template: la page d'envoi du lien git une fois le bouton confirmer cliqué
         si l'operation a reussi ou non
     """
-    form_lien_git = FormLienGit()
+    form_lien_git = FormLienGit(id_evaluation)
     etudiant = db.session.query(Etudiant).get(id_etudiant)  
     groupes = etudiant.relation_appartenir
-    appartenances = etudiant.relation_appartenir
+    appartenances = (db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant,Groupe.num_evaluation == id_evaluation).first())
     if form_lien_git.validate_on_submit():
         try:
             if appartenances:
-                groupe = appartenances[0].relation_groupe
+                groupe = appartenances.relation_groupe
                 groupe.lien_git = form_lien_git.lien_git.data
                 db.session.commit()
-            flash("Opération réussie.", "success")
+                flash("Opération réussie.", "success")
+            else: 
+                flash("Vous n'avez pas de groupe pour cette évaluation.", "warning")
         except Exception as e:
             db.session.rollback()
             flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
-    return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant)
 
-@app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/")
-def rejoindre_groupe(id_etudiant):
-    form_rejoindre_un_groupe = RejoindreUnGroupeForm()
+        return redirect(url_for("envoi_git",id_etudiant=id_etudiant,id_evaluation=id_evaluation))
+    
+    return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant, id_evaluation=id_evaluation)
+
+@app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/<int:id_evaluation>/", methods=("POST", "GET"))
+def rejoindre_groupe(id_etudiant, id_evaluation):
+    form_rejoindre_un_groupe = RejoindreUnGroupeForm(id_evaluation)
     etudiant = session.get(Etudiant, id_etudiant)
-    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe, title="Rejoindre un groupe", subtitle="")
+    groupe = None
+    if form_rejoindre_un_groupe.validate_on_submit():
+        id_groupe = form_rejoindre_un_groupe.nom_groupe.data
+        groupe = db.session.get(Groupe, id_groupe)
+        
+        if groupe.num_evaluation != id_evaluation:
+            flash("Ce groupe n'appartient pas à cette évaluation.", "danger")
+            return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+
+        ancien_lien = (
+            db.session.query(Appartenir)
+            .join(Groupe)
+            .filter(Appartenir.id_etudiant == id_etudiant)
+            .filter(Groupe.num_evaluation == id_evaluation)
+            .first()
+        )
+
+        if ancien_lien:
+            db.session.delete(ancien_lien)
+            db.session.commit()
+            flash("Vous avez quitté votre ancien groupe pour cette évaluation.", "info")
+
+        deja_membre = db.session.query(Appartenir).filter_by(
+        id_etudiant=id_etudiant,
+        id_groupe=groupe.id_groupe
+        ).first()
+
+        if deja_membre:
+            flash("Vous faites déjà partie de ce groupe.", "info")
+            return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+        
+        if groupe.nb_etu_max_groupe <= db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count():
+            flash("Le groupe est plein.", "warning")
+        
+        else:
+            try:
+                lien = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.id_groupe)
+                db.session.add(lien)
+                db.session.commit()
+                flash("Vous avez rejoint le groupe avec succès !", "success")
+            except Exception as e:
+                db.session.rollback()
+                flash("Erreur lors de l'insertion du groupe : " + str(e), "danger")
+    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe,id_etudiant=id_etudiant,id_evaluation=id_evaluation, title="Rejoindre un groupe", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/cree-groupe/<int:id_evaluation>/", methods=("POST","GET"))
+def creer_groupe(id_etudiant, id_evaluation):
+    etudiant = session.get(Etudiant, id_etudiant)
+    groupe = Groupe(etudiant.prenom_etudiant, 4, id_evaluation)
+    appartenance_existante = (db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant,Groupe.num_evaluation == id_evaluation).first())
+    if appartenance_existante:
+        flash("Vous appartenez déjà à un groupe pour cette évaluation.","warning")
+        return redirect(url_for("rejoindre_groupe",id_etudiant=id_etudiant,id_evaluation=id_evaluation))
+    try:
+        db.session.add(groupe)
+        db.session.commit()
+        appartenir = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.id_groupe)
+        all_appartenir_etudiant = session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).all()
+        for appartenir in all_appartenir_etudiant:
+            if appartenir.id_etudiant == id_etudiant and appartenir.id_groupe != groupe.id_groupe and appartenir.get_groupe(appartenir.id_groupe).num_evaluation == id_evaluation:
+                db.session.delete(appartenir)
+                db.session.commit()
+        db.session.add(appartenir)
+        db.session.commit()
+        flash("Opération réussie, vous avez créé le groupe : " + groupe.nom_groupe +".", "success")
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la création du groupe : " + str(e), "danger")
+    return redirect(url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+
+@app.route("/etudiant/<int:id_etudiant>/eraser-groupe/<int:id_evaluation>/", methods=["POST"])
+def eraser_groupe(id_etudiant, id_evaluation):
+    lien = (
+        db.session.query(Appartenir)
+        .join(Groupe)
+        .filter(Appartenir.id_etudiant == id_etudiant)
+        .filter(Groupe.num_evaluation == id_evaluation)
+        .first()
+    )
+
+    if lien is None:
+        flash("Vous n'appartenez à aucun groupe pour cette évaluation.", "warning")
+        return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+
+    groupe = lien.relation_groupe
+    db.session.delete(lien)
+    db.session.flush()
+    db.session.commit()
+    nb_membres = db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count()
+    if nb_membres == 0:
+        db.session.delete(groupe)
+        db.session.commit()
+
+    return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
 def notes_par_competences(id_etudiant):
-    etudiant = session.get(Etudiant, id_etudiant)
-    competences = session.query(Competence).all()
+    etudiant = Etudiant.query.get_or_404(id_etudiant)
+    competences = Competence.query.all()
+
+    moyenne_generale = etudiant.moyenne_generale()
+
+    promo_etudiants = Etudiant.query.filter_by(annee_but=etudiant.annee_but).all()
+
+    moyennes_promo = [
+        e.moyenne_generale() for e in promo_etudiants
+        if e.moyenne_generale() is not None
+    ]
+
+    if moyennes_promo:
+        moyenne_promo_generale = sum(moyennes_promo) / len(moyennes_promo)
+        max_promo = max(moyennes_promo)
+        min_promo = min(moyennes_promo)
+    else:
+        moyenne_promo_generale = max_promo = min_promo = None
 
     data = []
-    moyennes_etudiant = {}
+    for competence in competences:
+        moyenne_c = etudiant.moyenne_competence(competence)
+        rang = etudiant.rang_competence(competence)
 
-    promo_etudiants = session.query(Etudiant).filter_by(annee_but=etudiant.annee_but).all()
-
-    for c in competences:
         ressources_data = []
-        for posseder in c.relation_posseder:
-            ressource = posseder.relation_ressource
+        for ressource in competence.get_ressources():
+            note = etudiant.moyenne_ressource(ressource)
+            coeff = ressource.get_coef_ressource(competence.num_competence)
+            ressources_data.append({"nom_ressource": ressource.nom_ressource, "note": note, "coeff": coeff})
 
-            evaluation = (session.query(Evaluation).filter_by(ressource=ressource.id_ressource).first())
+        data.append({"competence": competence.nom_competence, "moyenne": moyenne_c, "rang": rang, "ressources": ressources_data})
 
-            note = None
-            if evaluation:
-                recevoir = (session.query(Recevoir).filter_by(num_evaluation=evaluation.num_evaluation, id_etudiant=etudiant.id_etudiant).first())
-                if recevoir:
-                    note = recevoir.note_finale
-
-            ressources_data.append({"nom_ressource": ressource.nom_ressource, "note": note, "coeff": posseder.coeff_ressource})
-
-        notes_existantes = [r["note"] for r in ressources_data if r["note"] is not None]
-        coeffs = [r["coeff"] for r in ressources_data if r["note"] is not None]
-        if notes_existantes:
-            total = sum(n * c for n, c in zip(notes_existantes, coeffs))
-            moyenne = round(total / sum(coeffs), 2)
-        else:
-            moyenne = None
-
-        moyennes_etudiant[c.num_competence] = moyenne
-
-        data.append({"competence": c.nom_competence, "num_competence": c.num_competence, "moyenne": moyenne, "ressources": ressources_data})
-
-    moyennes_valides = [m for m in moyennes_etudiant.values() if m is not None]
-    moyenne_generale = round(sum(moyennes_valides) / len(moyennes_valides), 2) if moyennes_valides else None
-
-    moyennes_generales_promo = []
-    moyennes_promo_par_competence = {c.num_competence: [] for c in competences}
-
-    for etu in promo_etudiants:
-        moyennes_temp = []
-        for c in competences:
-            ressources_poss = c.relation_posseder
-            notes_etu = []
-            coeffs_etu = []
-            for posseder in ressources_poss:
-                ressource = posseder.relation_ressource
-                evaluation = session.query(Evaluation).filter_by(ressource=ressource.id_ressource).first()
-                if evaluation:
-                    recevoir = session.query(Recevoir).filter_by(num_evaluation=evaluation.num_evaluation, id_etudiant=etu.id_etudiant).first()
-                    if recevoir and recevoir.note_finale is not None:
-                        notes_etu.append(recevoir.note_finale)
-                        coeffs_etu.append(posseder.coeff_ressource)
-
-            if notes_etu:
-                moyenne_etu_comp = sum(n * c for n, c in zip(notes_etu, coeffs_etu)) / sum(coeffs_etu)
-                moyennes_promo_par_competence[c.num_competence].append((etu.id_etudiant, moyenne_etu_comp))
-                moyennes_temp.append(moyenne_etu_comp)
-
-        if moyennes_temp:
-            moyenne_generale_etu = sum(moyennes_temp) / len(moyennes_temp)
-            moyennes_generales_promo.append(moyenne_generale_etu)
-
-    moyenne_promo_generale = round(statistics.mean(moyennes_generales_promo), 2) if moyennes_generales_promo else None
-    max_promo = round(max(moyennes_generales_promo), 2) if moyennes_generales_promo else None
-    min_promo = round(min(moyennes_generales_promo), 2) if moyennes_generales_promo else None
-
-    for c in data:
-        num_c = c["num_competence"]
-        notes_classees = sorted(moyennes_promo_par_competence[num_c], key=lambda x: x[1], reverse=True)
-        ids_ordonnes = [etu_id for etu_id, _ in notes_classees]
-        if etudiant.id_etudiant in ids_ordonnes:
-            rang = ids_ordonnes.index(etudiant.id_etudiant) + 1
-            total = len(ids_ordonnes)
-            c["rang"] = f"{rang}/{total}"
-        else:
-            c["rang"] = "~"
-
-    return render_template("notes_par_competences.html", etudiant=etudiant, id_etudiant=etudiant.id_etudiant, competences=data, moyenne_generale=moyenne_generale,
-        moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, title="Notes par compétences", subtitle="")
+    return render_template("notes_par_competences.html", etudiant=etudiant, competences=data, moyenne_generale=moyenne_generale,
+                           moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, title="Notes par compétences",
+                           subtitle="", id_etudiant=etudiant.id_etudiant)
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
@@ -154,7 +204,41 @@ def dernieres_notes(id_etudiant):
     evaluations = [e for e in list_evals_bonne_annee if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
     non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
     sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
-    return render_template("dernieres_notes.html",eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
+    return render_template("dernieres_notes.html", eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:id_evaluation>/statistiques")
+def pop_up_statistiques(id_etudiant, id_evaluation):
+    les_evaluations = session.query(Evaluation).filter_by().all()
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    list_evals_bonne_annee = []
+    for e in les_evaluations:
+        ressource = e.get_ressource()
+        if ressource.promo_cible == etudiant.annee_but:
+            list_evals_bonne_annee.append(e)
+    evaluations = [e for e in list_evals_bonne_annee if
+                   str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
+    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
+
+    note_eleve=Recevoir.get_one(id_etudiant, id_evaluation).get_note_finale()
+    note_auto_eval=ObtenirTotal.get_one(id_etudiant, id_evaluation).get_note_auto_eval()
+    evaluation=Evaluation.get_one(id_evaluation)
+    moyenne_eval=evaluation.moyenne_evaluation()
+    note_min=evaluation.min_promo()
+    note_max=evaluation.max_promo()
+    etudiant=Etudiant.get_one(id_etudiant)
+    evolutions_competences=etudiant.evolution_moyenne_competence(evaluation)
+    return render_template("pop_up_statistiques.html",
+                           id_etudiant=id_etudiant,
+                           evaluation=evaluation,
+                           note_eleve=note_eleve,
+                           auto_evaluation=note_auto_eval,
+                           note_moyenne=moyenne_eval,
+                           note_maximum=note_max,
+                           note_minimum=note_min,
+                           eval_non_sae=non_sae,
+                           eval_sae=sae,
+                           evolutions_competences=evolutions_competences)
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 def notes_par_ressource(id_etudiant):
@@ -181,7 +265,7 @@ def save_eval_simple(id_evaluation, promo_cible):
         try:
             eval.nom_evaluation = form.nom_evaluation.data
             eval.coef_evaluation = form.coef_evaluation.data
-            eval.ressource = form.combo_box_ressource.data
+            eval.id_ressource = form.combo_box_ressource.data
             db.session.commit()
             flash("Opération réussie.", "success")
         except Exception as e:
@@ -231,7 +315,7 @@ def insert_eval_simple(promo_cible):
         try :
             inserted_evaluation = Evaluation(nom_evaluation=un_form.nom_evaluation.data,
                                    coef_evaluation=un_form.coef_evaluation.data,
-                                   ressource=un_form.combo_box_ressource.data,
+                                   id_ressource=un_form.combo_box_ressource.data,
                                    description_evaluation="",
                                    date_creation=str(datetime.now().date()),
                                    git_demande=False)
@@ -594,7 +678,7 @@ def insert_note(id_evaluation):
                 flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
-@app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>", methods=("POST","GET"))
+@app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST","GET"))
 def erase_note(id_evaluation, id_etudiant):
     try:
         db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).delete()
