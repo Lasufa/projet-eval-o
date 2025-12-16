@@ -43,7 +43,9 @@
                         <td class="test">
                             <a href="{{ url_for('envoi_git', id_etudiant=id_etudiant) }}" class="btn btn-vert">Envoyer le git</a>
                             <a href="" class="btn btn-lavande">Feedback</a>
-                            <a href="" class="btn btn-violet-blanc">Afficher le barème</a>
+                            {% if ns.found == False %}
+                            <a href="{{url_for('vue_info_evaluation', vue_associe=notes_par_sae.html, num_evaluation=e.num_evaluation)}}" class="btn btn-violet-blanc">Afficher le barème</a>
+                            {% endif %}
                             <a href="" class="btn btn-violet">Statistiques</a>
                         </td>
                     </tr>

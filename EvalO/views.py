@@ -630,6 +630,18 @@ def submit_feedback(id_evaluation, id_etudiant):
             flash("Erreur lors de l'enregistrement du feedback : " + str(e), "danger")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
+
+@app.route("/<string:vue_associe>/<int:num_evaluation>/")
+def vue_info_evaluation(vue_associe, num_evaluation):
+    eval = session.query(Evaluation).filter(num_evaluation=num_evaluation).first()
+    init_grille = GrilleInfo()
+    for critere in eval.relation_critere:
+        init_grille.put_critere(critere)
+    grille_info = init_grille.get_grille_info()
+    print(grille_info)
+    return render_template("pop_up_bareme_info.html", grille_info=grille_info, evaluation=eval, vue_associe=vue_associe)
+
+
 @app.route("/auto-eval/")
 def auto_eval():
     form = AutoEvalForm()
