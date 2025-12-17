@@ -57,6 +57,7 @@ def envoi_git(id_etudiant, id_evaluation):
 def rejoindre_groupe(id_etudiant, id_evaluation):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm(id_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
+    groupe = None
     if form_rejoindre_un_groupe.validate_on_submit():
         id_groupe = form_rejoindre_un_groupe.nom_groupe.data
         groupe = Groupe.get_one(id_groupe)
@@ -141,8 +142,7 @@ def eraser_groupe(id_etudiant, id_evaluation):
     nb_membres = db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count()
     if nb_membres == 0:
         groupe.delete()
-        db.session.commit()
-
+    db.session.commit()
     return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
