@@ -4,17 +4,17 @@ from EvalO.model.apprentissage import Apprentissage
 
 def test_apprentissage_init():
     a = Apprentissage("Boucles", 1)
-    assert a.desc_apprentissage == "Boucles"
-    assert a.num_competence == 1
+    assert a.get_description_apprentissage() == "Boucles"
+    assert a.get_num_competence() == 1
 
 def test_apprentissage_repr():
     a = Apprentissage("Boucles", 1)
-    a.num_apprentissage = 10
+    a.set_num_apprentissage(10)
     assert repr(a) == "<Apprentissage (10) Boucles>"
 
 def test_getters():
     a = Apprentissage("Boucles", 5)
-    a.num_apprentissage = 7
+    a.set_num_apprentissage(7)
     assert a.get_num_competence() == 5
     assert a.get_num_apprentissage() == 7
 
@@ -45,5 +45,5 @@ def test_apprentissage_db(testapp):
 
         found = db.session.query(Apprentissage).first()
         assert found is not None
-        assert found.desc_apprentissage == "Test DB"
-        assert found.num_competence == 2
+        assert found.get_description_apprentissage() == "Test DB"
+        assert found.get_num_competence() == 2

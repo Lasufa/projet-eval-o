@@ -3,6 +3,7 @@ from ..app import db, session
 from .etudiant import Etudiant
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
+from .etudiant import Etudiant
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 
@@ -44,5 +45,14 @@ class Recevoir(db.Model):
         return self.relation_evaluation
     
 
-    def get_etudiant(self, id_etudiant):
-        return session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    def get_etudiant_object(self, id_etudiant):
+        return Etudiant.get_one(id_etudiant)
+
+    def get_feedback(self):
+        return self.feedback
+
+    def set_feedback(self, feedback):
+        self.feedback = feedback
+
+    def add(self):
+        db.session.add(self)

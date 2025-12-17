@@ -9,9 +9,8 @@ def test_init_and_get_note_bonus_groupe():
         note_bonus_groupe=3.5
     )
 
-    assert obt.id_groupe == 1
-    assert obt.id_bonus == 2
-    assert obt.note_bonus_groupe == 3.5
+    assert obt.get_id_groupe() == 1
+    assert obt.get_id_bonus() == 2
     assert obt.get_note_bonus_groupe() == 3.5
 
 

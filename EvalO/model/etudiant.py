@@ -2,7 +2,7 @@ from __future__ import annotations
 from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from sqlalchemy import or_
 #from EvalO.model.evaluation import Evaluation
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
@@ -37,7 +37,11 @@ class Etudiant(db.Model):
 
     @classmethod
     def get_one(cls, id_etudiant) -> Etudiant:
-        return cls.query.filter_by(id_etudiant=id_etudiant).first()
+        return db.session.query(cls).get(id_etudiant)
+
+    @classmethod
+    def get_one_or_404(cls, id_etudiant):
+        cls.query.get_or_404(id_etudiant)
 
     def get_id_etudiant(self) -> int:
         return self.id_etudiant
@@ -118,7 +122,7 @@ class Etudiant(db.Model):
         return evolution
 
     def moyenne_generale(self) -> float:
-        competences_but=Competence.query.all()
+        competences_but=Competence.all()
         total=0
         nb_valides=0
         for competence in competences_but:
@@ -136,9 +140,36 @@ class Etudiant(db.Model):
         for e in promo_etudiants:
             moyenne=e.moyenne_competence(competence)
             if moyenne is not None:
-                moyennes.append((e.id_etudiant, moyenne))
+                moyennes.append((e.get_id_etudiant(), moyenne))
         moyennes.sort(key=lambda x: x[1], reverse=True)
         for i, (id_e, moyenne) in enumerate(moyennes, start=1):
             if id_e == self.id_etudiant:
                 return i
         return None
+
+    @classmethod
+    def liste_etudiant(cls, promo_cible: int, etudiants_a_retirer) -> list:
+        lesEtudiants = session.query(cls).filter(or_(cls.annee_but == promo_cible)).all()
+        liste = []
+        for etu in lesEtudiants:
+            if etu not in etudiants_a_retirer:
+                liste.append((etu.get_id_etudiant(), etu.get_nom_etudiant() + " " + etu.get_prenom_etudiant()))
+        return liste
+
+    @classmethod
+    def get_etudiant(cls, id_etudiant):
+        etudiant = session.query(cls).filter_by(id_etudiant=id_etudiant).first()
+        return etudiant.get_nom_etudiant() + " " + etudiant.get_prenom_etudiant()
+
+    def get_relation_appartenir(self):
+        return self.relation_appartenir
+
+    def add(self):
+        db.session.add(self)
+
+    def set_relation_recevoir(self, relation_recevoir):
+        self.relation_recevoir = relation_recevoir
+
+    @classmethod
+    def add_all(cls, etudiants):
+        db.session.add_all(etudiants)

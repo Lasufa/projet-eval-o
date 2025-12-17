@@ -4,9 +4,9 @@ from EvalO.model.obtenir_bonus import ObtenirBonus
 def test_obtenir_bonus_init():
     ob = ObtenirBonus(id_etudiant=1, id_bonus=2, note_bonus_etudiant=3.5)
 
-    assert ob.id_etudiant == 1
-    assert ob.id_bonus == 2
-    assert ob.note_bonus_etudiant == 3.5
+    assert ob.get_id_etudiant() == 1
+    assert ob.get_id_bonus() == 2
+    assert ob.get_note_bonus_etudiant() == 3.5
 
 
 def test_get_note_bonus_etudiant():

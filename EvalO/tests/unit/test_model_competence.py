@@ -6,18 +6,18 @@ from EvalO.model.posseder import Posseder
 def test_competence_init(testapp):
     with testapp.app_context():
         c = Competence("Réaliser")
-        assert c.nom_competence == "Réaliser"
+        assert c.get_nom_competence() == "Réaliser"
 
 def test_competence_repr(testapp):
     with testapp.app_context():
         c = Competence("Optimiser")
-        c.num_competence = 5
+        c.set_num_competence(5)
         assert repr(c) == "<Compétence (5) Optimiser>"
 
 def test_get_num_competence(testapp):
     with testapp.app_context():
         c = Competence("Traiter")
-        c.num_competence = 7
+        c.set_num_competence(7)
         assert c.get_num_competence() == 7
 
 def test_get_ressources(testapp):
@@ -30,7 +30,7 @@ def test_get_ressources(testapp):
 
         # Création d'une compétence
         c = Competence("TestRessources")
-        db.session.add(c)
+        c.add()
         db.session.commit()
 
         # Création d'une ressource
@@ -41,7 +41,7 @@ def test_get_ressources(testapp):
             est_en_groupe=False,
             semsestre_ressource=1
         )
-        db.session.add(res)
+        res.add()
         db.session.commit()
 
         # Création de la relation Posseder
@@ -50,12 +50,12 @@ def test_get_ressources(testapp):
             num_competence=c.num_competence,
             coeff_ressource=1.0
         )
-        db.session.add(poss)
+        poss.add()
         db.session.commit()
 
         ressources = c.get_ressources()
         assert len(ressources) == 1
-        assert ressources[0].nom_ressource == "R1"
+        assert ressources[0].get_nom_ressource() == "R1"
 
 def test_competence_db(testapp):
     with testapp.app_context():
@@ -64,9 +64,9 @@ def test_competence_db(testapp):
         db.session.commit()
 
         c = Competence("DB Test Competence")
-        db.session.add(c)
+        c.add()
         db.session.commit()
 
         found = db.session.query(Competence).filter_by(nom_competence="DB Test Competence").first()
         assert found is not None
-        assert found.nom_competence == "DB Test Competence"
+        assert found.get_nom_competence() == "DB Test Competence"

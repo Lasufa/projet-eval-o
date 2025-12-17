@@ -15,3 +15,9 @@ class NoteCritere:
 
     def get_note_groupe(self):
         return self.note_groupe
+
+    def get_id_groupe(self):
+        return self.id_groupe
+
+    def get_notes_etudiants(self):
+        return self.notes_etudiants

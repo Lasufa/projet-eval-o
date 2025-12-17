@@ -29,18 +29,19 @@ def test_put_in_grille_notes_etudiant(testapp):
     with testapp.app_context():
         grille = GrilleNote()
         c1 = Competence("Réaliser"); c1.num_competence = 1
-        a1 = Apprentissage("Boucles", num_competence=1); a1.num_apprentissage = 1
+        a1 = Apprentissage("Boucles", num_competence=1)
+        a1.set_num_apprentissage(1)
 
-        grille.grille_notes = {c1.get_num_competence(): {a1.get_num_apprentissage(): {}}}
+        grille.set_grille_notes({c1.get_num_competence(): {a1.get_num_apprentissage(): {}}})
 
         critere = Critere("Lisibilité", 10.0, "O", num_apprentissage=1, num_evaluation=1)
-        db.session.add(critere)
+        critere.add()
         db.session.commit()
 
         obtention = ObtenirCritere(id_etudiant=10, id_critere=critere.id_critere, note_critere_etudiant=15)
         note_critere_etudiant = NoteCritere()
         note_critere_etudiant.put_note_etudiant(obtention.get_id_etudiant(), obtention.get_note_critere_etudiant())
-        critere.relation_obtenir_critere = [obtention]
+        critere.set_relation_obtenir_critere([obtention])
 
         Grille.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a1])
         Grille.build_competences_from_apprentissages = classmethod(lambda cls, apps: [c1])
@@ -56,27 +57,28 @@ def test_put_in_grille_notes_etudiant(testapp):
 def test_put_in_grille_notes_groupe(testapp):
     with testapp.app_context():
         g = Groupe("GroupeTest", nb_etu_max_groupe=3, num_evaluation=2)
-        db.session.add(g)
+        g.add()
         db.session.commit()
 
         e1 = Etudiant("Dupont", "Jean", 2025)
         e2 = Etudiant("Martin", "Paul", 2025)
-        db.session.add_all([e1, e2])
+        Etudiant.add_all([e1, e2])
         db.session.commit()
 
-        db.session.add_all([
-            Appartenir(id_etudiant=e1.id_etudiant, id_groupe=g.id_groupe),
-            Appartenir(id_etudiant=e2.id_etudiant, id_groupe=g.id_groupe)
-        ])
+        a1=Appartenir(id_etudiant=e1.id_etudiant, id_groupe=g.id_groupe)
+        a2=Appartenir(id_etudiant=e2.id_etudiant, id_groupe=g.id_groupe)
+        Appartenir.add_all([a1, a2])
         db.session.commit()
 
         grille = GrilleNote()
-        c2 = Competence("Optimiser"); c2.num_competence = 2
-        a2 = Apprentissage("Arbres", num_competence=2); a2.num_apprentissage = 2
-        grille.grille_notes = {c2.get_num_competence(): {a2.get_num_apprentissage(): {}}}
+        c2 = Competence("Optimiser")
+        c2.set_num_competence(2)
+        a2 = Apprentissage("Arbres", num_competence=2)
+        a2.set_num_apprentissage(2)
+        grille.set_grille_notes({c2.get_num_competence(): {a2.get_num_apprentissage(): {}}})
 
         critere = Critere("Structure", 5.0, "N", num_apprentissage=2, num_evaluation=2)
-        db.session.add(critere)
+        critere.add()
         db.session.commit()
 
         for etu in [e1, e2]:
@@ -85,22 +87,22 @@ def test_put_in_grille_notes_groupe(testapp):
                 id_critere=critere.id_critere,
                 note_critere_etudiant=12
             )
-            db.session.add(obtention_etudiant)
+            obtention_etudiant.add()
         db.session.commit()
 
         obtention_groupe = ObtenirCritereGroupe(
             id_groupe=g.id_groupe, id_critere=critere.id_critere, note_critere_groupe=14
         )
-        db.session.add(obtention_groupe)
+        obtention_groupe.add()
         db.session.commit()
 
-        critere.relation_obtenir_critere_groupe = [obtention_groupe]
+        critere.set_relation_obtenir_critere_groupe([obtention_groupe])
 
         class MockGroupe:
             def __init__(self, etudiants):
                 self.etudiants = etudiants
             def get_id_etudiants(self):
-                return [e.id_etudiant for e in self.etudiants]
+                return [e.get_id_etudiant() for e in self.etudiants]
 
         ObtenirCritereGroupe.get_groupe_in_list = lambda self, id_groupe: MockGroupe([e1, e2])
 
@@ -117,12 +119,14 @@ def test_put_in_grille_notes_groupe(testapp):
 def test_put_critere(testapp):
     with testapp.app_context():
         grille = GrilleInfo()
-        c1 = Competence("Réaliser"); c1.num_competence = 1
-        a1 = Apprentissage("Boucles", num_competence=1); a1.num_apprentissage = 1
-        grille.grille_info = {c1.get_num_competence(): {a1.get_num_apprentissage(): []}}
+        c1 = Competence("Réaliser")
+        c1.set_num_competence(1)
+        a1 = Apprentissage("Boucles", num_competence=1)
+        a1.set_num_apprentissage(1)
+        grille.set_grille_info({c1.get_num_competence(): {a1.get_num_apprentissage(): []}})
 
         critere = Critere("Lisibilité", 10.0, "O", num_apprentissage=1, num_evaluation=1)
-        db.session.add(critere)
+        critere.add()
         db.session.commit()
 
         Grille.build_apprentissages_from_nums_apprentissages = classmethod(lambda cls, nums: [a1])
@@ -138,8 +142,10 @@ def test_put_critere(testapp):
 
 def test_grille_classmethods(testapp):
     with testapp.app_context():
-        c1 = Competence("Comp1"); c1.num_competence = 1
-        a1 = Apprentissage("Appr1", num_competence=1); a1.num_apprentissage = 1
+        c1 = Competence("Comp1")
+        c1.set_num_competence(1)
+        a1 = Apprentissage("Appr1", num_competence=1)
+        a1.set_num_apprentissage(1)
 
         # Mock query.get pour test unit
         Apprentissage.query.get = lambda num: a1 if num == a1.get_num_apprentissage() else None

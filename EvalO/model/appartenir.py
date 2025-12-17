@@ -1,3 +1,4 @@
+from __future__ import annotations
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
@@ -22,3 +23,19 @@ class Appartenir(db.Model):
 
     def get_id_etudiant(self):
         return self.id_etudiant
+
+    def get_id_groupe(self):
+        return self.id_groupe
+
+    def get_relation_groupe(self):
+        return self.relation_groupe
+
+    def delete(self):
+        db.session.delete(self)
+
+    def add(self):
+        db.session.add(self)
+
+    @classmethod
+    def add_all(cls, appartenirs):
+        db.session.add_all(appartenirs)

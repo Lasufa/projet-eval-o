@@ -8,18 +8,18 @@
             <i class="fa-solid fa-user"></i>
         </section>
         <section class="infos-profil">
-            <p>{{ etudiant.prenom_etudiant }} {{ etudiant.nom_etudiant }}</p>
-            <p>BUT {{ etudiant.annee_but }}</p>
+            <p>{{ etudiant.get_prenom_etudiant() }} {{ etudiant.get_nom_etudiant() }}</p>
+            <p>BUT {{ etudiant.get_annee_but() }}</p>
         </section>
     {% for g in groupes %}
     <div class="container-envoi-git">
-    {% if g.relation_groupe.relation_evaluation.num_evaluation == id_evaluation %}
-    <p>{{ g.relation_groupe.relation_evaluation.nom_evaluation }}</p>
+    {% if g.get_relation_groupe().get_relation_evaluation().get_num_evaluation() == id_evaluation %}
+    <p>{{ g.get_relation_groupe().get_relation_evaluation().get_nom_evaluation() }}</p>
     <form method="POST">
         {{ form.hidden_tag() }}
         <div class="form-lien-git">
             <section class="groupe">
-                <p>Groupe Actuel : {{ g.relation_groupe.nom_groupe }}</p>
+                <p>Groupe Actuel : {{ g.get_relation_groupe().get_nom_groupe() }}</p>
             </section>
             {{ form.lien_git.label }}
             {{ form.lien_git(size=50, class_="form-control") }}

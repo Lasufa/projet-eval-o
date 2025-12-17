@@ -9,14 +9,14 @@ class Grille(ABC):
     def build_apprentissages_from_nums_apprentissages(cls, nums_apprentissages: list[int]) -> list[Apprentissage]:
         apprentissages: list[Apprentissage] = []
         for num in nums_apprentissages:
-            apprentissages.append(Apprentissage.query.get(num))
+            apprentissages.append(Apprentissage.get_one(num))
         return apprentissages
 
     @classmethod
     def build_competences_from_apprentissages(cls, apprentissages: list[Apprentissage]) -> list[Competence]:
         competences: list[Competence] = []
         for apprentissage in apprentissages:
-            competences.append(Competence.query.get(apprentissage.get_num_competence()))
+            competences.append(Competence.get_one(apprentissage.get_num_competence()))
         return competences
 
     @classmethod

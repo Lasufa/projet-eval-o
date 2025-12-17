@@ -25,3 +25,12 @@ class ObtenirBonus(db.Model):
 
     def __repr__(self) -> str:
         return '<NoteBonusEtudiant %d>' % (self.note_bonus_etudiant)
+
+    def get_id_etudiant(self):
+        return self.id_etudiant
+
+    def get_id_bonus(self):
+        return self.id_bonus
+
+    def get_note_bonus_etudiant(self):
+        return self.note_bonus_etudiant

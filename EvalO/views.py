@@ -1,7 +1,6 @@
 from .app import app, session, db, cache
 from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluationForm
 from EvalO.model import *
-from EvalO.tools import *
 
 from flask import render_template, request, redirect, url_for, flash
 
@@ -34,14 +33,14 @@ def envoi_git(id_etudiant, id_evaluation):
         si l'operation a reussi ou non
     """
     form_lien_git = FormLienGit(id_evaluation)
-    etudiant = db.session.query(Etudiant).get(id_etudiant)  
-    groupes = etudiant.relation_appartenir
+    etudiant = Etudiant.get_one(id_etudiant)
+    groupes = etudiant.get_relation_appartenir()
     appartenances = (db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant,Groupe.num_evaluation == id_evaluation).first())
     if form_lien_git.validate_on_submit():
         try:
             if appartenances:
-                groupe = appartenances.relation_groupe
-                groupe.lien_git = form_lien_git.lien_git.data
+                groupe = appartenances.get_relation_groupe()
+                groupe.set_lien_git(form_lien_git.lien_git.data)
                 db.session.commit()
                 flash("Opération réussie.", "success")
             else: 
@@ -57,13 +56,12 @@ def envoi_git(id_etudiant, id_evaluation):
 @app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/<int:id_evaluation>/", methods=("POST", "GET"))
 def rejoindre_groupe(id_etudiant, id_evaluation):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm(id_evaluation)
-    etudiant = session.get(Etudiant, id_etudiant)
-    groupe = None
+    etudiant = Etudiant.get_one(id_etudiant)
     if form_rejoindre_un_groupe.validate_on_submit():
         id_groupe = form_rejoindre_un_groupe.nom_groupe.data
-        groupe = db.session.get(Groupe, id_groupe)
-        
-        if groupe.num_evaluation != id_evaluation:
+        groupe = Groupe.get_one(id_groupe)
+
+        if groupe.get_num_evaluation() != id_evaluation:
             flash("Ce groupe n'appartient pas à cette évaluation.", "danger")
             return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
@@ -76,26 +74,26 @@ def rejoindre_groupe(id_etudiant, id_evaluation):
         )
 
         if ancien_lien:
-            db.session.delete(ancien_lien)
+            ancien_lien.delete()
             db.session.commit()
             flash("Vous avez quitté votre ancien groupe pour cette évaluation.", "info")
 
         deja_membre = db.session.query(Appartenir).filter_by(
         id_etudiant=id_etudiant,
-        id_groupe=groupe.id_groupe
+        id_groupe=groupe.get_id_groupe()
         ).first()
 
         if deja_membre:
             flash("Vous faites déjà partie de ce groupe.", "info")
             return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
         
-        if groupe.nb_etu_max_groupe <= db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count():
+        if groupe.get_nb_etu_max_groupe() <= db.session.query(Appartenir).filter_by(id_groupe=groupe.get_id_groupe()).count():
             flash("Le groupe est plein.", "warning")
         
         else:
             try:
-                lien = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.id_groupe)
-                db.session.add(lien)
+                lien = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.get_id_groupe())
+                lien.add()
                 db.session.commit()
                 flash("Vous avez rejoint le groupe avec succès !", "success")
             except Exception as e:
@@ -105,24 +103,24 @@ def rejoindre_groupe(id_etudiant, id_evaluation):
 
 @app.route("/etudiant/<int:id_etudiant>/cree-groupe/<int:id_evaluation>/", methods=("POST","GET"))
 def creer_groupe(id_etudiant, id_evaluation):
-    etudiant = session.get(Etudiant, id_etudiant)
-    groupe = Groupe(etudiant.prenom_etudiant, 4, id_evaluation)
+    etudiant = Etudiant.get_one(id_etudiant)
+    groupe = Groupe(etudiant.get_prenom_etudiant(), 4, id_evaluation)
     appartenance_existante = (db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant,Groupe.num_evaluation == id_evaluation).first())
     if appartenance_existante:
         flash("Vous appartenez déjà à un groupe pour cette évaluation.","warning")
         return redirect(url_for("rejoindre_groupe",id_etudiant=id_etudiant,id_evaluation=id_evaluation))
     try:
-        db.session.add(groupe)
+        groupe.add()
         db.session.commit()
-        appartenir = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.id_groupe)
-        all_appartenir_etudiant = session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).all()
+        appartenir = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.get_id_groupe())
+        all_appartenir_etudiant = session.query(Appartenir).filter_by(id_groupe=groupe.get_id_groupe()).all()
         for appartenir in all_appartenir_etudiant:
-            if appartenir.id_etudiant == id_etudiant and appartenir.id_groupe != groupe.id_groupe and appartenir.get_groupe(appartenir.id_groupe).num_evaluation == id_evaluation:
-                db.session.delete(appartenir)
+            if appartenir.get_id_etudiant() == id_etudiant and appartenir.get_id_groupe() != groupe.get_id_groupe() and appartenir.get_groupe(appartenir.get_id_groupe()).get_num_evaluation() == id_evaluation:
+                appartenir.delete()
                 db.session.commit()
-        db.session.add(appartenir)
+        appartenir.add()
         db.session.commit()
-        flash("Opération réussie, vous avez créé le groupe : " + groupe.nom_groupe +".", "success")
+        flash("Opération réussie, vous avez créé le groupe : " + groupe.get_nom_groupe() +".", "success")
     except Exception as e:
         db.session.rollback()
         flash("Erreur lors de la création du groupe : " + str(e), "danger")
@@ -137,19 +135,21 @@ def eraser_groupe(id_etudiant, id_evaluation):
         flash("Vous n'appartenez à aucun groupe pour cette évaluation.", "warning")
         return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
-    groupe = lien.relation_groupe
-    db.session.delete(lien)
+    groupe = lien.get_relation_groupe()
+    lien.delete()
     db.session.flush()
     nb_membres = db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count()
     if nb_membres == 0:
-        db.session.delete(groupe) 
-    db.session.commit()
+        groupe.delete()
+        db.session.commit()
+
     return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
 def notes_par_competences(id_etudiant):
-    etudiant = Etudiant.query.get_or_404(id_etudiant)
-    competences = Competence.query.all()
+    etudiant = Etudiant.get_one_or_404(id_etudiant)
+    competences = Competence.all()
+
 
     moyenne_generale = etudiant.moyenne_generale()
 
@@ -175,43 +175,43 @@ def notes_par_competences(id_etudiant):
         ressources_data = []
         for ressource in competence.get_ressources():
             note = etudiant.moyenne_ressource(ressource)
-            coeff = ressource.get_coef_ressource(competence.num_competence)
-            ressources_data.append({"nom_ressource": ressource.nom_ressource, "note": note, "coeff": coeff})
+            coeff = ressource.get_coef_ressource(competence.get_num_competence())
+            ressources_data.append({"nom_ressource": ressource.get_nom_ressource(), "note": note, "coeff": coeff})
 
-        data.append({"competence": competence.nom_competence, "moyenne": moyenne_c, "rang": rang, "ressources": ressources_data})
+        data.append({"competence": competence.get_nom_competence(), "moyenne": moyenne_c, "rang": rang, "ressources": ressources_data})
 
     return render_template("notes_par_competences.html", etudiant=etudiant, competences=data, moyenne_generale=moyenne_generale,
                            moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, title="Notes par compétences",
-                           subtitle="", id_etudiant=etudiant.id_etudiant)
+                           subtitle="", id_etudiant=etudiant.get_id_etudiant())
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 def dernieres_notes(id_etudiant):
 
-    les_evaluations = session.query(Evaluation).filter_by().all()
+    les_evaluations = Evaluation.all()
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     list_evals_bonne_annee = []
     for e in les_evaluations:
         ressource = e.get_ressource()
-        if ressource.promo_cible == etudiant.annee_but:
+        if ressource.get_promo_cible() == etudiant.get_annee_but():
             list_evals_bonne_annee.append(e)
-    evaluations = [e for e in list_evals_bonne_annee if str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
-    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
-    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
+    evaluations = [e for e in list_evals_bonne_annee if e.str_to_date() > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == False]
+    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == True]
     return render_template("dernieres_notes.html", eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:id_evaluation>/statistiques")
 def pop_up_statistiques(id_etudiant, id_evaluation):
-    les_evaluations = session.query(Evaluation).filter_by().all()
-    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    les_evaluations = Evaluation.all()
+    etudiant = Etudiant.get_one(id_etudiant)
     list_evals_bonne_annee = []
     for e in les_evaluations:
         ressource = e.get_ressource()
-        if ressource.promo_cible == etudiant.annee_but:
+        if ressource.get_promo_cible() == etudiant.get_annee_but():
             list_evals_bonne_annee.append(e)
     evaluations = [e for e in list_evals_bonne_annee if
-                   str_to_date(str(e.date_creation)) > datetime.now().date() - relativedelta(year=1)]
-    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == False]
-    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().est_sae == True]
+                   e.str_to_date() > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == False]
+    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == True]
 
     note_eleve=Recevoir.get_one(id_etudiant, id_evaluation).get_note_finale()
     note_auto_eval=ObtenirTotal.get_one(id_etudiant, id_evaluation).get_note_auto_eval()
@@ -235,30 +235,30 @@ def pop_up_statistiques(id_etudiant, id_evaluation):
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 def notes_par_ressource(id_etudiant):
-    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
-    annee_but = etudiant.annee_but
+    etudiant = Etudiant.get_one(id_etudiant)
+    annee_but = etudiant.get_annee_but()
     les_ressources = session.query(Ressource).filter_by(promo_cible = annee_but).all()
     return render_template("notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
 
 @app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
 def update_evaluation(promo_cible, id_evaluation):
-    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
-    form = CreerEvaluationForm(promo_cible, nom_evaluation=eval.nom_evaluation,
-                               coef_evaluation=eval.coef_evaluation,
-                               combo_box_ressource=eval.get_ressource().nom_ressource)
+    eval = Evaluation.get_one(id_evaluation)
+    form = CreerEvaluationForm(promo_cible, nom_evaluation=eval.get_nom_evaluation(),
+                               coef_evaluation=eval.get_coef(),
+                               combo_box_ressource=eval.get_ressource().get_nom_ressource())
     return render_template("update_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible, id_evaluation=id_evaluation)
 
 
 @app.route("/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST",))
 def save_eval_simple(id_evaluation, promo_cible):
-    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    eval = Evaluation.get_one(id_evaluation)
     form = CreerEvaluationForm(promo_cible)
     if form.validate_on_submit():
         try:
-            eval.nom_evaluation = form.nom_evaluation.data
-            eval.coef_evaluation = form.coef_evaluation.data
-            eval.id_ressource = form.combo_box_ressource.data
+            eval.set_nom_evaluation(form.nom_evaluation.data)
+            eval.set_coef(form.coef_evaluation.data)
+            eval.set_id_ressource(form.combo_box_ressource.data)
             db.session.commit()
             flash("Opération réussie.", "success")
         except Exception as e:
@@ -270,8 +270,8 @@ def save_eval_simple(id_evaluation, promo_cible):
 
 @app.route("/delete-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
 def delete_evaluation(id_evaluation, promo_cible):
-    les_ressources = session.query(Ressource).all()
-    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    les_ressources = Ressource.all()
+    eval = Evaluation.get_one(id_evaluation)
     return render_template("pop_up_supprimer_eval_simple.html", title="Gérer les évaluations",ressources=les_ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible, eval=eval)
     
 
@@ -335,12 +335,12 @@ def creer_sae_menu(promo_cible, key_evaluation):
     else:
         evaluation = cache.get(key_evaluation)
     print(evaluation)
-    is_new = sae_is_new()
-    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
-                                  coef_sae=evaluation.coef_evaluation,
-                                  combo_box_ressource=evaluation.ressource,
-                                  description=evaluation.description_evaluation)
-    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    is_new = Evaluation.sae_is_new()
+    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
+                                  coef_sae=evaluation.get_coef(),
+                                  combo_box_ressource=evaluation.get_ressource(),
+                                  description=evaluation.get_description())
+    engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
     form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
     form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
@@ -352,7 +352,7 @@ def creer_sae_menu(promo_cible, key_evaluation):
 
 @app.route("/professeur/creer-sae/redirect/retour/<int:promo_cible>/")
 def retour_creer_sae(promo_cible):
-    if sae_is_new():
+    if Evaluation.sae_is_new():
         return redirect(url_for('main_professeur'))
     else:
         cache.delete('new_sae')
@@ -360,30 +360,30 @@ def retour_creer_sae(promo_cible):
 
 @app.route("/professeur/creer-sae/put_in_cache/<int:promo_cible>/eval/<int:num_evaluation>/")
 def put_in_cache_sae(promo_cible, num_evaluation):
-    evaluation = session.query(Evaluation).filter_by(num_evaluation=num_evaluation).first()
+    evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:
         flash("Évaluation introuvable.", "danger")
         return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))  
-    key_evaluation = set_key_eval_in_cache(evaluation)
+    key_evaluation = evaluation.set_key_eval_in_cache()
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
 @app.route("/professeur/creer-sae/modif-info/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
 def modif_info_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
-    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.nom_evaluation,
-                                coef_sae=evaluation.coef_evaluation,
-                                combo_box_ressource=evaluation.ressource,
-                                description=evaluation.description_evaluation)
+    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
+                                coef_sae=evaluation.get_coef(),
+                                combo_box_ressource=evaluation.get_ressource(),
+                                description=evaluation.get_description())
     if form_creer_sae.validate_on_submit():
         all_eval_name = session.query(Evaluation.nom_evaluation).all()
-        if evaluation.nom_evaluation in all_eval_name:
+        if evaluation.get_nom_evaluation() in all_eval_name:
             flash ("Le nom de l'évaluation existe déjà. Veuillez en choisir un autre.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        evaluation.nom_evaluation = form_creer_sae.nom_sae.data
-        evaluation.coef_evaluation = form_creer_sae.coef_sae.data
-        evaluation.ressource = form_creer_sae.combo_box_ressource.data
-        evaluation.description_evaluation = form_creer_sae.description.data
+        evaluation.set_nom_evaluation(form_creer_sae.nom_sae.data)
+        evaluation.set_coef(form_creer_sae.coef_sae.data)
+        evaluation.set_id_ressource(form_creer_sae.combo_box_ressource.data)
+        evaluation.set_description(form_creer_sae.description.data)
 
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash("Informations mises à jour avec succès.", "success")
@@ -392,7 +392,7 @@ def modif_info_sae(promo_cible, key_evaluation):
 @app.route("/professeur/creer-sae/ajouter-critere/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
 def ajouter_critere_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
-    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
     if form_ajouter_critere.validate_on_submit():
         if form_ajouter_critere.checkbox_en_groupe.data == 'O':
@@ -402,35 +402,34 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
         if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
             flash("Le barème du critere doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        critere = Critere(num_evaluation=evaluation.num_evaluation,
+        critere = Critere(num_evaluation=evaluation.get_num_evaluation(),
                           nom_critere=form_ajouter_critere.nom_critere.data,
                           bareme_critere=form_ajouter_critere.nbr_points_critere.data,
                           critere_individuel=engroupe,
                           num_apprentissage=form_ajouter_critere.acs_associe.data)
-
-        evaluation.relation_critere.append(critere)
+        evaluation.get_relation_critere().append(critere)
         cache.set(key_evaluation, evaluation, timeout=3000)
-        flash(f"Critère {critere.nom_critere} ajouté avec succès.", "success")
+        flash(f"Critère {critere.get_nom_critere()} ajouté avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/supprimer-cirtere/<int:promo_cible>/<string:key_evaluation>/<int:id_critere>/")
 def supprimer_critere_sae(key_evaluation, promo_cible,id_critere):
     evaluation = cache.get(key_evaluation)
     critere_to_remove = None
-    for critere in evaluation.relation_critere:
-        if critere.id_critere == id_critere:
+    for critere in evaluation.get_relation_critere():
+        if critere.get_id_critere() == id_critere:
             critere_to_remove = critere
             break
     if critere_to_remove:
-        evaluation.relation_critere.remove(critere_to_remove)
+        evaluation.get_relation_critere().remove(critere_to_remove)
         cache.set(key_evaluation, evaluation, timeout=3000)
-        flash(f"Critère {critere_to_remove.nom_critere} supprimé avec succès.", "success")
+        flash(f"Critère {critere_to_remove.get_nom_critere()} supprimé avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/ajouter-livrable/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
 def ajouter_livrable_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
-    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
     if form_ajouter_livrable.validate_on_submit():
         if form_ajouter_livrable.checkbox_en_groupe.data == 'O':
@@ -440,12 +439,12 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
         if form_ajouter_livrable.nbr_points_livrable.data <= 0 or form_ajouter_livrable.nbr_points_livrable.data >= 1000:
             flash("Le barème du livrable doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        livrable = Livrable(num_evaluation=evaluation.num_evaluation,
+        livrable = Livrable(num_evaluation=evaluation.get_num_evaluation(),
                            description_livrable=form_ajouter_livrable.nom_livrable.data,
                           bareme_livrable=form_ajouter_livrable.nbr_points_livrable.data,
                           livrable_individuel=engroupe)
 
-        evaluation.relation_livrables.append(livrable)
+        evaluation.get_relation_livrables().append(livrable)
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash(f"Un nouveau livrable a été ajouté avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
@@ -454,12 +453,12 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
 def supprimer_livrable_sae(key_evaluation, promo_cible,id_livrable):
     evaluation = cache.get(key_evaluation)
     livrable_to_remove = None
-    for livrable in evaluation.relation_livrables:
-        if livrable.id_livrable == id_livrable:
+    for livrable in evaluation.get_relation_livrables():
+        if livrable.get_id_livrable() == id_livrable:
             livrable_to_remove = livrable
             break
     if livrable_to_remove:
-        evaluation.relation_livrables.remove(livrable_to_remove)
+        evaluation.get_relation_livrables().remove(livrable_to_remove)
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash(f"livrable supprimé avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
@@ -467,7 +466,7 @@ def supprimer_livrable_sae(key_evaluation, promo_cible,id_livrable):
 @app.route("/professeur/creer-sae/ajouter-bonus/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
 def ajouter_bonus_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
-    engroupe = evaluation.get_ressource().est_en_groupe if evaluation.get_ressource() else False
+    engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
     if form_ajouter_bonus.validate_on_submit():
         if form_ajouter_bonus.checkbox_en_groupe.data == 'O':
@@ -477,12 +476,12 @@ def ajouter_bonus_sae(promo_cible, key_evaluation):
         if form_ajouter_bonus.form_ajouter_bonus.data <= 0 or form_ajouter_bonus.form_ajouter_bonus.data >= 1000:
             flash("Le barème du bonus doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        bonus = Bonus(num_evaluation=evaluation.num_evaluation,
+        bonus = Bonus(num_evaluation=evaluation.get_num_evaluation(),
                            description_bonus=form_ajouter_bonus.nom_bonus.data,
                           bareme_bonus=form_ajouter_bonus.nbr_points_bonus.data,
                           bonus_individuel=engroupe)
 
-        evaluation.relation_bonus.append(bonus)
+        evaluation.get_relation_bonus().append(bonus)
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash(f"Un nouveau bonus a été ajouté avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
@@ -491,12 +490,12 @@ def ajouter_bonus_sae(promo_cible, key_evaluation):
 def supprimer_bonus_sae(key_evaluation, promo_cible,id_bonus):
     evaluation = cache.get(key_evaluation)
     bonus_to_remove = None
-    for bonus in evaluation.relation_bonus:
-        if bonus.id_bonus == id_bonus:
+    for bonus in evaluation.get_relation_bonus():
+        if bonus.get_id_bonus() == id_bonus:
             bonus_to_remove = bonus
             break
     if bonus_to_remove:
-        evaluation.relation_bonus.remove(bonus_to_remove)
+        evaluation.get_relation_bonus().remove(bonus_to_remove)
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash(f"bonus supprimé avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
@@ -505,35 +504,33 @@ def supprimer_bonus_sae(key_evaluation, promo_cible,id_bonus):
 @app.route("/professeur/creer-sae/ajouter-sae/<int:promo_cible>/<string:key_evaluation>/", methods=("POST","GET"))
 def inserer_sae(promo_cible, key_evaluation):
     cached_evaluation = cache.get(key_evaluation)
-    if cached_evaluation.nom_evaluation == "":
+    if cached_evaluation.get_nom_evaluation() == "":
         flash("Le nom de la SAE ne peut pas être vide.", "danger")
         return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-    if cached_evaluation.relation_critere == [] and cached_evaluation.relation_livrables == [] and cached_evaluation.relation_bonus == []:
+    if cached_evaluation.get_relation_critere() == [] and cached_evaluation.get_relation_livrables() == [] and cached_evaluation.get_relation_bonus() == []:
         flash("Une SAE doit contenir au moins un critère ou un livrable ou bonus.", "danger")
         return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
-    allevalnum = [eval.num_evaluation for eval in session.query(Evaluation).all()]
+    allevalnum = [eval.get_num_evaluation() for eval in Evaluation.all()]
 
-    if cached_evaluation.num_evaluation in allevalnum:
+    if cached_evaluation.get_num_evaluation() in allevalnum:
         try:
 
-            existing_eval = session.query(Evaluation).filter_by(num_evaluation=cached_evaluation.num_evaluation).first()
+            existing_eval = Evaluation.get_one(cached_evaluation.get_num_evaluation())
 
-            for critere in existing_eval.relation_critere:
-                if critere not in cached_evaluation.relation_critere:
-                    db.session.delete(critere)
-            for livrable in existing_eval.relation_livrables:
-                if livrable not in cached_evaluation.relation_livrables:
-                    db.session.delete(livrable)
-            for bonus in existing_eval.relation_bonus:
-                if bonus not in cached_evaluation.relation_bonus:
-                    db.session.delete(bonus)
+            for critere in existing_eval.get_relation_critere():
+                if critere not in cached_evaluation.get_relation_critere():
+                    critere.delete()
+            for livrable in existing_eval.get_relation_livrables():
+                if livrable not in cached_evaluation.get_relation_livrables():
+                    livrable.delete()
+            for bonus in existing_eval.get_relation_bonus():
+                if bonus not in cached_evaluation.get_relation_bonus():
+                    bonus.delete()
             
             db.session.commit()
-
-            existing_eval = session.merge(cached_evaluation)
             
             db.session.commit()
             flash("modifiction effective.", "success")
@@ -547,7 +544,7 @@ def inserer_sae(promo_cible, key_evaluation):
         try :
             db.session.add(cached_evaluation)
             db.session.commit()
-            flash("nouvelle Sae " + cached_evaluation.nom_evaluation + " créer", "success")
+            flash("nouvelle Sae " + cached_evaluation.get_nom_evaluation() + " créer", "success")
         except Exception as e:
             db.session.rollback()
             flash("Erreur lors de l'insertion de la SAE : " + str(e), "danger")
@@ -557,7 +554,7 @@ def inserer_sae(promo_cible, key_evaluation):
 
 @app.route("/professeur/gerer-acs/")
 def gerer_acs():
-    apprentissages = session.query(Apprentissage).all()
+    apprentissages = Apprentissage.all()
     return render_template("gerer_acs.html", title="Gérer les apprentissages critiques", subtitle="", apprentissages=apprentissages)
 
 @app.route('/professeur/creer-ACS/')
@@ -578,17 +575,16 @@ def modif_acs(num_apprentissage):
 
 @app.route('/professeur/update-ACS/<string:num_apprentissage>/', methods=("POST",))
 def update_acs(num_apprentissage):
-    app = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()    
+    app = Apprentissage.get_one(num_apprentissage)
     form_creer_acs = CreerACSForm(
-        nom_acs=app.num_apprentissage,
-        description_acs=app.desc_apprentissage,
-        combo_box_competences=app.num_competence
+        nom_acs=app.get_num_apprentissage(),
+        description_acs=app.get_desc_apprentissage(),
+        combo_box_competences=app.get_num_competence()
     )
     if form_creer_acs.validate_on_submit():
-        apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
         try:
-            apprentissage.desc_apprentissage = form_creer_acs.description_acs.data
-            apprentissage.num_competence = form_creer_acs.combo_box_competences.data
+            app.set_description_apprentissage(form_creer_acs.description_acs.data)
+            app.set_num_competence(form_creer_acs.combo_box_competences.data)
             db.session.commit()
             flash("Opération réussie.", "success")
         except Exception as e:
@@ -600,13 +596,13 @@ def update_acs(num_apprentissage):
 
 @app.route('/professeur/pop_up-supprimer-ACS/<string:num_apprentissage>/')
 def pop_up_supprimer_acs(num_apprentissage):
-    apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
+    apprentissage = Apprentissage.get_one(num_apprentissage)
     return render_template("pop_up_supprimer_acs.html", title="Gérer les apprentissages critiques", subtitle="", apprentissage=apprentissage)
 
 
 @app.route('/professeur/erase_acs/<string:num_apprentissage>/', methods=("POST","GET"))
 def erase_acs(num_apprentissage):
-    apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
+    apprentissage = Apprentissage.get_one(num_apprentissage)
     try:
         db.session.delete(apprentissage)
         db.session.commit()
@@ -623,7 +619,7 @@ def insert_acs():
     form_creer_acs = CreerACSForm()
     if form_creer_acs.validate_on_submit():
         try :
-            if session.query(Apprentissage).filter_by(num_apprentissage=form_creer_acs.nom_acs.data).first() is not None:
+            if Apprentissage.get_one(form_creer_acs.nom_acs.data) is not None:
                 flash(f"L'ACS {form_creer_acs.nom_acs.data} existe déjà., veuillé changer le nom", "danger")
             else:
                 inserted_acs = Apprentissage(
@@ -633,7 +629,7 @@ def insert_acs():
                 )
                 db.session.add(inserted_acs)
                 db.session.commit()
-                flash(f"Opération réussie., apprentissage {inserted_acs.num_apprentissage} créer avec sucess", "success")
+                flash(f"Opération réussie., apprentissage {inserted_acs.get_num_apprentissage()} créer avec sucess", "success")
 
         except Exception as e:
             db.session.rollback()
@@ -644,18 +640,18 @@ def insert_acs():
 
 @app.route("/professeur/noter-etudiant/<int:id_evaluation>/")
 def noter_etudiant(id_evaluation):
-    evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    evaluation = Evaluation.get_one(id_evaluation)
     all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
-    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.id_etudiant) for etudiant_note in all_recevoir}
-    form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
+    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
+    form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
     return render_template("noter_etudiants.html", form=form_noter_etudiant, etudiants_note=all_recevoir, evaluation=evaluation, title="Noter les étudiants", subtitle="")
 
 @app.route("/noter-etudiant/ajouter/<int:id_evaluation>/", methods=("POST",))
 def insert_note(id_evaluation):
-    evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    evaluation = Evaluation.get_one(id_evaluation)
     etudiants_note = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
-    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.id_etudiant) for etudiant_note in etudiants_note}
-    form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().promo_cible, etudiants_a_retirer=etudiant_a_retirer)
+    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in etudiants_note}
+    form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
     if form_noter_etudiant.validate_on_submit():
         if form_noter_etudiant.note.data < 0 or form_noter_etudiant.note.data > 20:
             flash("La note doit être comprise entre 0 et 20.", "warning")
@@ -684,11 +680,11 @@ def erase_note(id_evaluation, id_etudiant):
 
 @app.route("/feedback/<int:id_evaluation>/etudiant/<int:id_etudiant>/")
 def feedback(id_evaluation, id_etudiant):
-    evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
-    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    evaluation = Evaluation.get_one(id_evaluation)
+    etudiant = Etudiant.get_one(id_etudiant)
     recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).first()
     if recevoir.feedback is not None:
-        form_feedback = FeedbackForm(feedback=recevoir.feedback)
+        form_feedback = FeedbackForm(feedback=recevoir.get_feedback())
     else:
         form_feedback = FeedbackForm()
     return render_template("feedback.html", form=form_feedback, evaluation=evaluation, etudiant=etudiant, title="Donner un feedback", subtitle="")
@@ -699,7 +695,8 @@ def submit_feedback(id_evaluation, id_etudiant):
     if form_feedback.validate_on_submit():
         try:
             recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).first()
-            recevoir.feedback = form_feedback.feedback.data
+            recevoir.set_feedback(form_feedback.feedback.data)
+
             db.session.commit()
             flash("Feedback enregistré avec succès.", "success")
         except Exception as e:
@@ -719,13 +716,13 @@ def main_professeur():
 
 @app.route("/professeur/noter-evaluation/<int:promo_cible>/")
 def noter_evaluation_menu(promo_cible):
-    les_ressources = session.query(Ressource).all()
+    les_ressources = Ressource.all()
     return render_template("noter_evaluation_menu.html", ressources=les_ressources, title="Noter une évaluation", subtitle="Choisir une evaluation", promo_cible=promo_cible)
 
 
 @app.route("/professeur/rechercher-evaluation/<int:promo_cible>/")
 def rechercher_evaluation(promo_cible):
-    les_ressources = session.query(Ressource).all()
+    les_ressources = Ressource.all()
     return render_template("rechercher_evaluation_menu.html", ressources=les_ressources, title="gérer les évaluations", subtitle="rechercher une evaluation", promo_cible=promo_cible)
 
 @app.route("/professeur/evaluation/creer/")
@@ -734,6 +731,6 @@ def creer_evaluation():
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
 def notes_par_sae(id_etudiant):
-    les_sae = session.query(Ressource).all()
-    etudiant = session.get(Etudiant, id_etudiant)
+    les_sae = Ressource.all()
+    etudiant = Etudiant.get_one(id_etudiant)
     return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, title="Notes par SAE", subtitle="")

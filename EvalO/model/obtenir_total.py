@@ -33,3 +33,9 @@ class ObtenirTotal(db.Model):
 
     def get_note_auto_eval(self):
         return self.note_auto_eval
+
+    def get_id_etudiant(self):
+        return self.id_etudiant
+
+    def get_note_etudiant(self):
+        return self.note_etu

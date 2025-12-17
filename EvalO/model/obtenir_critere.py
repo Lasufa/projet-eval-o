@@ -29,3 +29,9 @@ class ObtenirCritere(db.Model):
 
     def get_note_critere_etudiant(self):
         return self.note_critere_etudiant
+
+    def add(self):
+        db.session.add(self)
+
+    def get_id_critere(self):
+        return self.id_critere

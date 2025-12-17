@@ -9,35 +9,35 @@ from EvalO.model.grille_info import GrilleInfo
 
 def test_enseignant_init():
     ens = Enseignant('Cricri', 'DAL')
-    assert ens.nom_enseignant == 'Cricri'
-    assert ens.prenom_enseignant == 'DAL'
+    assert ens.get_nom_enseignant() == 'Cricri'
+    assert ens.get_prenom_enseignant() == 'DAL'
 
 def test_enseignant_repr(testapp): 
     with testapp.app_context():
         # On crée l’enseignant dans la base pour le récupérer
         ens = Enseignant('Cricri', 'DAL')
-        db.session.add(ens)
+        ens.add()
         db.session.commit()
 
-        fetched = db.session.get(Enseignant, ens.id_enseignant)
+        fetched = Enseignant.get_one(ens.get_id_enseignant())
         assert fetched is not None
         assert repr(fetched) == '<Enseignant Cricri DAL>'
 
 def test_enseignant_getters(testapp):
     with testapp.app_context():
         ens = Enseignant('Alice', 'Dupont')
-        db.session.add(ens)
+        ens.add()
         db.session.commit()
 
-        fetched = db.session.get(Enseignant, ens.id_enseignant)
-        assert fetched.get_id_enseignant() == ens.id_enseignant
+        fetched = Enseignant.get_one(ens.get_id_enseignant())
+        assert fetched.get_id_enseignant() == ens.get_id_enseignant()
         assert fetched.get_nom_enseignant() == 'Alice'
         assert fetched.get_prenom_enseignant() == 'Dupont'
 
 def test_enseignant_methods_callable(testapp):
     with testapp.app_context():
         ens = Enseignant("Bob", "Martin")
-        db.session.add(ens)
+        ens.add()
         db.session.commit()
 
         evaluation = Evaluation(
@@ -51,7 +51,6 @@ def test_enseignant_methods_callable(testapp):
         groupe = Groupe("GroupeTest", nb_etu_max_groupe=3, num_evaluation=1)
         etudiant = Etudiant("Jean", "Dupont", 2025)
         grille_note = GrilleNote()
-        grille_info = GrilleInfo()
 
         # Vérifie que les méthodes peuvent être appelées sans erreur
         ens.grille_to_bd(grille_note)

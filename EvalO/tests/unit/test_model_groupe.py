@@ -22,10 +22,10 @@ def test_groupe_init_getters_repr(testapp):
         g = Groupe("GroupeTest", nb_etu_max_groupe=5, num_evaluation=2, lien_git="https://git.com/test", note_groupe=14.5)
         
         assert g.get_nom_groupe() == "GroupeTest"
-        assert g.num_evaluation == 2
-        assert g.nb_etu_max_groupe == 5
-        assert g.lien_git == "https://git.com/test"
-        assert g.note_groupe == 14.5
+        assert g.get_num_evaluation() == 2
+        assert g.get_nb_etu_max_groupe() == 5
+        assert g.get_lien_git() == "https://git.com/test"
+        assert g.get_note_groupe() == 14.5
         repr_str = repr(g)
         assert "GroupeTest" in repr_str
         assert "14.5" in repr_str
@@ -36,7 +36,7 @@ def test_groupe_init_getters_repr(testapp):
 def test_get_id_etudiants_with_mock(testapp):
     with testapp.app_context():
         g = Groupe("GroupeTest", nb_etu_max_groupe=3, num_evaluation=1)
-        g.id_groupe = 1  # On simule l'ID de la DB
+        g.set_id_groupe(1)
         
         # Mock Appartenir.query.filter_by().all()
         class QueryMock:

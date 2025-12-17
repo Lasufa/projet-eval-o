@@ -5,7 +5,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/popup.css') }}">
 <div class="popup">
-    <h1>Statistiques {{ evaluation.nom_evaluation }}</h1>
+    <h1>Statistiques {{ evaluation.get_nom_evaluation() }}</h1>
 
     <p>note élève : {{ note_eleve }} / 20</p>
     <p>auto évaluation : {{ auto_evaluation }} / 20</p>
@@ -21,7 +21,7 @@
         <tbody>
         {% for competence, evolution in evolutions_competences.items() %}
         <tr>
-            <td>{{ competence.nom_competence }}</td>
+            <td>{{ competence.get_nom_competence() }}</td>
             <td>{{ evolution }}</td>
         </tr>
         {% endfor %}

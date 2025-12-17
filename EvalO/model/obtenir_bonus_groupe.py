@@ -27,3 +27,6 @@ class ObtenirBonusGroupe(db.Model):
 
     def __repr__(self) -> str:
         return '<NoteBonusGroupe %d>' % (self.note_bonus_groupe)
+
+    def get_id_bonus(self):
+        return self.id_bonus

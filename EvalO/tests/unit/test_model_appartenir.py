@@ -29,5 +29,5 @@ def test_appartenir_db(testapp):
 
         found = db.session.query(Appartenir).first()
         assert found is not None
-        assert found.id_etudiant == 1
-        assert found.id_groupe == 1
+        assert found.get_id_etudiant() == 1
+        assert found.get_id_groupe() == 1

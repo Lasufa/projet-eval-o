@@ -20,35 +20,35 @@ def testapp():
 
 def make_etu(name="Doe", first="John", year=2025):
     etu = Etudiant(name, first, year)
-    db.session.add(etu)
+    etu.add()
     db.session.commit()
     return etu
 
 
 def make_competence(name="Prog"):
     comp = Competence(name)
-    db.session.add(comp)
+    comp.add()
     db.session.commit()
     return comp
 
 
 def make_ressource(name="Algo", year=2025, est_sae=False, est_en_groupe=False, semsestre=False):
     res = Ressource(name, year, est_sae, est_en_groupe, semsestre)
-    db.session.add(res)
+    res.add()
     db.session.commit()
     return res
 
 
 def make_eval(name, res, coef=1, git_demande=False):
     ev = Evaluation(name, "Desc", "2025-01-01", coef_evaluation=coef, git_demande=git_demande, id_ressource=res.id_ressource)
-    db.session.add(ev)
+    ev.add()
     db.session.commit()
     return ev
 
 
 def make_recevoir(etu, evaluation, note):
     r = Recevoir(etu.id_etudiant, evaluation.num_evaluation, note_finale=note)
-    db.session.add(r)
+    r.add()
     db.session.commit()
     return r
 
@@ -85,10 +85,10 @@ def test_get_notes_evaluations_ressource_exclude(testapp):
         res = make_ressource()
         ev1 = make_eval("Eval1", res)
         r1 = make_recevoir(etu, ev1, 10)
-        etu.relation_recevoir = [r1]
+        etu.relation_recevoir([r1])
 
         # exclure l'évaluation
-        notes = etu.get_notes_evaluations_ressource(res.id_ressource, nouvelle_evaluation=ev1)
+        notes = etu.get_notes_evaluations_ressource(res.get_id_ressource(), nouvelle_evaluation=ev1)
         assert notes == {}
 
 
@@ -97,15 +97,15 @@ def test_moyenne_ressource_et_competence_reelle(testapp):
         etu = make_etu()
         comp = make_competence()
         res = make_ressource()
-        poss = Posseder(res.id_ressource, comp.get_num_competence(), coeff_ressource=1)
-        db.session.add(poss)
+        poss = Posseder(res.get_id_ressource(), comp.get_num_competence(), coeff_ressource=1)
+        poss.add()
         db.session.commit()
         comp.get_ressources = lambda: [res]
         res.get_coef_ressource = lambda num_comp: 1
 
         ev1 = make_eval("Eval1", res)
         r1 = make_recevoir(etu, ev1, 10)
-        etu.relation_recevoir = [r1]
+        etu.set_relation_recevoir([r1])
 
         assert etu.get_notes_evaluations_ressource(res.id_ressource) == {ev1: 10}
         assert etu.moyenne_ressource(res) == 10.0
@@ -130,7 +130,7 @@ def test_evolution_moyenne_competence_reelle(testapp):
         res = make_ressource()
         ev = make_eval("Eval1", res)
         r = make_recevoir(etu, ev, 10)
-        etu.relation_recevoir = [r]
+        etu.set_relation_recevoir([r])
 
         ev.get_relation_ressource = lambda: res
         res.get_competences = lambda: [comp]
@@ -147,7 +147,7 @@ def test_moyenne_generale_et_rang_reel(testapp):
         comp = make_competence()
         res = make_ressource()
         poss = Posseder(res.id_ressource, comp.get_num_competence(), coeff_ressource=1)
-        db.session.add(poss)
+        poss.add()
         db.session.commit()
         comp.get_ressources = lambda: [res]
         res.get_coef_ressource = lambda num_comp: 1
@@ -155,8 +155,8 @@ def test_moyenne_generale_et_rang_reel(testapp):
         ev1 = make_eval("Eval1", res)
         r1 = make_recevoir(etu1, ev1, 12)
         r2 = make_recevoir(etu2, ev1, 14)
-        etu1.relation_recevoir = [r1]
-        etu2.relation_recevoir = [r2]
+        etu1.set_relation_recevoir([r1])
+        etu2.set_relation_recevoir([r2])
 
         assert etu1.moyenne_generale() == 12.0
         assert etu2.moyenne_generale() == 14.0

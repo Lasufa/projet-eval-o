@@ -12,6 +12,9 @@ class GrilleNote(Grille):
     def get_grille_notes(self):
         return self.grille_notes
 
+    def set_grille_notes(self, grille_notes):
+        self.grille_notes = grille_notes
+
     def put(self, competences: list[Competence], apprentissages: list[Apprentissage], critere: Critere, notes_critere: NoteCritere) -> None:
         Grille.put_commons(self.grille_notes, competences, apprentissages, {})
 

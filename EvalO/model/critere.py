@@ -40,10 +40,34 @@ class Critere(db.Model):
         return self.relation_obtenir_critere_groupe
     
     def get_apprentissage_associe(self):
-        return session.query(Apprentissage).filter_by(num_apprentissage=self.num_apprentissage).first()
+        return Apprentissage.get_one(self.num_apprentissage)
 
     def get_num_apprentissage(self):
         return self.num_apprentissage
 
     def get_id_critere(self):
         return self.id_critere
+
+    def get_nom_critere(self):
+        return self.nom_critere
+
+    def delete(self):
+        db.session.delete(self)
+
+    def get_bareme_critere(self):
+        return self.bareme_critere
+
+    def critere_est_individuel(self):
+        return self.critere_individuel
+
+    def get_num_evaluation(self):
+        return self.num_evaluation
+
+    def add(self):
+        db.session.add(self)
+
+    def set_relation_obtenir_critere(self, relation_obtenir_critere):
+        self.relation_obtenir_critere = relation_obtenir_critere
+
+    def set_relation_obtenir_critere_groupe(self, relation_obtenir_critere_groupe):
+        self.relation_obtenir_critere_groupe = relation_obtenir_critere_groupe
