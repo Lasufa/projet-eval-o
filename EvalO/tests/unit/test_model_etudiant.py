@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 from EvalO.app import db
 from EvalO.model.etudiant import Etudiant
@@ -40,7 +42,7 @@ def make_ressource(name="Algo", year=2025, est_sae=False, est_en_groupe=False, s
 
 
 def make_eval(name, res, coef=1, git_demande=False):
-    ev = Evaluation(name, "Desc", "2025-01-01", coef_evaluation=coef, git_demande=git_demande, id_ressource=res.id_ressource)
+    ev = Evaluation(name, "Desc", date(2025, 1, 1), coef_evaluation=coef, git_demande=git_demande, id_ressource=res.id_ressource)
     ev.add()
     db.session.commit()
     return ev
@@ -85,7 +87,7 @@ def test_get_notes_evaluations_ressource_exclude(testapp):
         res = make_ressource()
         ev1 = make_eval("Eval1", res)
         r1 = make_recevoir(etu, ev1, 10)
-        etu.relation_recevoir([r1])
+        etu.set_relation_recevoir([r1])
 
         # exclure l'évaluation
         notes = etu.get_notes_evaluations_ressource(res.get_id_ressource(), nouvelle_evaluation=ev1)
