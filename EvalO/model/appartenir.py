@@ -29,6 +29,9 @@ class Appartenir(db.Model):
 
     def get_relation_groupe(self):
         return self.relation_groupe
+    
+    def get_relation_etudiant(self):
+        return self.relation_etudiant
 
     def delete(self):
         db.session.delete(self)
