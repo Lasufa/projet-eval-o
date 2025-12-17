@@ -1,6 +1,6 @@
 import pytest
 from EvalO.app import db
-from EvalO.model.livrable import Livrable, autoincrement_livrable
+from EvalO.model.livrable import Livrable
 
 
 @pytest.fixture(scope="function")
@@ -17,27 +17,6 @@ def testapp():
         yield app
         db.session.remove()
         db.drop_all()
-
-
-def test_autoincrement_livrable_empty_db(testapp):
-    """
-    Base vide → premier id = 0
-    """
-    with testapp.app_context():
-        assert autoincrement_livrable() == 0
-
-
-def test_autoincrement_livrable_with_existing_ids(testapp):
-    """
-    Si un livrable avec id=0 existe, le suivant doit être 1
-    """
-    with testapp.app_context():
-        liv = Livrable("Livrable 1", 10.0, 1)
-        liv.set_id_livrable(0)
-        liv.add()
-        db.session.commit()
-
-        assert autoincrement_livrable() == 1
 
 
 def test_livrable_init(testapp):

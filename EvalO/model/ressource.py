@@ -18,7 +18,7 @@ class Ressource(db.Model):
     relation_posseder = relationship("Posseder", back_populates="relation_ressource")
     relation_evaluation = relationship("Evaluation", back_populates="relation_ressource")
 
-    def __init__(self, nom_ressource : str, promo_cible : int , est_sae: bool, est_en_groupe, semsestre_ressource: bool):
+    def __init__(self, nom_ressource : str, promo_cible : int , est_sae: bool, est_en_groupe: bool, semsestre_ressource: int):
         self.nom_ressource = nom_ressource
         self.promo_cible = promo_cible
         self.est_sae = est_sae
