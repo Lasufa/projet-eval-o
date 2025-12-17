@@ -30,7 +30,7 @@ def test_bonus_db(testapp):
             est_en_groupe=False,
             semsestre_ressource=1
         )
-        db.session.add(ressource)
+        ressource.add()
         db.session.commit()
 
         evalo = Evaluation(
@@ -41,11 +41,11 @@ def test_bonus_db(testapp):
             git_demande=False,
             id_ressource=ressource.get_id_ressource()
         )
-        db.session.add(evalo)
+        evalo.add()
         db.session.commit()
 
         b = Bonus(1, "DB Test Bonus", 5.0, evalo.get_num_evaluation(), False)
-        db.session.add(b)
+        b.add()
         db.session.commit()
 
         found = db.session.query(Bonus).first()

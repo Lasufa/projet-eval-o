@@ -174,3 +174,7 @@ class Evaluation(db.Model):
 
     def set_relation_recevoir(self, relation_recevoir):
         self.relation_recevoir = relation_recevoir
+
+    @classmethod
+    def add_all(cls, evaluations):
+        db.session.add_all(evaluations)

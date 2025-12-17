@@ -46,3 +46,6 @@ class Bonus(db.Model):
     @classmethod
     def get_one(cls, num_evaluation):
         return db.session.query(cls).filter_by(num_evaluation=num_evaluation).first()
+
+    def add(self):
+        db.session.add(self)

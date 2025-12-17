@@ -34,7 +34,7 @@ def test_ajouter_retirer_critere(testapp):
             est_en_groupe=False,
             semsestre_ressource=1
         )
-        db.session.add(ressource)
+        ressource.add()
         db.session.commit()
 
         evalo = Evaluation(
@@ -45,7 +45,7 @@ def test_ajouter_retirer_critere(testapp):
             git_demande=False,
             id_ressource=ressource.get_id_ressource()
         )
-        db.session.add(evalo)
+        evalo.add()
         db.session.commit()
 
         c1 = Critere(
