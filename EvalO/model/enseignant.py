@@ -59,4 +59,4 @@ class Enseignant(db.Model):
 
     @classmethod
     def get_one(cls, id_enseignant):
-        db.session.query(cls).filter_by(id_enseignant=id_enseignant).first()
+        return db.session.query(cls).filter_by(id_enseignant=id_enseignant).first()

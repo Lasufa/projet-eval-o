@@ -1,4 +1,5 @@
-import pytest
+from datetime import date
+
 from EvalO.app import db
 from EvalO.model.enseignant import Enseignant
 from EvalO.model.evaluation import Evaluation
@@ -43,7 +44,7 @@ def test_enseignant_methods_callable(testapp):
         evaluation = Evaluation(
             nom_evaluation="Eval1",
             description_evaluation="Desc",
-            date_creation="2025-12-15",
+            date_creation=date(2025, 12, 15),
             coef_evaluation=1.0,
             git_demande=False,
             id_ressource=1

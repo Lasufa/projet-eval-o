@@ -22,7 +22,7 @@ class Groupe(db.Model):
     relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_groupe")
     relation_obtenir_livrable_groupe = relationship("ObtenirLivrableGroupe", back_populates="relation_groupe")
 
-    def __init__(self, nom_groupe : str, nb_etu_max_groupe :int, num_evaluation :str, lien_git: str=None, note_groupe: float = None):
+    def __init__(self, nom_groupe : str, nb_etu_max_groupe :int, num_evaluation :int, lien_git: str=None, note_groupe: float = None):
         self.nom_groupe = nom_groupe
         self.note_groupe = note_groupe
         self.nb_etu_max_groupe = nb_etu_max_groupe
