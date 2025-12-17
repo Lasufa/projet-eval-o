@@ -41,7 +41,7 @@ class Livrable(db.Model):
         return self.description_livrable
 
     def get_bareme_livrable(self):
-        return self.livrable_bareme
+        return self.bareme_livrable
 
     def set_id_livrable(self, id_livrable):
         self.id_livrable = id_livrable

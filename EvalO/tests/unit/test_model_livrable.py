@@ -24,7 +24,7 @@ def test_livrable_init(testapp):
     Test du constructeur
     """
     with testapp.app_context():
-        liv = Livrable("Compte rendu", 20.0, 2)
+        liv = Livrable(1, "Compte rendu", 20.0, 2, False)
 
         assert isinstance(liv.get_id_livrable(), int)
         assert liv.get_description_livrable() == "Compte rendu"
@@ -37,6 +37,6 @@ def test_livrable_repr(testapp):
     Test du __repr__ corrigé
     """
     with testapp.app_context():
-        liv = Livrable("Rapport final", 15.0, 3)
+        liv = Livrable(1, "Rapport final", 15.0, 3, False)
 
         assert repr(liv) == "<Livrable Rapport final>"
