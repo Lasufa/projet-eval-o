@@ -45,7 +45,7 @@ class Recevoir(db.Model):
         return self.relation_evaluation
     
 
-    def get_etudiant_object(self, id_etudiant):
+    def get_etudiant(self, id_etudiant):
         return Etudiant.get_one(id_etudiant)
 
     def get_feedback(self):
