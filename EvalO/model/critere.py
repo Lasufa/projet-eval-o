@@ -22,7 +22,7 @@ class Critere(db.Model):
     relation_obtenir_critere = relationship("ObtenirCritere", back_populates="relation_critere", foreign_keys="[ObtenirCritere.id_critere]")
     relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_critere", foreign_keys="[ObtenirCritereGroupe.id_critere]")
 
-    def __init__(self, id_critere: int, nom_critere: str, bareme_critere: float, critere_individuel: str, num_apprentissage: str, num_evaluation: int) -> None :
+    def __init__(self, id_critere: int, nom_critere: str, bareme_critere: float, critere_individuel: bool, num_apprentissage: str, num_evaluation: int) -> None :
         self.id_critere = id_critere
         self.nom_critere = nom_critere
         self.bareme_critere = bareme_critere
@@ -71,3 +71,7 @@ class Critere(db.Model):
 
     def set_relation_obtenir_critere_groupe(self, relation_obtenir_critere_groupe):
         self.relation_obtenir_critere_groupe = relation_obtenir_critere_groupe
+
+    @classmethod
+    def add_all(cls, criteres):
+        db.session.add_all(criteres)
