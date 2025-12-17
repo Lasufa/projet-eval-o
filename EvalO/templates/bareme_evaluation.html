@@ -1,0 +1,13 @@
+{% extends "base_etudiant.html" %}
+{% block main %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+<div class="container-etu">
+    <i class="fa-solid fa-user icon"></i>
+    <div>
+        <p>Barème {{ evaluation.get_nom_evaluation() }}</p>
+    </div>
+</div>
+<a href="{{ url_for('notes_par_sae', id_etudiant=id_etudiant) }}" class="btn btn-violet">Retour aux notes par SAE</a>
+
+{% endblock %}
