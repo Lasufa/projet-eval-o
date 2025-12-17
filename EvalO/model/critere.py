@@ -8,14 +8,14 @@ from EvalO.model.competence import Competence
 
 class Critere(db.Model):
 
-    __tablename__ = 'critere'
+    __tablename__ = 'CRITERE'
 
     id_critere = db.Column(db.Integer, primary_key=True)
     nom_critere = db.Column(db.String(100))
     bareme_critere = db.Column(db.Double)
     critere_individuel = db.Column(db.Boolean)
-    num_apprentissage = db.Column(db.String(10), ForeignKey('apprentissage.num_apprentissage'))
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+    num_apprentissage = db.Column(db.String(10), ForeignKey('APPRENTISSAGE.num_apprentissage'))
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
 
     relation_apprentissage = relationship("Apprentissage", back_populates="relation_critere")
     relation_evaluation = relationship("Evaluation", back_populates="relation_critere")

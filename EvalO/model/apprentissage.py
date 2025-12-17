@@ -5,11 +5,11 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Apprentissage(db.Model):
 
-    __tablename__ = 'apprentissage'
+    __tablename__ = 'APPRENTISSAGE'
 
     num_apprentissage = db.Column(db.String(10), primary_key=True)
     desc_apprentissage = db.Column(db.String(50))
-    num_competence = db.Column(db.Integer, ForeignKey('competence.num_competence'),)
+    num_competence = db.Column(db.Integer, ForeignKey('COMPETENCE.num_competence'),)
 
     relation_competence = relationship("Competence", back_populates="relation_apprentissage")
     relation_critere = relationship("Critere", back_populates="relation_apprentissage")

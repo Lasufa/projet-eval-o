@@ -1,5 +1,6 @@
 from __future__ import annotations
 from ..app import db, session
+from .etudiant import Etudiant
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from .etudiant import Etudiant
@@ -8,10 +9,10 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Recevoir(db.Model):
 
-    __tablename__ = 'recevoir'
+    __tablename__ = 'RECEVOIR'
 
-    id_etudiant = db.Column(db.Integer, ForeignKey('etudiant.id_etudiant'), primary_key=True)
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+    id_etudiant = db.Column(db.Integer, ForeignKey('ETUDIANT.id_etudiant'), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     note_finale = db.Column(db.Float, default=None)
     feedback = db.Column(db.String(500), default=None)
 

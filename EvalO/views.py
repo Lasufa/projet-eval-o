@@ -15,7 +15,7 @@ def main_page():
     Returns:
         redirect: redirection vers la page du professeur
     """
-    return redirect(url_for("dernieres_notes", id_etudiant=1))
+    return redirect(url_for("main_professeur", id_etudiant=1))
 
 @app.route("/index/")
 def hello_world():
@@ -129,12 +129,7 @@ def creer_groupe(id_etudiant, id_evaluation):
 @app.route("/etudiant/<int:id_etudiant>/eraser-groupe/<int:id_evaluation>/", methods=["POST"])
 def eraser_groupe(id_etudiant, id_evaluation):
     lien = (
-        db.session.query(Appartenir)
-        .join(Groupe)
-        .filter(Appartenir.id_etudiant == id_etudiant)
-        .filter(Groupe.num_evaluation == id_evaluation)
-        .first()
-    )
+        db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant).filter(Groupe.num_evaluation == id_evaluation).first())
 
     if lien is None:
         flash("Vous n'appartenez à aucun groupe pour cette évaluation.", "warning")
@@ -143,7 +138,6 @@ def eraser_groupe(id_etudiant, id_evaluation):
     groupe = lien.get_relation_groupe()
     lien.delete()
     db.session.flush()
-    db.session.commit()
     nb_membres = db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count()
     if nb_membres == 0:
         groupe.delete()
@@ -285,7 +279,7 @@ def delete_evaluation(id_evaluation, promo_cible):
 def erase_evaluation(id_evaluation, promo_cible):
     eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
     try:
-        db.session.query(ObtenirTotal).filter_by(id_evaluation=id_evaluation).delete()
+        db.session.query(ObtenirTotal).filter_by(num_evaluation=id_evaluation).delete()
         db.session.query(Remplir).filter_by(num_evaluation=id_evaluation).delete()
         db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation).delete()
         db.session.query(Critere).filter_by(num_evaluation=id_evaluation).delete()

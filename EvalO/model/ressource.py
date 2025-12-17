@@ -6,7 +6,7 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Ressource(db.Model):
 
-    __tablename__ = 'ressource'
+    __tablename__ = 'RESSOURCE'
 
     id_ressource = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_ressource = db.Column(db.String(100))

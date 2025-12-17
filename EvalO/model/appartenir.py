@@ -6,10 +6,10 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Appartenir(db.Model):
 
-    __tablename__ = 'appartenir'
+    __tablename__ = 'APPARTENIR'
 
-    id_etudiant = db.Column(db.Integer, ForeignKey('etudiant.id_etudiant'), primary_key=True)
-    id_groupe = db.Column(db.Integer, ForeignKey('groupe.id_groupe'), primary_key=True)
+    id_etudiant = db.Column(db.Integer, ForeignKey('ETUDIANT.id_etudiant'), primary_key=True)
+    id_groupe = db.Column(db.Integer, ForeignKey('GROUPE.id_groupe'), primary_key=True)
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_appartenir")
     relation_groupe = relationship("Groupe", back_populates="relation_appartenir")

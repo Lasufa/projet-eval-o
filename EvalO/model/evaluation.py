@@ -10,15 +10,15 @@ from datetime import datetime
 
 
 class Evaluation(db.Model):
-    __tablename__ = 'evaluation'
+    __tablename__ = 'EVALUATION'
 
     num_evaluation = Column(Integer, primary_key=True, autoincrement=True)
     nom_evaluation = Column(String(50))
     description_evaluation = Column(String(100))
     date_creation = Column(String(20))
-    coef_evaluation = Column(Integer)
+    coef_evaluation = Column(Float)
     git_demande = Column(Boolean)
-    id_ressource = Column(Integer, ForeignKey('ressource.id_ressource'))
+    id_ressource = Column(Integer, ForeignKey('RESSOURCE.id_ressource'))
 
     relation_obtenir_total = relationship("ObtenirTotal", back_populates="relation_evaluation")
     relation_recevoir = relationship("Recevoir", back_populates="relation_evaluation")
@@ -30,7 +30,7 @@ class Evaluation(db.Model):
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
     def __init__(self, nom_evaluation: str, description_evaluation: str, date_creation: str,
-                 coef_evaluation: int, git_demande: bool, id_ressource: int, num_evaluation: int = None):
+                 coef_evaluation: float, git_demande: bool, id_ressource: int, num_evaluation: int = None):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
         self.date_creation = date_creation
@@ -80,7 +80,7 @@ class Evaluation(db.Model):
         notes = self.get_notes()
         return sum(notes) / len(notes)
 
-    def get_coef(self) -> int:
+    def get_coef(self) -> float:
         return self.coef_evaluation
 
     def note_etudiant(self, id_etudiant: int):
