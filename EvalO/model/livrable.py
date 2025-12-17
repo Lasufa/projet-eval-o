@@ -13,8 +13,6 @@ class Livrable(db.Model):
     description_livrable = db.Column(db.String(100))
     bareme_livrable = db.Column(db.Float)
     livrable_individuel = db.Column(db.Boolean, nullable=True)
-    
-
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     
     relation_evaluation = relationship("Evaluation", back_populates="relation_livrables")
@@ -53,3 +51,7 @@ class Livrable(db.Model):
 
     def get_num_evaluation(self):
         return self.num_evaluation
+
+    @classmethod
+    def get_one(cls, num_evaluation):
+        return db.session.query(cls).filter_by(num_evaluation=num_evaluation).first()
