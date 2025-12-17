@@ -15,7 +15,7 @@ def main_page():
     Returns:
         redirect: redirection vers la page du professeur
     """
-    return redirect(url_for("dernieres_notes", id_etudiant=1))
+    return redirect(url_for("main_professeur", id_etudiant=1))
 
 @app.route("/index/")
 def hello_world():
@@ -280,6 +280,15 @@ def delete_evaluation(id_evaluation, promo_cible):
 def erase_evaluation(id_evaluation, promo_cible):
     eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
     try:
+        db.session.query(ObtenirCritereGroupe).filter_by(num_evaluation=id_evaluation).delete()
+        db.session.query(ObtenirCritere).filter_by(num_evaluation=id_evaluation).delete()
+        id_bonus=Bonus.get_one(id_evaluation).get_id_bonus()
+        db.session.query(ObtenirBonusGroupe).filter_by(id_bonus=id_bonus).delete()
+        db.session.query(ObtenirBonus).filter_by(id_bonus=id_bonus).delete()
+        db.session.query(Bonus).filter_by(num_evaluation=id_evaluation).delete()
+        id_livrable=Livrable.get_one(id_evaluation).get_id_livrable()
+        db.session.query(ObtenirLivrableGroupe).filter_by(id_livrable=id_livrable).delete()
+        db.session.query(ObtenirLivrable).filter_by(id_livrable=id_livrable).delete()
         db.session.query(ObtenirTotal).filter_by(num_evaluation=id_evaluation).delete()
         db.session.query(Remplir).filter_by(num_evaluation=id_evaluation).delete()
         db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation).delete()
