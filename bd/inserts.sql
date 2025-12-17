@@ -28,15 +28,15 @@ insert into EVALUATION (num_evaluation, nom_evaluation, description_evaluation, 
 -- --------------------
 -- ETUDIANT
 -- --------------------
-insert into ETUDIANT (id_etudiant, nom_etudiant, prenom_etudiant, annee_but) values
-(1, 'Dupont', 'Alice', 1),
-(2, 'Martin', 'Bob', 1);
+insert into ETUDIANT (id_etudiant, nom_etudiant, prenom_etudiant, annee_but, mot_de_passe) values
+(1, 'Dupont', 'Alice', 1, SHA2('password1',256)),
+(2, 'Martin', 'Bob', 1, SHA2('password2',256));
 
 -- --------------------
 -- ENSEIGNANT
 -- --------------------
-insert into ENSEIGNANT (id_enseignant, nom_enseignant, prenom_enseignant) values
-(1, 'Durand', 'Claire');
+insert into ENSEIGNANT (id_enseignant, nom_enseignant, prenom_enseignant, mot_de_passe) values
+(1, 'Durand', 'Claire', SHA2('password1',256));
 
 -- --------------------
 -- GROUPE

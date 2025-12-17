@@ -3,7 +3,7 @@ from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluation
 from EvalO.model import *
 
 from flask import render_template, request, redirect, url_for, flash
-
+from flask_login import login_required, login_user ,logout_user
 from .forms import *
 from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
@@ -20,6 +20,40 @@ def main_page():
 @app.route("/index/")
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
+
+@app.route("/login-enseignant/", methods=("GET","POST" ,))
+def login_professeur():
+    un_form=LoginForm()
+    if not un_form.is_submitted():
+        un_form.next.data = request.args.get('next')
+    elif un_form.validate_on_submit():
+        un_enseignant=un_form.get_authenticated_enseignant()
+        if un_enseignant:
+            login_user(un_enseignant)
+            redirection = un_form.next.data or url_for("login",name=un_enseignant.email)
+            return redirect(redirection)
+
+    return render_template("login.html",form=un_form)
+
+@app.route("/login-etudiant/", methods=("GET","POST" ,))
+def login_etudiant():
+    un_form=LoginForm()
+    if not un_form.is_submitted():
+        un_form.next.data = request.args.get('next')
+    elif un_form.validate_on_submit():
+        un_etudiant=un_form.get_authenticated_etudiant()
+        if un_etudiant:
+            login_user(un_etudiant)
+            redirection = un_form.next.data or url_for("login",name=un_etudiant.email)
+            return redirect(redirection)
+
+    return render_template("login.html",form=un_form)
+
+@app.route("/logout/")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for("main_professeur"))
 
 @app.route("/etudiant/sae/<int:id_etudiant>/git/<int:id_evaluation>/", methods=("POST", "GET"))
 def envoi_git(id_etudiant, id_evaluation):
@@ -737,7 +771,8 @@ def rechercher_evaluation(promo_cible):
 
 @app.route("/professeur/evaluation/creer/")
 def creer_evaluation():
-    return render_template("creer_evaluation.html", professeur="Cricri", title="Gérer les Evaluations", subtitle="Créer une évaluation")
+    prof = Enseignant.get_one(1)
+    return render_template("creer_evaluation.html", professeur=prof, title="Gérer les Evaluations", subtitle="Créer une évaluation")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
 def notes_par_sae(id_etudiant):
