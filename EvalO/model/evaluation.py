@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+from datetime import date, datetime
+
 from ..app import db, session, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
@@ -29,7 +32,7 @@ class Evaluation(db.Model):
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
-    def __init__(self, nom_evaluation: str, description_evaluation: str, date_creation: str,
+    def __init__(self, nom_evaluation: str, description_evaluation: str, date_creation: date,
                  coef_evaluation: float, git_demande: bool, id_ressource: int, num_evaluation: int = None):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
@@ -111,7 +114,9 @@ class Evaluation(db.Model):
     def get_relation_ressource(self):
         return self.relation_ressource
 
-    def get_date(self) -> Date:
+    def get_date(self) -> date:
+        if isinstance(self.date_creation, str):
+            return datetime.strptime(self.date_creation, "%Y-%m-%d").date()
         return self.date_creation
 
     def set_key_eval_in_cache(self):

@@ -15,7 +15,7 @@ def main_page():
     Returns:
         redirect: redirection vers la page du professeur
     """
-    return redirect(url_for("main_professeur", id_etudiant=1))
+    return redirect(url_for("dernieres_notes", id_etudiant=1))
 
 @app.route("/index/")
 def hello_world():
@@ -210,7 +210,7 @@ def pop_up_statistiques(id_etudiant, id_evaluation):
         if ressource.get_promo_cible() == etudiant.get_annee_but():
             list_evals_bonne_annee.append(e)
     evaluations = [e for e in list_evals_bonne_annee if
-                   e.str_to_date() > datetime.now().date() - relativedelta(year=1)]
+                   e.get_date() > datetime.now().date() - relativedelta(year=1)]
     non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == False]
     sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == True]
 
@@ -311,7 +311,7 @@ def insert_eval_simple(promo_cible):
                                    coef_evaluation=un_form.coef_evaluation.data,
                                    id_ressource=un_form.combo_box_ressource.data,
                                    description_evaluation="",
-                                   date_creation=str(datetime.now().date()),
+                                   date_creation=datetime.now().date(),
                                    git_demande=False)
             db.session.add(inserted_evaluation)
             db.session.commit()
@@ -329,7 +329,7 @@ def insert_eval_simple(promo_cible):
 def creer_sae_menu(promo_cible, key_evaluation):
     if key_evaluation is None:
         evaluation = Evaluation(nom_evaluation="", description_evaluation="",
-                                date_creation=str(datetime.now().date()),
+                                date_creation=datetime.now().date(),
                                 coef_evaluation=1, git_demande=False, ressource=0)
         key_evaluation = 'new_sae'
         cache.set(key_evaluation, evaluation, timeout=3000)
