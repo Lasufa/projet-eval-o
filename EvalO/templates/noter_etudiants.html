@@ -46,7 +46,7 @@
             <tbody>
                 {% for recevoir in etudiants_note %}
                 <tr>
-                    <td>{{recevoir.get_etudiant_object(recevoir.get_id_etudiant()).get_nom_etudiant()}} {{recevoir.get_etudiant(recevoir.get_id_etudiant()).get_prenom_etudiant()}}</td>
+                    <td>{{recevoir.get_etudiant(recevoir.get_id_etudiant()).get_nom_etudiant()}} {{recevoir.get_etudiant(recevoir.get_id_etudiant()).get_prenom_etudiant()}}</td>
                     <td>
                         <strong> {{recevoir.get_note_finale()}}</strong>
                     </td>

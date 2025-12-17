@@ -65,7 +65,8 @@ def loaddb(filename):
                         id_livrable=row['idLivrable'],
                         description_livrable=row['descriptionLivrable'],
                         bareme_livrable=row['baremeLivrable'],
-                        num_evaluation=row['numEvaluation']
+                        num_evaluation=row['numEvaluation'],
+                        livrable_individuel=row['livrableIndividuel']
                     )
                     db.session.add(livr)
                     db.session.commit()
@@ -102,7 +103,8 @@ def loaddb(filename):
                         id_bonus=row['idBonus'],
                         description_bonus=row['descriptionBonus'],
                         bareme_bonus=row['baremeBonus'],
-                        num_evaluation=row['numEvaluation']
+                        num_evaluation=row['numEvaluation'],
+                        bonus_individuel=row['bonusIndividuel']
                     )
                     db.session.add(bon)
                     db.session.commit()
