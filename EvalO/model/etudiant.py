@@ -40,8 +40,8 @@ class Etudiant(db.Model):
         return db.session.query(cls).get(id_etudiant)
 
     @classmethod
-    def get_one_or_404(cls, id_etudiant):
-        cls.query.get_or_404(id_etudiant)
+    def get_one_or_404(cls, id_etudiant : int) -> Etudiant:
+        return cls.query.get_or_404(id_etudiant)
 
     def get_id_etudiant(self) -> int:
         return self.id_etudiant
