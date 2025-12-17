@@ -75,7 +75,7 @@ class Ressource(db.Model):
 
     @classmethod
     def all(cls):
-        db.session.query(cls).all()
+        return db.session.query(cls).all()
 
     def ressource_est_en_groupe(self):
         return self.est_en_groupe
