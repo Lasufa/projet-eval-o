@@ -75,7 +75,7 @@ class Evaluation(db.Model):
 
     def est_en_groupe(self) -> bool:
         res = self.get_ressource()
-        return res.est_en_groupe() if res else False
+        return res.ressource_est_en_groupe() if res else False
 
     def moyenne_evaluation(self) -> float | None:
         if not self.est_note():
