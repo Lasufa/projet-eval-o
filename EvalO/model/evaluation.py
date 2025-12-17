@@ -6,7 +6,7 @@ from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
 from EvalO.model.recevoir import Recevoir
-from datetime import datetime
+from sqlalchemy import Date
 
 
 class Evaluation(db.Model):
@@ -15,7 +15,7 @@ class Evaluation(db.Model):
     num_evaluation = Column(Integer, primary_key=True, autoincrement=True)
     nom_evaluation = Column(String(50))
     description_evaluation = Column(String(100))
-    date_creation = Column(String(20))
+    date_creation = Column(Date)
     coef_evaluation = Column(Float)
     git_demande = Column(Boolean)
     id_ressource = Column(Integer, ForeignKey('RESSOURCE.id_ressource'))
@@ -111,8 +111,8 @@ class Evaluation(db.Model):
     def get_relation_ressource(self):
         return self.relation_ressource
 
-    def str_to_date(self) -> datetime:
-        return datetime.strptime(str(self.date_creation), "%Y-%m-%d")
+    def get_date(self) -> Date:
+        return self.date_creation
 
     def set_key_eval_in_cache(self):
         key_evaluation = 'new_sae'

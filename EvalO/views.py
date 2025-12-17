@@ -5,7 +5,7 @@ from EvalO.model import *
 from flask import render_template, request, redirect, url_for, flash
 
 from .forms import *
-from datetime import datetime
+from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
 
 @app.route("/")
@@ -194,7 +194,8 @@ def dernieres_notes(id_etudiant):
         ressource = e.get_ressource()
         if ressource.get_promo_cible() == etudiant.get_annee_but():
             list_evals_bonne_annee.append(e)
-    evaluations = [e for e in list_evals_bonne_annee if e.str_to_date() > datetime.now().date() - relativedelta(year=1)]
+    date_min_evaluations = date.today() - relativedelta(years=1)
+    evaluations = [e for e in list_evals_bonne_annee if e.get_date() > date_min_evaluations]
     non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == False]
     sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == True]
     return render_template("dernieres_notes.html", eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
