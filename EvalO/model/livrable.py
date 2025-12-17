@@ -32,3 +32,24 @@ class Livrable(db.Model):
 
     def __repr__(self) -> str:
         return '<Livrable %s>' % (self.description_livrable)
+
+    def get_id_livrable(self):
+        return self.id_livrable
+
+    def delete(self):
+        db.session.delete(self)
+
+    def get_description_livrable(self):
+        return self.description_livrable
+
+    def get_bareme_livrable(self):
+        return self.livrable_bareme
+
+    def set_id_livrable(self, id_livrable):
+        self.id_livrable = id_livrable
+
+    def add(self):
+        db.session.add(self)
+
+    def get_num_evaluation(self):
+        return self.num_evaluation

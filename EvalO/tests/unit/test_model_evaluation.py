@@ -34,8 +34,8 @@ def test_moyenne_min_max_evaluation(testapp):
         r22 = Recevoir(id_etudiant=2, num_evaluation=2, note_finale=13.0)
         r23 = Recevoir(id_etudiant=3, num_evaluation=2, note_finale=1.0)
 
-        eval1.relation_recevoir = [r1, r2, r3]
-        eval2.relation_recevoir = [r21, r22, r23]
+        eval1.set_relation_recevoir([r1, r2, r3])
+        eval2.set_relation_recevoir([r21, r22, r23])
 
         assert eval1.moyenne_evaluation() == 15.0
         assert eval2.moyenne_evaluation() == (20 + 13 + 1) / 3
@@ -46,7 +46,7 @@ def test_moyenne_min_max_evaluation(testapp):
         assert eval2.max_promo() == 20.0
 
         eval3 = Evaluation("DS3", "Desc", "2025-12-01", 1, False, 0)
-        eval3.relation_recevoir = []
+        eval3.set_relation_recevoir([])
         assert eval3.moyenne_evaluation() is None
         assert eval3.min_promo() is None
         assert eval3.max_promo() is None
@@ -55,13 +55,13 @@ def test_moyenne_min_max_evaluation(testapp):
 def test_est_sae_et_en_groupe(testapp):
     with testapp.app_context():
         class RessourceMock:
-            def est_sae(self): return True
-            def est_en_groupe(self): return False
+            def ressource_est_sae(self): return True
+            def ressource_est_en_groupe(self): return False
 
         eval1 = Evaluation("DS1", "Desc", "2025-11-05", 1, False, 1)
         eval1.get_ressource = lambda: RessourceMock()
-        assert eval1.est_sae() is True
-        assert eval1.est_en_groupe() is False
+        assert eval1.ressource_est_sae() is True
+        assert eval1.ressource_est_en_groupe() is False
 
 
 def test_get_coef_note_etudiant(testapp):

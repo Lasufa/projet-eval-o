@@ -33,3 +33,6 @@ class ObtenirCritereGroupe(db.Model):
         for groupe in self.relation_groupe:
             if groupe.get_id_groupe()==id_groupe:
                 return groupe
+
+    def add(self):
+        db.session.add(self)

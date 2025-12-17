@@ -9,9 +9,9 @@ def test_init_obtenir_critere():
         note_critere_etudiant=15
     )
 
-    assert obt.id_etudiant == 1
-    assert obt.id_critere == 10
-    assert obt.note_critere_etudiant == 15
+    assert obt.get_id_etudiant() == 1
+    assert obt.get_id_critere() == 10
+    assert obt.get_note_critere_etudiant() == 15
 
 
 def test_get_id_etudiant():

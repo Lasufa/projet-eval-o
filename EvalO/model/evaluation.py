@@ -48,7 +48,7 @@ class Evaluation(db.Model):
         return cls.query.filter_by(num_evaluation=num_evaluation).first()
 
     def get_ressource(self) -> Ressource:
-        return session.query(Ressource).filter_by(id_ressource=self.id_ressource).first()
+        return Ressource.get_one(self.id_ressource)
 
     def est_note(self) -> bool:
         return len(self.relation_recevoir) > 0
@@ -68,7 +68,7 @@ class Evaluation(db.Model):
 
     def est_sae(self) -> bool:
         res = self.get_ressource()
-        return res.est_sae() if res else False
+        return res.ressource_est_sae() if res else False
 
     def est_en_groupe(self) -> bool:
         res = self.get_ressource()
@@ -85,7 +85,7 @@ class Evaluation(db.Model):
 
     def note_etudiant(self, id_etudiant: int):
         rec = Recevoir.query.filter_by(id_etudiant=id_etudiant, num_evaluation=self.num_evaluation).first()
-        return rec.note_finale if rec else None
+        return rec.get_note_finale() if rec else None
 
     def ecart_type_evaluation(self):
         pass
@@ -121,5 +121,51 @@ class Evaluation(db.Model):
 
     @classmethod
     def sae_is_new(cls):
-        all_evals_ids = [e.num_evaluation for e in session.query(cls).all()]
+        all_evals_ids = [e.get_num_evaluation() for e in Evaluation.all()]
         return not cache.get('new_sae').num_evaluation in all_evals_ids
+
+    @classmethod
+    def all(cls):
+        return db.session.query(cls).all()
+
+    def get_nom_evaluation(self):
+        return self.nom_evaluation
+
+    def set_nom_evaluation(self, nom_evaluation: str) -> None:
+        self.nom_evaluation = nom_evaluation
+
+    def set_coef(self, coef: float) -> None:
+        self.coef_evaluation = coef
+
+    def set_id_ressource(self, id_ressource: int) -> None:
+        self.id_ressource = id_ressource
+
+    def get_description(self):
+        return self.description_evaluation
+
+    def set_id_ressource(self, id_ressource):
+        self.id_ressource = id_ressource
+
+    def set_description(self, description):
+        self.description_evaluation = description
+
+    def get_relation_critere(self):
+        return self.relation_critere
+
+    def get_relation_livrables(self):
+        return self.relation_livrables
+
+    def get_relation_bonus(self):
+        return self.relation_bonus
+
+    def get_relation_recevoir(self):
+        return self.relation_recevoir
+
+    def get_relation_obtenir_total(self):
+        return self.relation_obtenir_total
+
+    def add(self):
+        db.session.add(self)
+
+    def set_relation_recevoir(self, relation_recevoir):
+        self.relation_recevoir = relation_recevoir

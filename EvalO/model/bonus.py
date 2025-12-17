@@ -27,3 +27,18 @@ class Bonus(db.Model):
 
     def __repr__(self) -> str:
         return '<Bonus %s>' % (self.description_bonus)
+
+    def get_id_bonus(self):
+        return self.id_bonus
+
+    def delete(self):
+        db.session.delete(self)
+
+    def get_description_bonus(self):
+        return self.description_bonus
+
+    def get_bareme_bonus(self):
+        return self.bareme_bonus
+
+    def get_num_evaluation(self):
+        return self.num_evaluation

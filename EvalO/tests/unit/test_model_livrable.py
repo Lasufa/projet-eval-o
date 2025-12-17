@@ -33,8 +33,8 @@ def test_autoincrement_livrable_with_existing_ids(testapp):
     """
     with testapp.app_context():
         liv = Livrable("Livrable 1", 10.0, 1)
-        liv.id_livrable = 0
-        db.session.add(liv)
+        liv.set_id_livrable(0)
+        liv.add()
         db.session.commit()
 
         assert autoincrement_livrable() == 1
@@ -47,10 +47,10 @@ def test_livrable_init(testapp):
     with testapp.app_context():
         liv = Livrable("Compte rendu", 20.0, 2)
 
-        assert isinstance(liv.id_livrable, int)
-        assert liv.description_livrable == "Compte rendu"
-        assert liv.bareme_livrable == 20.0
-        assert liv.num_evaluation == 2
+        assert isinstance(liv.get_id_livrable(), int)
+        assert liv.get_description_livrable() == "Compte rendu"
+        assert liv.get_bareme_livrable() == 20.0
+        assert liv.get_num_evaluation() == 2
 
 
 def test_livrable_repr(testapp):

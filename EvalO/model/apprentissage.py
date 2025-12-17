@@ -36,8 +36,31 @@ class Apprentissage(db.Model):
 
     @classmethod
     def liste_acs(cls) -> list:
-        les_acs = session.query(cls).all()
+        les_acs = cls.all()
         liste_des_acs = []
         for ac in les_acs:
-            liste_des_acs.append((ac.num_apprentissage, ac.desc_apprentissage))
+            liste_des_acs.append((ac.get_num_apprentissage(), ac.get_description_apprentissage()))
         return liste_des_acs
+
+    @classmethod
+    def all(cls):
+        return db.session.query(cls).all()
+
+    @classmethod
+    def get_one(cls, num_apprentissage):
+        return db.session.query(cls).filter_by(num_apprentissage=num_apprentissage).first()
+
+    def get_description_apprentissage(self):
+        return self.desc_apprentissage
+
+    def set_description_apprentissage(self, description):
+        self.desc_apprentissage = description
+
+    def set_num_competence(self, num_competence):
+        self.num_competence = num_competence
+
+    def get_relation_competence(self):
+        return self.relation_competence
+
+    def set_num_apprentissage(self, num_apprentissage):
+        self.num_apprentissage = num_apprentissage

@@ -34,3 +34,6 @@ class Posseder(db.Model):
 
     def get_relation_competence(self):
         return self.relation_competence
+
+    def add(self):
+        db.session.add(self)

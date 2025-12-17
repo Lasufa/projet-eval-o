@@ -34,8 +34,21 @@ class Competence(db.Model):
 
     @classmethod
     def liste_competences(cls) -> list:
-        les_competences = session.query(cls).all()
+        les_competences = cls.all()
         liste_des_competences = []
         for comp in les_competences:
-            liste_des_competences.append((comp.num_competence, comp.nom_competence))
+            liste_des_competences.append((comp.get_num_competence(), comp.get_nom_competence()))
         return liste_des_competences
+
+    @classmethod
+    def all(cls):
+        return db.session.query(cls).all()
+
+    def get_nom_competence(self):
+        return self.nom_competence
+
+    def set_num_competence(self, num_competence):
+        self.num_competence = num_competence
+
+    def add(self):
+        db.session.add(self)

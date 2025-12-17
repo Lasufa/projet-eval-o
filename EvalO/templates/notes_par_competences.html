@@ -6,8 +6,8 @@
             <i class="fa-solid fa-user"></i>
         </section>
         <section class="infos-profil">
-            <p>{{ etudiant.nom_etudiant }} {{ etudiant.prenom_etudiant }}</p>
-            <p>BUT{{ etudiant.annee_but }}</p>
+            <p>{{ etudiant.get_nom_etudiant() }} {{ etudiant.get_prenom_etudiant() }}</p>
+            <p>BUT{{ etudiant.get_annee_but() }}</p>
         </section>
     </div>
 
