@@ -578,7 +578,7 @@ def update_acs(num_apprentissage):
     app = Apprentissage.get_one(num_apprentissage)
     form_creer_acs = CreerACSForm(
         nom_acs=app.get_num_apprentissage(),
-        description_acs=app.get_desc_apprentissage(),
+        description_acs=app.get_description_apprentissage(),
         combo_box_competences=app.get_num_competence()
     )
     if form_creer_acs.validate_on_submit():
