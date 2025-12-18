@@ -35,7 +35,7 @@
         {{ form_creer_sae.description(size=25, class_="form-control") }}
         <input class ="btn btn-success" type="submit" value ="Sauvgarder les modifications">
     </form>
-    {% if evaluation.relation_critere | length == 0%}
+    {% if evaluation.get_relation_critere() | length == 0%}
     <p>pas encore de critere ajouter</p>
     {% else %}
     <table class="table table-striped table-bordered table-hover">
@@ -51,16 +51,16 @@
         <tbody>
             {% for critere in evaluation.relation_critere %}
             <tr>
-                <td>{{critere.nom_critere}}</td>
-                <td>{{critere.bareme_critere}} pts</td>
-                <td>{{critere.get_apprentissage_associe().num_apprentissage}} {{critere.get_apprentissage_associe().desc_apprentissage}}</td>
-                {% if critere.critere_individuel %}
+                <td>{{critere.get_nom_critere()}}</td>
+                <td>{{critere.get_bareme_critere()}} pts</td>
+                <td>{{critere.get_apprentissage_associe().get_num_apprentissage()}} {{critere.get_apprentissage_associe().get_description_apprentissage()}}</td>
+                {% if critere.critere_est_individuel() %}
                 <td>Critère individuel</td>
                 {% else %}
                 <td>Critère en groupe</td>
                 {% endif %}
                 <td>
-                    <a href="{{url_for('supprimer_critere_sae', key_evaluation=key_evaluation, promo_cible=promo_cible, id_critere=critere.id_critere)}}" class="btn btn-danger">X</a>
+                    <a href="{{url_for('supprimer_critere_sae', key_evaluation=key_evaluation, promo_cible=promo_cible, id_critere=critere.get_id_critere())}}" class="btn btn-danger">X</a>
                 </td>
             </tr>
             {% endfor %}
@@ -81,7 +81,7 @@
 
         <input class ="btn btn-success" type="submit" value ="Ajouter un critère">
     </form>
-    {% if evaluation.relation_livrables %}
+    {% if evaluation.get_relation_livrables() %}
     <table class="table table-striped table-bordered table-hover">
         <thead>
             <tr>
@@ -91,12 +91,12 @@
             </tr>
         </thead>
         <tbody>
-            {% for livrable in evaluation.relation_livrables %}
+            {% for livrable in evaluation.get_relation_livrables() %}
             <tr>
-                <td>{{livrable.description_livrable}}</td>
-                <td>{{livrable.bareme_livrable}} pts</td>
+                <td>{{livrable.get_description_livrable()}}</td>
+                <td>{{livrable.get_bareme_livrable()}} pts</td>
                 <td>
-                    <a href="{{url_for('supprimer_livrable_sae', promo_cible=promo_cible, key_evaluation=key_evaluation, id_livrable=livrable.id_livrable)}}" class="btn btn-danger">X</a>
+                    <a href="{{url_for('supprimer_livrable_sae', promo_cible=promo_cible, key_evaluation=key_evaluation, id_livrable=livrable.get_id_livrable())}}" class="btn btn-danger">X</a>
                 </td>
             </tr>
             {% endfor %}
@@ -117,7 +117,7 @@
 
         <input class ="btn btn-success" type="submit" value ="Ajouter un livrable">
     </form>
-    {% if evaluation.relation_bonus %}
+    {% if evaluation.get_relation_bonus() %}
     <table class="table table-striped table-bordered table-hover">
         <thead>
             <tr>
@@ -129,10 +129,10 @@
         <tbody>
             {% for bonus in evaluation.relation_bonus %}
             <tr>
-                <td>{{bonus.description_bonus}}</td>
-                <td>{{bonus.bareme_bonus}} pts</td>
+                <td>{{bonus.get_description_bonus()}}</td>
+                <td>{{bonus.get_bareme_bonus()}} pts</td>
                 <td>
-                    <a href="{{url_for('supprimer_bonus_sae', promo_cible=promo_cible, key_evaluation=key_evaluation, id_bonus=bonus.id_bonus)}}" class="btn btn-danger">X</a>
+                    <a href="{{url_for('supprimer_bonus_sae', promo_cible=promo_cible, key_evaluation=key_evaluation, id_bonus=bonus.get_id_bonus())}}" class="btn btn-danger">X</a>
                 </td>
             </tr>
             {% endfor %}

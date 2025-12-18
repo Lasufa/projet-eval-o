@@ -127,3 +127,22 @@ footer {
     justify-content: center;
     
 }
+
+.form{
+    display: flex;
+    flex-wrap: nowrap;
+}
+
+aside {
+    width: auto;
+    background-color: antiquewhite;
+    min-height: 100vh;
+    border: solid;
+    border-radius: 20px;
+    margin-right: 10px;
+}
+
+
+aside a{
+    margin: 5px;
+}

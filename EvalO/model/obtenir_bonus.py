@@ -4,9 +4,12 @@ from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirBonus(db.Model):
-    id_etudiant = db.Column(db.Integer, ForeignKey("etudiant.id_etudiant"), primary_key=True)
+
+    __tablename__ = "OBTENIR_BONUS"
+
+    id_etudiant = db.Column(db.Integer, ForeignKey("ETUDIANT.id_etudiant"), primary_key=True)
     note_bonus_etudiant = db.Column(db.Float)
-    id_bonus = db.Column(db.Integer, ForeignKey("bonus.id_bonus"), primary_key=True)
+    id_bonus = db.Column(db.Integer, ForeignKey("BONUS.id_bonus"), primary_key=True)
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_bonus")
     relation_bonus = relationship("Bonus", back_populates="relation_obtenir_bonus")
@@ -22,3 +25,12 @@ class ObtenirBonus(db.Model):
 
     def __repr__(self) -> str:
         return '<NoteBonusEtudiant %d>' % (self.note_bonus_etudiant)
+
+    def get_id_etudiant(self):
+        return self.id_etudiant
+
+    def get_id_bonus(self):
+        return self.id_bonus
+
+    def get_note_bonus_etudiant(self):
+        return self.note_bonus_etudiant

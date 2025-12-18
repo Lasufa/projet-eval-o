@@ -9,7 +9,7 @@
 <div class="container-etudiant">
     <div>
         <div>
-            <form method="post" action="{{url_for('insert_note', id_evaluation=evaluation.num_evaluation)}}" class="container-form">
+            <form method="post" action="{{url_for('insert_note', id_evaluation=evaluation.get_num_evaluation())}}" class="container-form">
                     {{form.hidden_tag()}}
                 <div>
                     {{ form.note.label }}
@@ -34,7 +34,7 @@
         </div>
     </div>
     <div>
-        <div class="title-block">{{evaluation.nom_evaluation}}</div>
+        <div class="title-block">{{evaluation.get_nom_evaluation()}}</div>
         <table class="table table-striped table-bordered table-hover">
             <thead>
                 <tr>
@@ -46,13 +46,13 @@
             <tbody>
                 {% for recevoir in etudiants_note %}
                 <tr>
-                    <td>{{recevoir.get_etudiant(recevoir.id_etudiant).nom_etudiant}} {{recevoir.get_etudiant(recevoir.id_etudiant).prenom_etudiant}}</td>
+                    <td>{{recevoir.get_etudiant(recevoir.get_id_etudiant()).get_nom_etudiant()}} {{recevoir.get_etudiant(recevoir.get_id_etudiant()).get_prenom_etudiant()}}</td>
                     <td>
-                        <strong> {{recevoir.note_finale}}</strong>
+                        <strong> {{recevoir.get_note_finale()}}</strong>
                     </td>
                     <td>
-                        <a href="{{url_for('feedback', id_evaluation=evaluation.num_evaluation, id_etudiant=recevoir.id_etudiant)}}" class="btn btn-violet"> {% if recevoir.feedback == None%} faire un feedback {% else %} modifier feedback {% endif%}</a> 
-                        <a href="{{url_for('erase_note', id_evaluation=evaluation.num_evaluation, id_etudiant=recevoir.id_etudiant)}}" class="btn btn-danger">X</a>
+                        <a href="{{url_for('feedback', id_evaluation=evaluation.get_num_evaluation(), id_etudiant=recevoir.get_id_etudiant())}}" class="btn btn-violet"> {% if recevoir.get_feedback() == None%} faire un feedback {% else %} modifier feedback {% endif%}</a>
+                        <a href="{{url_for('erase_note', id_evaluation=evaluation.get_num_evaluation(), id_etudiant=recevoir.get_id_etudiant())}}" class="btn btn-danger">X</a>
                     </td>
                 </tr>
                 {% endfor %}
@@ -66,7 +66,7 @@
 
 
 <div class="container-retour">
-    <a href="{{url_for('noter_evaluation_menu', promo_cible=evaluation.get_ressource().promo_cible)}}" class="btn">Retour</a>
+    <a href="{{url_for('noter_evaluation_menu', promo_cible=evaluation.get_ressource().get_promo_cible())}}" class="btn">Retour</a>
 </div>
 
 {% endblock %}

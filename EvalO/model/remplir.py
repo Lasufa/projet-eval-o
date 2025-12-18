@@ -6,11 +6,11 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Remplir(db.Model):
 
-    tablename__ = 'remplir'
+    __tablename__ = 'REMPLIR'
 
-    id_etudiant = db.Column(db.Integer, ForeignKey('etudiant.id_etudiant'), primary_key=True)
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
-    id_enseignant = db.Column(db.Integer, ForeignKey('enseignant.id_enseignant'))
+    id_etudiant = db.Column(db.Integer, ForeignKey('ETUDIANT.id_etudiant'), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
+    id_enseignant = db.Column(db.Integer, ForeignKey('ENSEIGNANT.id_enseignant'))
 
     note_individuelle_choisi = db.Column(db.Float, default=True)
 

@@ -1,3 +1,4 @@
+from __future__ import annotations
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
@@ -5,10 +6,10 @@ from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Appartenir(db.Model):
 
-    __tablename__ = 'appartenir'
+    __tablename__ = 'APPARTENIR'
 
-    id_etudiant = db.Column(db.Integer, ForeignKey('etudiant.id_etudiant'), primary_key=True)
-    id_groupe = db.Column(db.Integer, ForeignKey('groupe.id_groupe'), primary_key=True)
+    id_etudiant = db.Column(db.Integer, ForeignKey('ETUDIANT.id_etudiant'), primary_key=True)
+    id_groupe = db.Column(db.Integer, ForeignKey('GROUPE.id_groupe'), primary_key=True)
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_appartenir")
     relation_groupe = relationship("Groupe", back_populates="relation_appartenir")
@@ -22,3 +23,19 @@ class Appartenir(db.Model):
 
     def get_id_etudiant(self):
         return self.id_etudiant
+
+    def get_id_groupe(self):
+        return self.id_groupe
+
+    def get_relation_groupe(self):
+        return self.relation_groupe
+
+    def delete(self):
+        db.session.delete(self)
+
+    def add(self):
+        db.session.add(self)
+
+    @classmethod
+    def add_all(cls, appartenirs):
+        db.session.add_all(appartenirs)

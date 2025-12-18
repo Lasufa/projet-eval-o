@@ -24,12 +24,12 @@
         <tbody>
             {% for apprentissage in apprentissages %}
             <tr>
-                <td>{{apprentissage.num_apprentissage}}</td>
-                <td>{{apprentissage.desc_apprentissage}}</td>
-                <td>{{apprentissage.relation_competence}}</td>
+                <td>{{apprentissage.get_num_apprentissage()}}</td>
+                <td>{{apprentissage.get_description_apprentissage()}}</td>
+                <td>{{apprentissage.get_relation_competence()}}</td>
                 <td>
-                    <a href="{{ url_for('modif_acs', num_apprentissage=apprentissage.num_apprentissage) }}">Editer</a> 
-                    <a href="{{ url_for('pop_up_supprimer_acs', num_apprentissage=apprentissage.num_apprentissage) }}" class="btn btn-danger">X</a>
+                    <a href="{{ url_for('modif_acs', num_apprentissage=apprentissage.get_num_apprentissage()) }}">Editer</a>
+                    <a href="{{ url_for('pop_up_supprimer_acs', num_apprentissage=apprentissage.get_num_apprentissage()) }}" class="btn btn-danger">X</a>
                 </td>
             </tr>
             {% endfor %}

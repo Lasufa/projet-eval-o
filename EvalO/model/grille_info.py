@@ -9,6 +9,9 @@ class GrilleInfo(Grille):
     def get_grille_info(self):
         return self.grille_info
 
+    def set_grille_info(self, grille_info):
+        self.grille_info = grille_info
+
     def put(self, competences: list[Competence], apprentissages: list[Apprentissage], critere: Critere) -> None:
         Grille.put_commons(self.grille_info, competences, apprentissages, [])
 

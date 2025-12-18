@@ -1,9 +1,13 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, FloatField, TextAreaField, SelectField, BooleanField, IntegerField
 from wtforms.validators import DataRequired, NumberRange
-from EvalO.tools import liste_ressource, liste_etudiant, liste_acs, liste_competences, liste_ressource_sae
+
+from EvalO.model import Ressource, Apprentissage, Competence, Etudiant, Groupe
 
 class FormLienGit(FlaskForm):
+    def __init__(self, num_evaluation, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.num_evaluation = num_evaluation
     lien_git=StringField("Lien Github", validators=[DataRequired()])
 
 
@@ -21,7 +25,7 @@ class CreerEvaluationForm(FlaskForm):
 
     def __init__(self, promo_cible, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.combo_box_ressource.choices = liste_ressource(promo_cible)
+        self.combo_box_ressource.choices = Ressource.liste_ressource(promo_cible)
 
     nom_evaluation = StringField('Nom de l\'évaluation', validators=[DataRequired()])
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
@@ -31,7 +35,7 @@ class CreerEvaluationForm(FlaskForm):
 class NoterEtudiantForm(FlaskForm):
     def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.combo_box_etudiant.choices = liste_etudiant(promo_cible, etudiants_a_retirer)
+        self.combo_box_etudiant.choices = Etudiant.liste_etudiant(promo_cible, etudiants_a_retirer)
 
     combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
     note = FloatField('Note', validators=[DataRequired()])
@@ -41,7 +45,7 @@ class CreerSaeForm(FlaskForm):
 
     def __init__(self, promo_cible, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.combo_box_ressource.choices = liste_ressource_sae(promo_cible)
+        self.combo_box_ressource.choices = Ressource.liste_ressource_sae(promo_cible)
 
     nom_sae = StringField('Nom de la SAE', validators=[DataRequired()])
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
@@ -57,7 +61,7 @@ class CreerACSForm(FlaskForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.combo_box_competences.choices = liste_competences()
+        self.combo_box_competences.choices = Competence.liste_competences()
 
     nom_acs = StringField('Nom de l\'ACS (Exemple : "AC1.01")', validators=[DataRequired()])
     combo_box_competences = SelectField('Compétence associée' ,validators=[DataRequired()])
@@ -67,7 +71,7 @@ class AjouterCritereForm(FlaskForm):
 
     def __init__(self, engroupe=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.acs_associe.choices = liste_acs()
+        self.acs_associe.choices = Apprentissage.liste_acs()
         if engroupe:
             self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
         else:
@@ -109,4 +113,11 @@ class AjouterBonusForm(FlaskForm):
 
 
 class RejoindreUnGroupeForm(FlaskForm):
-    nom_groupe = StringField('Nom de groupe', validators=[DataRequired()])
+    def __init__(self, num_evaluation, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.nom_groupe.choices = Groupe.liste_groupe(num_evaluation)
+    nom_groupe = SelectField('Nom de groupe', validators=[DataRequired()], coerce=int)
+
+
+class FormerGroupeForm(FlaskForm):  
+    nom_groupe = StringField('Nom du groupe', validators=[DataRequired()])

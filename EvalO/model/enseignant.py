@@ -12,7 +12,7 @@ from EvalO.model.grille_note import GrilleNote
 
 class Enseignant(db.Model):
 
-    tablename__ = 'enseignant'
+    __tablename__ = 'ENSEIGNANT'
 
     id_enseignant = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_enseignant = db.Column(db.String(30))
@@ -53,3 +53,10 @@ class Enseignant(db.Model):
 
     def __repr__(self) -> str:
         return '<Enseignant %s %s>' % (self.nom_enseignant, self.prenom_enseignant)
+
+    def add(self):
+        db.session.add(self)
+
+    @classmethod
+    def get_one(cls, id_enseignant):
+        db.session.query(cls).filter_by(id_enseignant=id_enseignant).first()

@@ -13,13 +13,13 @@
         <tbody>
             {% for ens in eval_non_sae%}
             <tr> 
-                <td>{{ ens.nom_evaluation }}</td>
+                <td>{{ ens.get_nom_evaluation() }}</td>
                 <td>
                     {% set ns = namespace(found=False) %}
-                    {% for rr in ens.relation_recevoir %}
-                        {%if rr.id_etudiant == id_etudiant%}
+                    {% for rr in ens.get_relation_recevoir() %}
+                        {%if rr.get_id_etudiant() == id_etudiant%}
                         {% set ns.found = True %}
-                        <strong>{{ rr.note_finale }}</strong>
+                        <strong>{{ rr.get_note_finale() }}</strong>
                         {% endif %}
                     {% endfor %}
                     {% if ns.found == False %}
@@ -29,7 +29,7 @@
                 <td></td>
                 <td>
                     {% if ns.found == True %}
-                    <a href="" class="btn btn-violet">Statistique</a>
+                    <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, id_evaluation=ens.get_num_evaluation()) }}" class="btn btn-violet">Statistique</a>
                     {% endif %}
                 </td>
             </tr>
@@ -50,13 +50,13 @@
         <tbody>
             {% for ens in eval_sae%}
             <tr> 
-                <td>{{ ens.nom_evaluation }}</td>
+                <td>{{ ens.get_nom_evaluation() }}</td>
                 <td>
                     {% set ns = namespace(found=False) %}
-                    {% for rot in ens.relation_obtenir_total %}
-                        {%if rot.id_etudiant == id_etudiant%}
+                    {% for rot in ens.get_relation_obtenir_total() %}
+                        {%if rot.get_id_etudiant() == id_etudiant%}
                         {% set ns.found = True %}
-                        <strong>{{ rot.note_etu }}</strong>
+                        <strong>{{ rot.get_note_etudiant() }}</strong>
                         {% endif %}
                     {% endfor %}
                     {% if ns.found == False %}
@@ -66,7 +66,7 @@
                 <td></td>
                 <td>
                     {% if ns.found == True %}
-                    <a href="" class="btn btn-violet">Statistique</a>
+                    <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, id_evaluation=ens.get_num_evaluation()) }}" class="btn btn-violet">Statistique</a>
                     <a href="" class="btn btn-blanc">afficher barème</a>
                     {% endif %}
                 </td>
@@ -74,5 +74,8 @@
             {% endfor %}
         </tbody>
     </table>
+
+{% block popup %}
+{% endblock %}
 
 {% endblock %}

@@ -18,8 +18,8 @@
 {% endwith %}
 <div class="container-ressource">
     {% for r in ressources %}
-    {% if r.promo_cible == promo_cible %}
-    <div class="title-block">{{r.nom_ressource}}</div>
+    {% if r.get_promo_cible() == promo_cible %}
+    <div class="title-block">{{r.get_nom_ressource()}}</div>
     <table class="table table-striped table-bordered table-hover">
         <thead>
             <tr>
@@ -29,17 +29,17 @@
             </tr>
         </thead>
         <tbody>
-            {% for e in r.relation_evaluation %}
+            {% for e in r.get_relation_evaluation() %}
             <tr>
-                <td>{{e.nom_evaluation}}</td>
-                <td>{{e.coef_evaluation}}</td>
+                <td>{{e.get_nom_evaluation()}}</td>
+                <td>{{e.get_coef()}}</td>
                 <td>
-                    {% if e.get_ressource().est_sae %}
-                    <a href="{{url_for('put_in_cache_sae', promo_cible=promo_cible, num_evaluation=e.num_evaluation)}}" class="btn btn-violet">editer</a> 
+                    {% if e.get_ressource().ressource_est_sae() %}
+                    <a href="{{url_for('put_in_cache_sae', promo_cible=promo_cible, num_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">editer</a>
                     {% else %}
-                    <a href="{{url_for('update_evaluation', promo_cible=promo_cible, id_evaluation=e.num_evaluation)}}" class="btn btn-violet">editer</a> 
+                    <a href="{{url_for('update_evaluation', promo_cible=promo_cible, id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">editer</a>
                     {% endif %}
-                    <a href="{{url_for('delete_evaluation', promo_cible=promo_cible, id_evaluation=e.num_evaluation)}}" class="btn btn-danger">supprimer</a>
+                    <a href="{{url_for('delete_evaluation', promo_cible=promo_cible, id_evaluation=e.get_num_evaluation())}}" class="btn btn-danger">supprimer</a>
                 </td>
             </tr>
             {% endfor %}

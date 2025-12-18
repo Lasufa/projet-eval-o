@@ -1,16 +1,18 @@
+from __future__ import annotations
 from ..app import db, session
+from .etudiant import Etudiant
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
+from .etudiant import Etudiant
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from EvalO.model.etudiant import Etudiant
 
 
 class Recevoir(db.Model):
 
-    __tablename__ = 'recevoir'
+    __tablename__ = 'RECEVOIR'
 
-    id_etudiant = db.Column(db.Integer, ForeignKey('etudiant.id_etudiant'), primary_key=True)
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'), primary_key=True)
+    id_etudiant = db.Column(db.Integer, ForeignKey('ETUDIANT.id_etudiant'), primary_key=True)
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     note_finale = db.Column(db.Float, default=None)
     feedback = db.Column(db.String(500), default=None)
 
@@ -26,6 +28,10 @@ class Recevoir(db.Model):
     def __repr__(self) -> str:
         return "<Recevoir Etudiant %d Evaluation %d> " % (self.id_etudiant, self.num_evaluation)
 
+    @classmethod
+    def get_one(cls, id_etudiant, num_evaluation) -> Recevoir:
+        return cls.query.filter_by(id_etudiant=id_etudiant, num_evaluation=num_evaluation).first()
+
     def get_note_finale(self):
         return self.note_finale
 
@@ -34,7 +40,19 @@ class Recevoir(db.Model):
 
     def get_id_etudiant(self):
         return self.id_etudiant
+
+    def get_relation_evaluation(self):
+        return self.relation_evaluation
     
 
     def get_etudiant(self, id_etudiant):
-        return session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+        return Etudiant.get_one(id_etudiant)
+
+    def get_feedback(self):
+        return self.feedback
+
+    def set_feedback(self, feedback):
+        self.feedback = feedback
+
+    def add(self):
+        db.session.add(self)

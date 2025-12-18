@@ -4,10 +4,10 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/popup.css') }}">
 <div class="popup">
-    <h1>Voulez vous vraiment supprimer {{ apprentissage.num_apprentissage }} ?</h1>
+    <h1>Voulez vous vraiment supprimer {{ apprentissage.get_num_apprentissage() }} ?</h1>
 
     <div class="c-btn">
-        <a class="btn" href="{{url_for('erase_acs', num_apprentissage=apprentissage.num_apprentissage)}}">oui</a>
+        <a class="btn" href="{{url_for('erase_acs', num_apprentissage=apprentissage.get_num_apprentissage())}}">oui</a>
         <a class="btn-danger" href="{{url_for('gerer_acs')}}">non</a>
     </div>
 
