@@ -141,5 +141,6 @@
         {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
     </p>
 
+    <a href="{{url_for('retour_vue_associe', id_etudiant=id_etudiant, vue_associe=vue_associe)}}" class="btn btn-primary">Retour</a>
 </div>
 {% endblock %}

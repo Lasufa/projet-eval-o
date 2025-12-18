@@ -248,8 +248,8 @@ def notes_par_sae(id_etudiant):
     etudiant = Etudiant.get_one(id_etudiant)
     return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, title="Notes par SAE", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/bareme/<int:id_evaluation>/")
-def bareme_evaluation(id_etudiant, id_evaluation):
+@app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/bareme/<int:id_evaluation>/")
+def bareme_evaluation(id_etudiant, id_evaluation, vue_associe):
 
     evaluation = Evaluation.get_one(id_evaluation)
     if not evaluation:
@@ -282,7 +282,13 @@ def bareme_evaluation(id_etudiant, id_evaluation):
 
     return render_template("bareme_evaluation.html",form=form, evaluation=evaluation,
                            etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
-                           id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation())
+                           id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation(),
+                           vue_associe=vue_associe)
+
+
+@app.route("/etudiant/<int:id_etudiant>/retour/<string:vue_associe>/")
+def retour_vue_associe(id_etudiant, vue_associe):
+    return redirect(url_for(vue_associe, id_etudiant=id_etudiant))
 
 @app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
 def update_evaluation(promo_cible, id_evaluation):
