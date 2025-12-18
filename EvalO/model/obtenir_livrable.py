@@ -1,7 +1,6 @@
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirLivrable(db.Model):
 
@@ -24,7 +23,7 @@ class ObtenirLivrable(db.Model):
 
 
     def __repr__(self) -> str:
-        return '<NoteLivrableEtudiant %d>' % (self.note_livrable_etudiant)
+        return '<NoteLivrableEtudiant %d>' % self.note_livrable_etudiant
 
     @classmethod
     def get_one(cls, id_etudiant, id_livrable):

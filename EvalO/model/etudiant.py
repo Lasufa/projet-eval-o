@@ -1,9 +1,9 @@
 from __future__ import annotations
+
+from .. import Evaluation
 from ..app import db, session
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import or_
-#from EvalO.model.evaluation import Evaluation
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
 
@@ -65,7 +65,7 @@ class Etudiant(db.Model):
                 notes[eval_obj] = rec.get_note_finale()
         return notes
 
-    def moyenne_ressource(self, ressource: Ressource) -> float:
+    def moyenne_ressource(self, ressource: Ressource) -> float|None:
         evaluations_ressource = self.get_notes_evaluations_ressource(ressource.get_id_ressource())
         notes, somme_coefs = 0.0, 0.0
         if not evaluations_ressource:
@@ -86,7 +86,8 @@ class Etudiant(db.Model):
                 somme_coefs += coef
         return notes / somme_coefs if somme_coefs > 0 else None
 
-    def moyennes_competences(self, evaluations: dict[Competence, dict[Evaluation, float]]) -> dict[Competence, float]:
+    @classmethod
+    def moyennes_competences(cls, evaluations: dict[Competence, dict[Evaluation, float]]) -> dict[Competence, float]:
         moyennes_competences: dict[Competence, float] = {}
         for competence, evals in evaluations.items():
             notes, coefs = 0.0, 0.0
@@ -121,7 +122,7 @@ class Etudiant(db.Model):
 
         return evolution
 
-    def moyenne_generale(self) -> float:
+    def moyenne_generale(self) -> float|None:
         competences_but=Competence.all()
         total=0
         nb_valides=0

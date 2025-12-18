@@ -1,10 +1,7 @@
-from ..app import db, session, cache
+from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from sqlalchemy.orm import Session
 from EvalO.model.apprentissage import Apprentissage
-from EvalO.model.competence import Competence
 
 class Critere(db.Model):
 
@@ -95,12 +92,12 @@ class Critere(db.Model):
         """
         ids_bd = {id_ for (id_,) in db.session.query(cls.id_critere).order_by(cls.id_critere).all()}
         print(ids_bd)
-        if (cache.get('new_sae')):
-            eval = cache.get('new_sae')
-            for critere in eval.relation_critere:
+        if cache.get('new_sae'):
+            evaluation = cache.get('new_sae')
+            for critere in evaluation.get_relation_critere():
                 ids_bd.add(critere.id_critere)
         min_id_disponible = 1
-        for id_bd in ids_bd:
+        for _ in ids_bd:
             if min_id_disponible in ids_bd:
                 min_id_disponible += 1
             else:

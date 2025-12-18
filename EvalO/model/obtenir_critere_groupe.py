@@ -1,7 +1,6 @@
 from ..app import db
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import relationship, InstrumentedAttribute
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from EvalO.model.groupe import Groupe
 
 class ObtenirCritereGroupe(db.Model):
@@ -32,7 +31,7 @@ class ObtenirCritereGroupe(db.Model):
     def get_note_critere_groupe(self):
         return self.note_critere_groupe
 
-    def get_groupe(self) -> Groupe:
+    def get_groupe(self) -> InstrumentedAttribute[Groupe]:
         return self.relation_groupe
 
     def add(self):

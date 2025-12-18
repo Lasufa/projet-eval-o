@@ -1,9 +1,6 @@
-from ..app import db, session, cache
+from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from EvalO.model.apprentissage import Apprentissage
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from sqlalchemy.orm import Session
 
 class Livrable(db.Model):
 
@@ -74,12 +71,12 @@ class Livrable(db.Model):
 
         """
         ids_bd = {id_ for (id_,) in db.session.query(cls.id_livrable).order_by(cls.id_livrable).all()}
-        if (cache.get('new_sae')):
-            eval = cache.get('new_sae')
-            for livrable in eval.relation_livrables:
+        if cache.get('new_sae'):
+            evaluation = cache.get('new_sae')
+            for livrable in evaluation.get_relation_livrables():
                 ids_bd.add(livrable.id_livrable)
         min_id_disponible = 1
-        for id_bd in ids_bd:
+        for _ in ids_bd:
             if min_id_disponible in ids_bd:
                 min_id_disponible += 1
             else:

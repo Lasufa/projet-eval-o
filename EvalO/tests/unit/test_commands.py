@@ -1,7 +1,7 @@
 import yaml
 from click.testing import CliRunner
 
-from EvalO.app import app, db
+from EvalO.app import app
 from EvalO.model import (
     Etudiant, Enseignant, Groupe, Ressource, Evaluation,
     Livrable, Competence, Apprentissage, Bonus,

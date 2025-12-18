@@ -1,6 +1,5 @@
 from datetime import date
 
-import pytest
 from EvalO.app import db
 from EvalO.model import Ressource, Evaluation, Competence, Etudiant, Groupe
 from EvalO.model.critere import Critere

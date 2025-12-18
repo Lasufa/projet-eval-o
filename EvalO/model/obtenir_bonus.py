@@ -1,7 +1,6 @@
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirBonus(db.Model):
 
@@ -24,7 +23,7 @@ class ObtenirBonus(db.Model):
 
 
     def __repr__(self) -> str:
-        return '<NoteBonusEtudiant %d>' % (self.note_bonus_etudiant)
+        return '<NoteBonusEtudiant %d>' % self.note_bonus_etudiant
 
     def get_id_etudiant(self):
         return self.id_etudiant

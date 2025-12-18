@@ -1,7 +1,6 @@
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class ObtenirLivrableGroupe(db.Model):
 
@@ -19,12 +18,12 @@ class ObtenirLivrableGroupe(db.Model):
         self.id_livrable = id_livrable
         self.note_livrable_groupe = note_livrable_groupe
 
-    def get_note_livrable_groupe(self) -> int:
+    def get_note_livrable_groupe(self) -> float:
         return self.note_livrable_groupe
 
 
     def __repr__(self) -> str:
-        return '<NoteLivrableGroupe %d>' % (self.note_livrable_groupe)
+        return '<NoteLivrableGroupe %d>' % self.note_livrable_groupe
 
     @classmethod
     def get_one(cls, id_groupe, id_livrable):

@@ -1,5 +1,5 @@
 from .app import app, db
-import click, logging as lg
+import click
 from EvalO.model import *
 
 

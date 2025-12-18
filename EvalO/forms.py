@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, FloatField, TextAreaField, SelectField, BooleanField, IntegerField
-from wtforms.validators import DataRequired, NumberRange
+from wtforms import StringField, FloatField, TextAreaField, SelectField
+from wtforms.validators import DataRequired
 
 from EvalO.model import Ressource, Apprentissage, Competence, Etudiant, Groupe, ObtenirTotal, Recevoir
 
@@ -205,7 +205,8 @@ class BaremeForm(FlaskForm):
         obt = ObtenirTotal.get_one(id_etudiant, self.evaluation.get_num_evaluation())
         return obt.get_note_auto_eval() if obt else None
 
-    def note_groupe(self, groupe):
+    @classmethod
+    def note_groupe(cls, groupe):
         return groupe.get_note_groupe() if groupe else None
 
     def get_nom_ressource(self):

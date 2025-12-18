@@ -1,6 +1,6 @@
 from datetime import date
 
-from EvalO.app import db, app
+from EvalO.app import db
 from EvalO.model import Ressource, Evaluation
 from EvalO.model.bonus import Bonus
 

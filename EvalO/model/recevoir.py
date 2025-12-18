@@ -1,11 +1,8 @@
 from __future__ import annotations
-from ..app import db, session
-from .etudiant import Etudiant
+from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from .etudiant import Etudiant
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-
 
 class Recevoir(db.Model):
 
@@ -44,8 +41,8 @@ class Recevoir(db.Model):
     def get_relation_evaluation(self):
         return self.relation_evaluation
     
-
-    def get_etudiant(self, id_etudiant):
+    @classmethod
+    def get_etudiant(cls, id_etudiant):
         return Etudiant.get_one(id_etudiant)
 
     def get_feedback(self):
