@@ -12,16 +12,15 @@ class GrilleInfo(Grille):
     def set_grille_info(self, grille_info):
         self.grille_info = grille_info
 
-    def put(self, competences: list[Competence], apprentissages: list[Apprentissage], critere: Critere) -> None:
-        Grille.put_commons(self.grille_info, competences, apprentissages, [])
+    def put(self, competence: Competence, apprentissage: Apprentissage, critere: Critere) -> None:
+        Grille.put_commons(self.grille_info, competence, apprentissage, [])
 
-        for apprentissage in apprentissages:
-            self.grille_info[apprentissage.get_num_competence()][apprentissage.get_num_apprentissage()].append(critere)
+        self.grille_info[apprentissage.get_num_competence()][apprentissage.get_num_apprentissage()].append(critere)
 
     def put_critere(self, critere: Critere) -> None:
-        apprentissages = Grille.build_apprentissages_from_nums_apprentissages(critere.get_num_apprentissage())
-        competences = Grille.build_competences_from_apprentissages(apprentissages)
-        self.put(competences, apprentissages, critere)
+        apprentissage = Apprentissage.get_one(critere.get_num_apprentissage())
+        competence = Competence.get_one(apprentissage.get_num_competence())
+        self.put(competence, apprentissage, critere)
 
     def put_in_grille_notes_etudiant(self, id_etudiant: int, critere: Critere) -> None:
         pass

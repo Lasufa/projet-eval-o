@@ -77,6 +77,14 @@ class Critere(db.Model):
 
     def set_relation_obtenir_critere_groupe(self, relation_obtenir_critere_groupe):
         self.relation_obtenir_critere_groupe = relation_obtenir_critere_groupe
+
+    @classmethod
+    def add_all(cls, criteres):
+        db.session.add_all(criteres)
+
+    @classmethod
+    def get_one(cls, num_evaluation, id_critere):
+        return db.session.query(cls).filter_by(num_evaluation=num_evaluation, id_critere=id_critere).first()
     
     @classmethod
     def get_available_id(cls) -> int:
@@ -98,4 +106,3 @@ class Critere(db.Model):
             else:
                 break
         return min_id_disponible
-

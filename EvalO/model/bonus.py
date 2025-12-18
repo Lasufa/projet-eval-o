@@ -47,34 +47,17 @@ class Bonus(db.Model):
         return self.num_evaluation
 
     @classmethod
-    def get_one(cls, num_evaluation):
-        return db.session.query(cls).filter_by(num_evaluation=num_evaluation).first()
+    def get_one(cls, num_evaluation, id_bonus):
+        return db.session.query(cls).filter_by(num_evaluation=num_evaluation, id_bonus=id_bonus).first()
 
-    def get_id_bonus(self):
-        return self.id_bonus
-
-    def delete(self):
-        db.session.delete(self)
+    def add(self):
+        db.session.add(self)
 
     def get_bonus_individuel(self):
         return self.bonus_individuel
-
-    def get_description_bonus(self):
-        return self.description_bonus
-
-    def get_bareme_bonus(self):
-        return self.bareme_bonus
-
-    def get_num_evaluation(self):
-        return self.num_evaluation
     
     def est_individuel(self):
         return self.bonus_individuel
-
-    @classmethod
-    def get_one(cls, num_evaluation):
-        return db.session.query(cls).filter_by(num_evaluation=num_evaluation).first()
-
 
     @classmethod
     def get_available_id(cls) -> int:

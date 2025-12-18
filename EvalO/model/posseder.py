@@ -37,3 +37,7 @@ class Posseder(db.Model):
 
     def add(self):
         db.session.add(self)
+
+    @classmethod
+    def get_one(cls, num_competence, id_ressource):
+        return db.session.query(cls).filter_by(num_competence=num_competence, id_ressource=id_ressource).first()

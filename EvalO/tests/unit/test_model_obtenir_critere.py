@@ -3,11 +3,7 @@ from EvalO.model.obtenir_critere import ObtenirCritere
 
 
 def test_init_obtenir_critere():
-    obt = ObtenirCritere(
-        id_etudiant=1,
-        id_critere=10,
-        note_critere_etudiant=15
-    )
+    obt = ObtenirCritere(1, 10, 15, 1)
 
     assert obt.get_id_etudiant() == 1
     assert obt.get_id_critere() == 10
@@ -15,31 +11,19 @@ def test_init_obtenir_critere():
 
 
 def test_get_id_etudiant():
-    obt = ObtenirCritere(
-        id_etudiant=2,
-        id_critere=20,
-        note_critere_etudiant=12
-    )
+    obt = ObtenirCritere(2, 20, 12, 1)
 
     assert obt.get_id_etudiant() == 2
 
 
 def test_get_note_critere_etudiant():
-    obt = ObtenirCritere(
-        id_etudiant=3,
-        id_critere=30,
-        note_critere_etudiant=18
-    )
+    obt = ObtenirCritere(3, 30, 18, 5)
 
     assert obt.get_note_critere_etudiant() == 18
 
 
 def test_repr_obtenir_critere():
-    obt = ObtenirCritere(
-        id_etudiant=42,
-        id_critere=5,
-        note_critere_etudiant=10
-    )
+    obt = ObtenirCritere(42, 5, 10, 2)
 
     rep = repr(obt)
     assert isinstance(rep, str)

@@ -35,3 +35,7 @@ class ObtenirCritere(db.Model):
 
     def get_id_critere(self):
         return self.id_critere
+
+    @classmethod
+    def get_one(cls, id_etudiant, num_evaluation, id_critere):
+        return db.session.query(cls).filter_by(id_etudiant=id_etudiant, num_evaluation=num_evaluation, id_critere=id_critere)
