@@ -249,45 +249,39 @@ def notes_par_sae(id_etudiant):
 
 @app.route("/etudiant/<int:id_etudiant>/bareme/<int:id_evaluation>/")
 def bareme_evaluation(id_etudiant, id_evaluation):
-    """Affiche le barème détaillé d'une évaluation pour un étudiant"""
-    
-    # Récupérer l'évaluation
+
     evaluation = Evaluation.get_one(id_evaluation)
-    
     if not evaluation:
         flash("Évaluation introuvable", "error")
-        return redirect(url_for('notes_par_sae', id_etudiant=id_etudiant))
-    
-    # Vérifier que l'étudiant existe
+        return redirect(url_for("index"))
+
     etudiant = Etudiant.get_one(id_etudiant)
     if not etudiant:
         flash("Étudiant introuvable", "error")
-        return redirect(url_for('index'))
-    
-    # Récupérer le groupe de l'étudiant pour cette évaluation
-    groupe = None
-    appartenir = (db.session.query(Appartenir)
-                  .join(Groupe)
-                  .filter(Appartenir.id_etudiant == id_etudiant, Groupe.num_evaluation == id_evaluation)
-                  .first())
-    
+        return redirect(url_for("index"))
+
+    appartenir = (
+        db.session.query(Appartenir)
+        .join(Groupe)
+        .filter(
+            Appartenir.id_etudiant == id_etudiant,
+            Groupe.num_evaluation == id_evaluation
+        )
+        .first()
+    )
+
+    groupe = appartenir.get_relation_groupe() if appartenir else None
+
     membres_groupe = []
-    if appartenir:
-        groupe = appartenir.get_relation_groupe()
-        
-        if groupe:
-            # Récupérer tous les membres du groupe
-            membres_appartenir = db.session.query(Appartenir).filter_by(id_groupe=groupe.get_id_groupe()).all()
-            for membre in membres_appartenir:
-                membres_groupe.append(membre.get_relation_etudiant())
-    
-    # Créer le formulaire de barème avec toutes les données organisées
+    if groupe:
+        for app in groupe.relation_appartenir:
+            membres_groupe.append(app.get_relation_etudiant())
+
     form = BaremeForm(evaluation)
-    
-    return render_template(
-        "bareme_evaluation.html", evaluation=evaluation, etudiant=etudiant,
-        id_etudiant=id_etudiant, groupe=groupe, membres_groupe=membres_groupe,
-        form=form, title="Barème", subtitle=evaluation.get_nom_evaluation())
+
+    return render_template("bareme_evaluation.html",form=form, evaluation=evaluation,
+                           etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
+                           id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation())
 
 @app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
 def update_evaluation(promo_cible, id_evaluation):

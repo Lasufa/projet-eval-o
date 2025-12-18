@@ -1,6 +1,5 @@
 {% extends "base_etudiant.html" %}
 {% block main %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
 
 <div class="container-profil">
     <section class="icon-profil">
@@ -12,210 +11,135 @@
     </section>
 </div>
 
-<a href="{{ url_for('notes_par_sae', id_etudiant=id_etudiant) }}" class="btn btn-violet">
-    <i class="fa-solid fa-arrow-left"></i> Retour aux notes par SAE
-</a>
-
 <div class="container mt-4">
-    <!-- Tableau principal du barème -->
-    <div class="table-responsive">
-        <table class="table table-bordered">
-            <thead class="table-light">
-                <tr>
-                    <th>Compétence</th>
-                    <th>Apprentissage critique</th>
-                    <th>Critère</th>
-                    <th>Évaluation groupe</th>
-                    {% for membre in membres_groupe %}
-                    <th>{{ membre.get_prenom_etudiant() }} {{ membre.get_nom_etudiant() }}</th>
-                    {% endfor %}
-                </tr>
-            </thead>
-            <tbody>
-                {% for competence_nom, acs_dict in form.criteres_par_competence.items() %}
-                {% set comp_rowspan = namespace(count=0) %}
-                {% for acs_nom, acs_data in acs_dict.items() %}
-                {% set comp_rowspan.count = comp_rowspan.count + acs_data.criteres|length %}
-                {% endfor %}
 
-                {% set first_comp = namespace(done=false) %}
-                {% for acs_nom, acs_data in acs_dict.items() %}
-                {% set acs_rowspan = acs_data.criteres|length %}
-                {% set first_acs = namespace(done=false) %}
+    <h3>{{ evaluation.get_nom_evaluation() }}</h3>
+    <p><strong>Ressource :</strong> {{ form.get_nom_ressource() }}</p>
 
-                {% for critere in acs_data.criteres %}
-                <tr>
-                    <!-- Colonne Compétence (fusionnée) -->
-                    {% if not first_comp.done %}
-                    <td rowspan="{{ comp_rowspan.count }}" class="align-middle text-center fw-bold">
-                        {{ competence_nom }}
-                    </td>
-                    {% set first_comp.done = true %}
-                    {% endif %}
-
-                    <!-- Colonne ACS (fusionnée) -->
-                    {% if not first_acs.done %}
-                    <td rowspan="{{ acs_rowspan }}" class="align-middle">
-                        <strong>{{ acs_nom }}</strong> | {{ acs_data.description }}
-                    </td>
-                    {% set first_acs.done = true %}
-                    {% endif %}
-
-                    <!-- Colonne Critère -->
-                    <td>{{ critere.get_nom_critere() }}</td>
-
-                    <!-- Colonne Évaluation groupe (critere_individuel=False) -->
-                    <td class="text-center">
-                        {% if not critere.critere_individuel %}
-                        {{ critere.get_bareme_critere() }}
-                        {% else %}
-                        -
-                        {% endif %}
-                    </td>
-
-                    <!-- Colonnes Évaluation individuel -->
-                    {% for membre in membres_groupe %}
-                    <td class="text-center">
-                        {% if critere.critere_individuel %}
-                        {{ critere.get_bareme_critere() }}
-                        {% else %}
-                        -
-                        {% endif %}
-                    </td>
-                    {% endfor %}
-                </tr>
-                {% endfor %}
-                {% endfor %}
-                {% endfor %}
-
-                <!-- Ligne Livrable -->
-                {% if form.livrables %}
-                <tr>
-                    <td colspan="2" class="fw-bold">Livrable</td>
-                    <td class="text-center">
-                        {% for livrable in form.get_livrables_groupes() %}
-                        {{ livrable.get_description_livrable() }}<br>
-                        {% endfor %}
-                        {% if form.get_livrables_groupes()|length > 0 %}
-                        {{ form.total_livrables_groupe }}
-                        {% else %}
-                        -
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% for livrable in form.get_livrables_individuels() %}
-                        {{ livrable.get_description_livrable() }}<br>
-                        {% endfor %}
-                    </td>
-                    {% for membre in membres_groupe %}
-                    <td class="text-center">
-                        {% if form.get_livrables_individuels()|length > 0 %}
-                        {{ form.total_livrables_individuel }}
-                        {% else %}
-                        -
-                        {% endif %}
-                    </td>
-                    {% endfor %}
-                </tr>
-                {% endif %}
-
-                <!-- Ligne Bonus -->
-                {% if form.bonus %}
-                <tr>
-                    <td colspan="2" class="fw-bold">Bonus</td>
-                    <td class="text-center">
-                        {% for bonus in form.get_bonus_groupes() %}
-                        {{ bonus.get_description_bonus() }}<br>
-                        {% endfor %}
-                        {% if form.get_bonus_groupes()|length > 0 %}
-                        {{ form.total_bonus_groupe }}
-                        {% else %}
-                        0
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% for bonus in form.get_bonus_individuels() %}
-                        {{ bonus.get_description_bonus() }}<br>
-                        {% endfor %}
-                    </td>
-                    {% for membre in membres_groupe %}
-                    <td class="text-center">
-                        {% if form.get_bonus_individuels()|length > 0 %}
-                        {{ form.total_bonus_individuel }}
-                        {% else %}
-                        0
-                        {% endif %}
-                    </td>
-                    {% endfor %}
-                </tr>
-                {% endif %}
-
-                <!-- Ligne GIT -->
-                {% if form.git_est_demande() %}
-                <tr>
-                    <td colspan="2" class="fw-bold">GIT</td>
-                    <td class="text-center">nombre de commit, PR, merge</td>
-                    <td class="text-center">{{ form.total_git_groupe }}</td>
-                    <td class="text-center">{{ form.total_git_individuel }}</td>
-                </tr>
-                {% endif %}
-
-                <!-- Ligne vide -->
-                <tr>
-                    <td colspan="4">&nbsp;</td>
-                    {% for membre in membres_groupe %}
-                    <td>&nbsp;</td>
-                    {% endfor %}
-                </tr>
-
-                <!-- Ligne Total -->
-                <tr class="table-secondary fw-bold">
-                    <td colspan="3">Total</td>
-                    <td class="text-center">{{ form.total_global_groupe }}/{{ form.total_sur_20_groupe }}</td>
-                    {% for membre in membres_groupe %}
-                    <td class="text-center">{{ form.total_global_individuel }}/{{ form.total_sur_20_individuel }}</td>
-                    {% endfor %}
-                </tr>
-
-                <!-- Ligne Total/20 -->
-                <tr class="table-primary fw-bold">
-                    <td colspan="3">Total/20</td>
-                    <td class="text-center">{{ form.total_sur_20_groupe }}/20</td>
-                    {% for membre in membres_groupe %}
-                    <td class="text-center">{{ form.total_sur_20_individuel }}/20</td>
-                    {% endfor %}
-                </tr>
-            </tbody>
-        </table>
+    {% if form.consigne_evaluation() %}
+    <div class="alert alert-info">
+        <strong>Consigne de l’évaluation :</strong><br>
+        {{ form.consigne_evaluation() }}
     </div>
+    {% endif %}
 
-    <!-- Informations complémentaires -->
-    <div class="mt-4">
-        <h5>Enseignant : {{ form.get_ressource_nom() }}</h5>
-        <p><strong>Note choisi par le professeur : note de groupe</strong></p>
-
-        {% if evaluation.get_description() %}
-        <div class="mt-3">
-            <h6>Consigne :</h6>
-            <p>{{ evaluation.get_description() }}</p>
-        </div>
-        {% endif %}
-
-        <!-- Afficher les livrables en détail si présents -->
-        {% if form.get_livrables_individuels() or form.get_livrables_groupes() %}
-        <div class="mt-3">
-            <h6>Livrables :</h6>
-            <ul>
-                {% for livrable in form.get_livrables_individuels() %}
-                <li>{{ livrable.get_description_livrable() }}</li>
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Compétences</th>
+                <th>ACS</th>
+                <th>Critères</th>
+                <th>Groupe</th>
+                {% for membre in membres_groupe %}
+                <th>{{ membre.get_prenom_etudiant() }} {{ membre.get_nom_etudiant() }}</th>
                 {% endfor %}
-                {% for livrable in form.get_livrables_groupes() %}
-                <li>{{ livrable.get_description_livrable() }}</li>
+            </tr>
+        </thead>
+        <tbody>
+
+            {# ───── CRITÈRES ───── #}
+            {% for comp, acs_dict in form.criteres_par_competence.items() %}
+            {% for acs, data in acs_dict.items() %}
+            {% for critere in data.criteres %}
+            <tr>
+                <td>{{ comp }}</td>
+                <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
+                <td>{{ critere.get_nom_critere() }}</td>
+
+                <td class="text-center">
+                    {% if not critere.critere_est_individuel() %}
+                    {{ critere.get_bareme_critere() }}
+                    {% else %}-{% endif %}
+                </td>
+
+                {% for membre in membres_groupe %}
+                <td class="text-center">
+                    {% if critere.critere_est_individuel() %}
+                    {{ critere.get_bareme_critere() }}
+                    {% else %}-{% endif %}
+                </td>
                 {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
-    </div>
+            </tr>
+            {% endfor %}
+            {% endfor %}
+            {% endfor %}
+
+            {# ───── LIVRABLES ───── #}
+            {% if form.livrables %}
+            <tr class="table-warning">
+                <td colspan="2">Livrables</td>
+                <td>
+                    {% for l in form.livrables_groupes() %}
+                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
+                    {% endfor %}
+                    {% for l in form.livrables_individuels() %}
+                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
+                    {% endfor %}
+                </td>
+                <td class="text-center">
+                    {{ form.total_groupe }}
+                </td>
+                {% for membre in membres_groupe %}
+                <td class="text-center">{{ form.total_individuel }}</td>
+                {% endfor %}
+            </tr>
+            {% endif %}
+
+            {# ───── BONUS ───── #}
+            {% for bonus in form.bonus_groupes() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
+                <td>{{ bonus.get_description_bonus() }}</td>
+                <td class="text-center">{{ bonus.get_bareme_bonus() }}</td>
+                {% for _ in membres_groupe %}<td class="text-center">-</td>{% endfor %}
+            </tr>
+            {% endfor %}
+
+            {% for bonus in form.bonus_individuels() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
+                <td>{{ bonus.get_description_bonus() }}</td>
+                <td>-</td>
+                {% for _ in membres_groupe %}
+                <td class="text-center">{{ bonus.get_bareme_bonus() }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+
+            {# ───── AUTO-ÉVALUATION ───── #}
+            <tr class="table-info">
+                <td colspan="3">Auto-évaluation</td>
+                <td class="text-center">-</td>
+                {% for membre in membres_groupe %}
+                <td class="text-center">{{ form.note_auto_eval(membre.get_id_etudiant()) or "-" }}</td>
+                {% endfor %}
+            </tr>
+
+            {# ───── TOTAUX ───── #}
+            <tr class="table-secondary fw-bold">
+                <td colspan="3">Barème maximal</td>
+                <td class="text-center">{{ form.total_groupe }}</td>
+                {% for _ in membres_groupe %}
+                <td class="text-center">{{ form.total_individuel }}</td>
+                {% endfor %}
+            </tr>
+
+            <tr class="table-success fw-bold">
+                <td colspan="3">Note finale</td>
+                <td class="text-center">{{ form.note_groupe(groupe) or "-" }}</td>
+                {% for membre in membres_groupe %}
+                <td class="text-center">
+                    {{ form.note_finale_etudiant(membre.get_id_etudiant()) or "-" }}
+                </td>
+                {% endfor %}
+            </tr>
+
+        </tbody>
+    </table>
+
+    <p><strong>Mode de notation :</strong>
+        {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
+    </p>
+
 </div>
-
 {% endblock %}

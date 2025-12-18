@@ -2,7 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, FloatField, TextAreaField, SelectField, BooleanField, IntegerField
 from wtforms.validators import DataRequired, NumberRange
 
-from EvalO.model import Ressource, Apprentissage, Competence, Etudiant, Groupe, critere
+from EvalO.model import Ressource, Apprentissage, Competence, Etudiant, Groupe, ObtenirTotal, Recevoir
 
 class FormLienGit(FlaskForm):
     def __init__(self, num_evaluation, *args, **kwargs):
@@ -123,129 +123,105 @@ class FormerGroupeForm(FlaskForm):
     nom_groupe = StringField('Nom du groupe', validators=[DataRequired()])
 
 class BaremeForm(FlaskForm):
-    """Formulaire de lecture seule pour afficher le barème d'une évaluation"""
-    
-    def __init__(self, evaluation, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    """
+    Formulaire READ-ONLY :
+    - structure le barème
+    - calcule les totaux
+    - expose les notes et infos pédagogiques
+    """
+
+    def __init__(self, evaluation):
+        super().__init__()
         self.evaluation = evaluation
-        
-        # Récupérer les données via les méthodes du modèle
+
         self.criteres = evaluation.get_relation_critere()
         self.livrables = evaluation.get_relation_livrables()
         self.bonus = evaluation.get_relation_bonus()
-        self.competences = evaluation.competences_evaluation()
-        
-        # Organiser les critères par compétence et ACS
-        self.criteres_par_competence = self._organiser_criteres_par_competence()
-        
-        # Calculer les totaux
-        self.total_points_groupe = self._calculer_total_points(en_groupe=False)
-        self.total_points_individuel = self._calculer_total_points(en_groupe=True)
-        self.total_bonus_groupe = self._calculer_total_bonus(en_groupe=False)
-        self.total_bonus_individuel = self._calculer_total_bonus(en_groupe=True)
-        self.total_livrables_groupe = self._calculer_total_livrables(en_groupe=False)
-        self.total_livrables_individuel = self._calculer_total_livrables(en_groupe=True)
-        
-        # Totaux globaux
-        self.total_global_groupe = self.total_points_groupe + self.total_livrables_groupe
-        self.total_global_individuel = self.total_points_individuel + self.total_livrables_individuel
-        self.total_sur_20_groupe = self.total_global_groupe + self.total_bonus_groupe
-        self.total_sur_20_individuel = self.total_global_individuel + self.total_bonus_individuel
-    
-    def _organiser_criteres_par_competence(self):
-        """Organise les critères par compétence et ACS"""
+
+        self.criteres_par_competence = self._organiser_criteres()
+
+        self.total_groupe = self._total(False)
+        self.total_individuel = self._total(True)
+
+    def _organiser_criteres(self):
         organisation = {}
-        
-        if not self.criteres:
-            return organisation
-        
+
         for critere in self.criteres:
-            if critere.num_apprentissage:
-                acs = critere.get_apprentissage_associe()
-                if acs:
-                    # Récupérer la compétence via l'ACS
-                    competence = acs.get_relation_competence()
-                    if competence:
-                        comp_nom = competence.get_nom_competence()
-                        acs_nom = acs.get_num_apprentissage()
-                        acs_description = acs.get_description_apprentissage()
-                        
-                        if comp_nom not in organisation:
-                            organisation[comp_nom] = {}
-                        
-                        if acs_nom not in organisation[comp_nom]:
-                            organisation[comp_nom][acs_nom] = {
-                                'description': acs_description,
-                                'criteres': []
-                            }
-                        
-                        organisation[comp_nom][acs_nom]['criteres'].append(critere)
-        
+            acs = critere.get_apprentissage_associe()
+            if not acs:
+                continue
+
+            competence = acs.get_relation_competence()
+            if not competence:
+                continue
+
+            nom_comp = competence.get_nom_competence()
+            num_acs = acs.get_num_apprentissage()
+
+            organisation.setdefault(nom_comp, {})
+            organisation[nom_comp].setdefault(num_acs, {
+                "description": acs.get_description_apprentissage(),
+                "criteres": []
+            })
+
+            organisation[nom_comp][num_acs]["criteres"].append(critere)
+
         return organisation
-    
-    def _calculer_total_points(self, en_groupe):
-        """Calcule le total des points pour les critères
-        en_groupe=False pour groupe, en_groupe=True pour individuel"""
+
+    def _total(self, individuel: bool):
         total = 0
-        if self.criteres:
-            for c in self.criteres:
-                if en_groupe == c.critere_est_individuel():
-                    total += c.bareme_critere
+
+        for c in self.criteres:
+            if c.critere_est_individuel() == individuel:
+                total += c.get_bareme_critere()
+
+        for l in self.livrables:
+            if l.est_individuel() == individuel:
+                total += l.get_bareme_livrable()
+
+        for b in self.bonus:
+            if b.est_individuel() == individuel:
+                total += b.get_bareme_bonus()
+
         return total
-    
-    def _calculer_total_livrables(self, en_groupe):
-        """Calcule le total des points pour les livrables
-        en_groupe=False pour groupe, en_groupe=True pour individuel"""
-        total = 0
-        if self.livrables:
-            for l in self.livrables:
-                if en_groupe == l.est_individuel():
-                    total += l.bareme_livrable
-        return total
-    
-    def _calculer_total_bonus(self, en_groupe):
-        """Calcule le total des bonus
-        en_groupe=False pour groupe, en_groupe=True pour individuel"""
-        total = 0
-        if self.bonus:
-            for b in self.bonus:
-                if en_groupe == b.est_individuel():
-                    total += b.bareme_bonus
-        return total
-    
-    def get_ressource_nom(self):
-        """Récupère le nom de la ressource"""
-        ressource = self.evaluation.get_ressource()
-        return ressource.get_nom_ressource() if ressource else 'N/A'
-    
-    def get_date_creation(self):
-        """Récupère la date de création formatée"""
-        return self.evaluation.get_date()
-    
+
+    def livrables_groupes(self):
+        return [l for l in self.livrables if not l.est_individuel()]
+
+    def livrables_individuels(self):
+        return [l for l in self.livrables if l.est_individuel()]
+
+    def bonus_groupes(self):
+        return [b for b in self.bonus if not b.est_individuel()]
+
+    def bonus_individuels(self):
+        return [b for b in self.bonus if b.est_individuel()]
+
+    def note_finale_etudiant(self, id_etudiant):
+        rec = Recevoir.get_one(id_etudiant, self.evaluation.get_num_evaluation())
+        return rec.get_note_finale() if rec else None
+
+    def note_auto_eval(self, id_etudiant):
+        obt = ObtenirTotal.get_one(id_etudiant, self.evaluation.get_num_evaluation())
+        return obt.get_note_auto_eval() if obt else None
+
+    def note_groupe(self, groupe):
+        return groupe.get_note_groupe() if groupe else None
+
+    def get_nom_ressource(self):
+        res = self.evaluation.get_ressource()
+        return res.get_nom_ressource() if res else "N/A"
+
+    def get_enseignant(self):
+        res = self.evaluation.get_ressource()
+        return res.get_relation_enseignant() if res else None
+
+    def choix_note_groupe(self):
+        res = self.evaluation.get_ressource()
+        return res.ressource_est_en_groupe() if res else False
+
+    def consigne_evaluation(self):
+        return self.evaluation.get_description()
+
     def git_est_demande(self):
-        """Vérifie si Git est demandé"""
         return self.evaluation.git_demande
-    
-    def get_livrables_groupes(self):
-        """Retourne les livrables en groupe (livrable_individuel=False)"""
-        if not self.livrables:
-            return []
-        return [l for l in self.livrables if not l.livrable_individuel]
-    
-    def get_livrables_individuels(self):
-        """Retourne les livrables individuels (livrable_individuel=True)"""
-        if not self.livrables:
-            return []
-        return [l for l in self.livrables if l.livrable_individuel]
-    
-    def get_bonus_groupes(self):
-        """Retourne les bonus en groupe (bonus_individuel=False)"""
-        if not self.bonus:
-            return []
-        return [b for b in self.bonus if not b.bonus_individuel]
-    
-    def get_bonus_individuels(self):
-        """Retourne les bonus individuels (bonus_individuel=True)"""
-        if not self.bonus:
-            return []
-        return [b for b in self.bonus if b.bonus_individuel]
