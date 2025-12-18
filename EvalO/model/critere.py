@@ -1,4 +1,4 @@
-from ..app import db, session
+from ..app import db, session, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
@@ -32,6 +32,12 @@ class Critere(db.Model):
 
     def __repr__(self) -> str:
         return "<Critere (%d) %s>" % (self.id_critere, self.nom_critere)
+
+    def set_num_evaluation(self, num_evaluation):
+        self.num_evaluation = num_evaluation
+
+    def get_critere_individuel(self):
+        return self.critere_individuel
 
     def get_relation_obtenir_critere_etudiant(self):
         return self.relation_obtenir_critere
@@ -71,3 +77,25 @@ class Critere(db.Model):
 
     def set_relation_obtenir_critere_groupe(self, relation_obtenir_critere_groupe):
         self.relation_obtenir_critere_groupe = relation_obtenir_critere_groupe
+    
+    @classmethod
+    def get_available_id(cls) -> int:
+        """
+        Renvoie un id disponible de la table 
+        Returns : (int)
+
+        """
+        ids_bd = {id_ for (id_,) in db.session.query(cls.id_critere).order_by(cls.id_critere).all()}
+        print(ids_bd)
+        if (cache.get('new_sae')):
+            eval = cache.get('new_sae')
+            for critere in eval.relation_critere:
+                ids_bd.add(critere.id_critere)
+        min_id_disponible = 1
+        for id_bd in ids_bd:
+            if min_id_disponible in ids_bd:
+                min_id_disponible += 1
+            else:
+                break
+        return min_id_disponible
+

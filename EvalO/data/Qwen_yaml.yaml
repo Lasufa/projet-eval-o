@@ -263,12 +263,12 @@ BONUS:
     numEvaluation: 1
     descriptionBonus: "Design exceptionnel"
     baremeBonus: 2
-    bonusIndividuel: true
+    bonusIndividuel: false
   - idBonus: 2
     numEvaluation: 3
     descriptionBonus: "Livraison anticipée"
     baremeBonus: 1
-    bonusIndividuel: false
+    bonusIndividuel: true
   - idBonus: 3
     numEvaluation: 5
     descriptionBonus: "Tests de pénétration fournis"
@@ -286,7 +286,7 @@ LIVRABLE:
     numEvaluation: 1
     descriptionLivrable: "Code source sur GitHub"
     baremeLivrable: 10
-    livrableIndividuel: true
+    livrableIndividuel: false
   - idLivrable: 2
     numEvaluation: 2
     descriptionLivrable: "Rapport PDF"
@@ -296,7 +296,7 @@ LIVRABLE:
     numEvaluation: 3
     descriptionLivrable: "Appli + Présentation orale"
     baremeLivrable: 20
-    livrableIndividuel: false
+    livrableIndividuel: true
   - idLivrable: 4
     numEvaluation: 5
     descriptionLivrable: "Rapport de sécurité + démo"
@@ -306,7 +306,7 @@ LIVRABLE:
     numEvaluation: 6
     descriptionLivrable: "Fichier .sql + documentation"
     baremeLivrable: 12
-    livrableIndividuel: false
+    livrableIndividuel: true
   - idLivrable: 6
     numEvaluation: 7
     descriptionLivrable: "Infrastructure as Code + démo vidéo"

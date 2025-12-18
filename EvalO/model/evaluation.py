@@ -1,4 +1,7 @@
 from __future__ import annotations
+
+from datetime import date, datetime
+
 from ..app import db, session, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
@@ -7,6 +10,7 @@ from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
 from EvalO.model.recevoir import Recevoir
 from sqlalchemy import Date
+from sqlalchemy import inspect
 
 
 class Evaluation(db.Model):
@@ -24,12 +28,12 @@ class Evaluation(db.Model):
     relation_recevoir = relationship("Recevoir", back_populates="relation_evaluation")
     relation_remplir = relationship("Remplir", back_populates="relation_evaluation")
     relation_bonus = relationship("Bonus", back_populates="relation_evaluation")
-    relation_critere = relationship("Critere", back_populates="relation_evaluation")
+    relation_critere = relationship("Critere", back_populates="relation_evaluation", cascade="all, delete-orphan", passive_deletes=True)
     relation_ressource = relationship("Ressource", back_populates="relation_evaluation")
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
-    def __init__(self, nom_evaluation: str, description_evaluation: str, date_creation: str,
+    def __init__(self, nom_evaluation: str, description_evaluation: str, date_creation: date,
                  coef_evaluation: float, git_demande: bool, id_ressource: int, num_evaluation: int = None):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
@@ -105,13 +109,27 @@ class Evaluation(db.Model):
     def get_id_ressource(self) -> int:
         return self.id_ressource
 
+    def get_nom_evaluation(self) -> str:
+        return self.nom_evaluation
+
     def get_num_evaluation(self):
         return self.num_evaluation
+    
+    def get_git_demande(self) -> bool:
+        return self.git_demande
+    
+    def get_nom_evaluation(self) -> str:
+        return self.nom_evaluation
+    
+    def get_description_evaluation(self) -> str:
+        return self.description_evaluation
 
     def get_relation_ressource(self):
         return self.relation_ressource
 
-    def get_date(self) -> Date:
+    def get_date(self) -> date:
+        if isinstance(self.date_creation, str):
+            return datetime.strptime(self.date_creation, "%Y-%m-%d").date()
         return self.date_creation
 
     def set_key_eval_in_cache(self):
@@ -128,9 +146,6 @@ class Evaluation(db.Model):
     def all(cls):
         return db.session.query(cls).all()
 
-    def get_nom_evaluation(self):
-        return self.nom_evaluation
-
     def set_nom_evaluation(self, nom_evaluation: str) -> None:
         self.nom_evaluation = nom_evaluation
 
@@ -142,9 +157,6 @@ class Evaluation(db.Model):
 
     def get_description(self):
         return self.description_evaluation
-
-    def set_id_ressource(self, id_ressource):
-        self.id_ressource = id_ressource
 
     def set_description(self, description):
         self.description_evaluation = description
