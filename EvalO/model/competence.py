@@ -41,6 +41,10 @@ class Competence(db.Model):
         return liste_des_competences
 
     @classmethod
+    def get_one(cls, num_competence):
+        return db.session.query(cls).filter_by(num_competence=num_competence).first()
+
+    @classmethod
     def all(cls):
         return db.session.query(cls).all()
 
