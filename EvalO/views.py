@@ -323,11 +323,11 @@ def erase_evaluation(id_evaluation, promo_cible):
     try:
         db.session.query(ObtenirCritereGroupe).filter_by(num_evaluation=id_evaluation).delete()
         db.session.query(ObtenirCritere).filter_by(num_evaluation=id_evaluation).delete()
-        id_bonus=Bonus.get_one(id_evaluation).get_id_bonus() # TODO: Ajouter les bonus lies à l'évaluation pour les supprimer
+        id_bonus=Bonus.get_one(id_evaluation).get_id_bonus()
         db.session.query(ObtenirBonusGroupe).filter_by(id_bonus=id_bonus).delete()
         db.session.query(ObtenirBonus).filter_by(id_bonus=id_bonus).delete()
         db.session.query(Bonus).filter_by(num_evaluation=id_evaluation).delete()
-        id_livrable=Livrable.get_one(id_evaluation).get_id_livrable() # TODO: Pareil que Bonus
+        id_livrable=Livrable.get_one(id_evaluation).get_id_livrable()
         db.session.query(ObtenirLivrableGroupe).filter_by(id_livrable=id_livrable).delete()
         db.session.query(ObtenirLivrable).filter_by(id_livrable=id_livrable).delete()
         db.session.query(ObtenirTotal).filter_by(num_evaluation=id_evaluation).delete()

@@ -192,8 +192,8 @@ def test_loaddb_command(tmp_path):
         assert Apprentissage.get_one('AC1.01') is not None
 
         assert Critere.get_one(num_evaluation=1, id_critere=1) is not None
-        assert Livrable.get_one(num_evaluation=1, id_livrable=1) is not None
-        assert Bonus.get_one(num_evaluation=1, id_bonus=1) is not None
+        assert Livrable.get_one(num_evaluation=1) is not None
+        assert Bonus.get_one(num_evaluation=1) is not None
         assert Posseder.get_one(num_competence=1, id_ressource=1) is not None
         assert Appartenir.get_one(id_etudiant=1, id_groupe=1) is not None
         assert ObtenirTotal.get_one(id_etudiant=1, num_evaluation=1) is not None
