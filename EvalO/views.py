@@ -56,7 +56,7 @@ def logout():
 @app.route("/etudiant/")
 @etudiant_required
 def main_etudiant():
-    return render_template("base_etudiant.html", id_etudiant=current_user.get_id_etudiant())
+    return render_template("base_etudiant.html", id_etudiant=current_user.get_id_etudiant(), est_etudiant=isinstance(current_user, Etudiant))
 
 @app.route("/etudiant/sae/<int:id_etudiant>/git/<int:id_evaluation>/", methods=("POST", "GET"))
 @etudiant_required
@@ -798,7 +798,7 @@ def auto_eval():
 @app.route("/professeur/")
 @enseignant_required
 def main_professeur():
-    return render_template("gerer_evaluations.html", professeur="Cricri", title="Gérer les évaluations", subtitle="")
+    return render_template("gerer_evaluations.html",est_enseignant=isinstance(current_user, Enseignant), professeur="Cricri", title="Gérer les évaluations", subtitle="")
 
 
 @app.route("/professeur/noter-evaluation/<int:promo_cible>/")

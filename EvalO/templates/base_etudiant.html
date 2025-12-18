@@ -17,7 +17,7 @@
                     </a>
                     <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }} </h2>
                         <div class="user-profile">
-                            {% if current_user.is_authenticated %}
+                            {% if current_user.is_authenticated and est_etudiant %}
                                 <span>👤 Vous êtes connecté <strong>{{ current_user.nom_etudiant }}</strong></span>
                                 <a href="{{ url_for('logout') }}">Déconnexion</a>
                             {% else %}
@@ -32,7 +32,7 @@
                 {% block main %}{% endblock %}
             </main>
             <aside>
-                {% if current_user.is_authenticated %}
+                {% if current_user.is_authenticated and est_etudiant %}
                 <ul class="list-unstyled">
                     <li><a href="{{ url_for('dernieres_notes', id_etudiant=current_user.get_id_etudiant()) }}"class="btn btn-primary">Dernières notes</a></li>
                     <li><a href="{{ url_for('notes_par_competences', id_etudiant=current_user.get_id_etudiant()) }}"class="btn btn-primary">Notes par compétences</a></li>
