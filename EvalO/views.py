@@ -3,19 +3,15 @@ from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluation
 from EvalO.model import *
 
 from flask import render_template, request, redirect, url_for, flash, session as flask_session, get_flashed_messages
-from flask_login import login_required, login_user ,logout_user
+from flask_login import login_required, login_user ,logout_user, current_user
 from .forms import *
 from datetime import datetime, date
 from dateutil.relativedelta import relativedelta
+from EvalO.model.authentification import enseignant_required ,etudiant_required 
 
 @app.route("/")
 def main_page():
-    """Redige vers la page du professeur
-
-    Returns:
-        redirect: redirection vers la page du professeur
-    """
-    return redirect(url_for("main_professeur"))
+    return render_template("index.html")
 
 @app.route("/index/")
 def hello_world():
@@ -34,21 +30,22 @@ def login_enseignant():
             redirection =url_for("main_professeur")
             return redirect(redirection)
 
-    return render_template("login_enseignant.html", form=un_form)
+    return render_template("login_enseignant.html", title="Connexion enseignant", form=un_form)
 
-# @app.route("/login-etudiant/", methods=("GET","POST" ,))
-# def login_etudiant():
-#     un_form=LoginForm()
-#     if not un_form.is_submitted():
-#         un_form.next.data = request.args.get('next')
-#     elif un_form.validate_on_submit():
-#         un_etudiant=un_form.get_authenticated_etudiant()
-#         if un_etudiant:
-#             login_user(un_etudiant)
-#             redirection = un_form.next.data or url_for("main_professeur", name = un_etudiant.get_nom_etudiant())
-#             return redirect(redirection)
+@app.route("/login-etudiant/", methods=("GET","POST" ,))
+def login_etudiant():
+    un_form=LoginEtudiantForm()
+    if not un_form.is_submitted():
+        un_form.next.data = request.args.get('next')
+    elif un_form.validate_on_submit():
+        un_etudiant=un_form.get_authenticated_etudiant()
+        if un_etudiant:
+            login_user(un_etudiant)
+            get_flashed_messages()
+            redirection = url_for("main_etudiant")
+            return redirect(redirection)
 
-#     return render_template("login_etudiant.html",form=un_form)
+    return render_template("login_etudiant.html", title="Connexion étudiant", form=un_form)
 
 @app.route("/logout/")
 @login_required
@@ -56,8 +53,13 @@ def logout():
     logout_user()
     return redirect(url_for("main_page"))
 
+@app.route("/etudiant/")
+@etudiant_required
+def main_etudiant():
+    return render_template("base_etudiant.html", id_etudiant=current_user.get_id_etudiant())
+
 @app.route("/etudiant/sae/<int:id_etudiant>/git/<int:id_evaluation>/", methods=("POST", "GET"))
-@login_required
+@etudiant_required
 def envoi_git(id_etudiant, id_evaluation):
     """L'etudiant peut envoyer son lien git pour une sae
 
@@ -90,7 +92,7 @@ def envoi_git(id_etudiant, id_evaluation):
     return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant, id_evaluation=id_evaluation)
 
 @app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/<int:id_evaluation>/", methods=("POST", "GET"))
-@login_required
+@etudiant_required
 def rejoindre_groupe(id_etudiant, id_evaluation):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm(id_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
@@ -140,7 +142,7 @@ def rejoindre_groupe(id_etudiant, id_evaluation):
     return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe,id_etudiant=id_etudiant,id_evaluation=id_evaluation, title="Rejoindre un groupe", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/cree-groupe/<int:id_evaluation>/", methods=("POST","GET"))
-@login_required
+@etudiant_required
 def creer_groupe(id_etudiant, id_evaluation):
     etudiant = Etudiant.get_one(id_etudiant)
     groupe = Groupe(etudiant.get_prenom_etudiant(), 4, id_evaluation)
@@ -166,7 +168,7 @@ def creer_groupe(id_etudiant, id_evaluation):
     return redirect(url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
 @app.route("/etudiant/<int:id_etudiant>/eraser-groupe/<int:id_evaluation>/", methods=["POST"])
-@login_required
+@etudiant_required
 def eraser_groupe(id_etudiant, id_evaluation):
     lien = (
         db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant).filter(Groupe.num_evaluation == id_evaluation).first())
@@ -185,7 +187,7 @@ def eraser_groupe(id_etudiant, id_evaluation):
     return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
-@login_required
+@etudiant_required
 def notes_par_competences(id_etudiant):
     etudiant = Etudiant.get_one_or_404(id_etudiant)
     competences = Competence.all()
@@ -225,7 +227,7 @@ def notes_par_competences(id_etudiant):
                            subtitle="", id_etudiant=etudiant.get_id_etudiant())
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
-@login_required
+@etudiant_required
 def dernieres_notes(id_etudiant):
 
     les_evaluations = Evaluation.all()
@@ -242,7 +244,7 @@ def dernieres_notes(id_etudiant):
     return render_template("dernieres_notes.html", eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:id_evaluation>/statistiques")
-@login_required
+@etudiant_required
 def pop_up_statistiques(id_etudiant, id_evaluation):
     les_evaluations = Evaluation.all()
     etudiant = Etudiant.get_one(id_etudiant)
@@ -277,7 +279,7 @@ def pop_up_statistiques(id_etudiant, id_evaluation):
                            evolutions_competences=evolutions_competences)
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
-@login_required
+@etudiant_required
 def notes_par_ressource(id_etudiant):
     etudiant = Etudiant.get_one(id_etudiant)
     annee_but = etudiant.get_annee_but()
@@ -286,7 +288,7 @@ def notes_par_ressource(id_etudiant):
 
 
 @app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
-@login_required
+@enseignant_required
 def update_evaluation(promo_cible, id_evaluation):
     eval = Evaluation.get_one(id_evaluation)
     form = CreerEvaluationForm(promo_cible, nom_evaluation=eval.get_nom_evaluation(),
@@ -296,7 +298,7 @@ def update_evaluation(promo_cible, id_evaluation):
 
 
 @app.route("/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST",))
-@login_required
+@enseignant_required
 def save_eval_simple(id_evaluation, promo_cible):
     eval = Evaluation.get_one(id_evaluation)
     form = CreerEvaluationForm(promo_cible)
@@ -315,7 +317,7 @@ def save_eval_simple(id_evaluation, promo_cible):
 
 
 @app.route("/delete-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
-@login_required
+@enseignant_required
 def delete_evaluation(id_evaluation, promo_cible):
     les_ressources = Ressource.all()
     eval = Evaluation.get_one(id_evaluation)
@@ -323,7 +325,7 @@ def delete_evaluation(id_evaluation, promo_cible):
     
 
 @app.route("/erase-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST","GET"))
-@login_required
+@enseignant_required
 def erase_evaluation(id_evaluation, promo_cible):
     eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
     try:
@@ -354,13 +356,13 @@ def erase_evaluation(id_evaluation, promo_cible):
 
 
 @app.route("/professeur/creer-evaluation/<int:promo_cible>/")
-@login_required
+@enseignant_required
 def creer_evaluation_menu(promo_cible):
     form = CreerEvaluationForm(promo_cible)
     return render_template("creer_eval_simple.html", title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible)
 
 @app.route('/creer-evaluation/<int:promo_cible>', methods =("POST" ,))
-@login_required
+@enseignant_required
 def insert_eval_simple(promo_cible):
     un_form = CreerEvaluationForm(promo_cible)
     if un_form.validate_on_submit():
@@ -385,7 +387,7 @@ def insert_eval_simple(promo_cible):
 
 @app.route("/professeur/creer-sae/<int:promo_cible>/", defaults={'key_evaluation': None})
 @app.route("/professeur/creer-sae/<int:promo_cible>/<string:key_evaluation>/")
-@login_required
+@enseignant_required
 def creer_sae_menu(promo_cible, key_evaluation):
     if key_evaluation is None:
         evaluation = Evaluation(nom_evaluation="", description_evaluation="",
@@ -412,7 +414,7 @@ def creer_sae_menu(promo_cible, key_evaluation):
 
 
 @app.route("/professeur/creer-sae/redirect/retour/<int:promo_cible>/")
-@login_required
+@enseignant_required
 def retour_creer_sae(promo_cible):
     if Evaluation.sae_is_new():
         return redirect(url_for('main_professeur'))
@@ -421,7 +423,7 @@ def retour_creer_sae(promo_cible):
         return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
 
 @app.route("/professeur/creer-sae/put_in_cache/<int:promo_cible>/eval/<int:num_evaluation>/")
-@login_required
+@enseignant_required
 def put_in_cache_sae(promo_cible, num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:
@@ -432,7 +434,7 @@ def put_in_cache_sae(promo_cible, num_evaluation):
 
 
 @app.route("/professeur/creer-sae/modif-info/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
-@login_required
+@enseignant_required
 def modif_info_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
@@ -454,7 +456,7 @@ def modif_info_sae(promo_cible, key_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/ajouter-critere/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
-@login_required
+@enseignant_required
 def ajouter_critere_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
@@ -478,7 +480,7 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/supprimer-cirtere/<int:promo_cible>/<string:key_evaluation>/<int:id_critere>/")
-@login_required
+@enseignant_required
 def supprimer_critere_sae(key_evaluation, promo_cible,id_critere):
     evaluation = cache.get(key_evaluation)
     critere_to_remove = None
@@ -493,7 +495,7 @@ def supprimer_critere_sae(key_evaluation, promo_cible,id_critere):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/ajouter-livrable/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
-@login_required
+@enseignant_required
 def ajouter_livrable_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
@@ -517,7 +519,7 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/supprimer-livrable/<int:promo_cible>/<string:key_evaluation>/<int:id_livrable>/")
-@login_required
+@enseignant_required
 def supprimer_livrable_sae(key_evaluation, promo_cible,id_livrable):
     evaluation = cache.get(key_evaluation)
     livrable_to_remove = None
@@ -532,7 +534,7 @@ def supprimer_livrable_sae(key_evaluation, promo_cible,id_livrable):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/ajouter-bonus/<int:promo_cible>/<string:key_evaluation>/", methods=("POST",))
-@login_required
+@enseignant_required
 def ajouter_bonus_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
@@ -556,7 +558,7 @@ def ajouter_bonus_sae(promo_cible, key_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/supprimer-bonus/<int:promo_cible>/<string:key_evaluation>/<int:id_bonus>/")
-@login_required
+@enseignant_required
 def supprimer_bonus_sae(key_evaluation, promo_cible,id_bonus):
     evaluation = cache.get(key_evaluation)
     bonus_to_remove = None
@@ -572,7 +574,7 @@ def supprimer_bonus_sae(key_evaluation, promo_cible,id_bonus):
 
 
 @app.route("/professeur/creer-sae/ajouter-sae/<int:promo_cible>/<string:key_evaluation>/", methods=("POST","GET"))
-@login_required
+@enseignant_required
 def inserer_sae(promo_cible, key_evaluation):
     cached_evaluation = cache.get(key_evaluation)
     if cached_evaluation.get_nom_evaluation() == "":
@@ -624,19 +626,19 @@ def inserer_sae(promo_cible, key_evaluation):
         return redirect(url_for('main_professeur'))
 
 @app.route("/professeur/gerer-acs/")
-@login_required
+@enseignant_required
 def gerer_acs():
     apprentissages = Apprentissage.all()
     return render_template("gerer_acs.html", title="Gérer les apprentissages critiques", subtitle="", apprentissages=apprentissages)
 
 @app.route('/professeur/creer-ACS/')
-@login_required
+@enseignant_required
 def creer_acs():    
     form_creer_acs = CreerACSForm()
     return render_template("creer_acs.html", title="Gérer les évaluations", subtitle="Créer une ACS", form_creer_acs=form_creer_acs)
 
 @app.route('/professeur/modif-ACS/<string:num_apprentissage>/')
-@login_required
+@enseignant_required
 def modif_acs(num_apprentissage):
     app = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()    
     form_creer_acs = CreerACSForm(
@@ -648,7 +650,7 @@ def modif_acs(num_apprentissage):
                            form_creer_acs=form_creer_acs, num_apprentissage=app.num_apprentissage)
 
 @app.route('/professeur/update-ACS/<string:num_apprentissage>/', methods=("POST",))
-@login_required
+@enseignant_required
 def update_acs(num_apprentissage):
     app = Apprentissage.get_one(num_apprentissage)
     form_creer_acs = CreerACSForm(
@@ -670,14 +672,14 @@ def update_acs(num_apprentissage):
 
 
 @app.route('/professeur/pop_up-supprimer-ACS/<string:num_apprentissage>/')
-@login_required
+@enseignant_required
 def pop_up_supprimer_acs(num_apprentissage):
     apprentissage = Apprentissage.get_one(num_apprentissage)
     return render_template("pop_up_supprimer_acs.html", title="Gérer les apprentissages critiques", subtitle="", apprentissage=apprentissage)
 
 
 @app.route('/professeur/erase_acs/<string:num_apprentissage>/', methods=("POST","GET"))
-@login_required
+@enseignant_required
 def erase_acs(num_apprentissage):
     apprentissage = Apprentissage.get_one(num_apprentissage)
     try:
@@ -692,7 +694,7 @@ def erase_acs(num_apprentissage):
 
 
 @app.route('/professeur/insert-ACS/', methods =("POST" ,))
-@login_required
+@enseignant_required
 def insert_acs():
     form_creer_acs = CreerACSForm()
     if form_creer_acs.validate_on_submit():
@@ -717,7 +719,7 @@ def insert_acs():
 
 
 @app.route("/professeur/noter-etudiant/<int:id_evaluation>/")
-@login_required
+@enseignant_required
 def noter_etudiant(id_evaluation):
     evaluation = Evaluation.get_one(id_evaluation)
     all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
@@ -726,7 +728,7 @@ def noter_etudiant(id_evaluation):
     return render_template("noter_etudiants.html", form=form_noter_etudiant, etudiants_note=all_recevoir, evaluation=evaluation, title="Noter les étudiants", subtitle="")
 
 @app.route("/noter-etudiant/ajouter/<int:id_evaluation>/", methods=("POST",))
-@login_required
+@enseignant_required
 def insert_note(id_evaluation):
     evaluation = Evaluation.get_one(id_evaluation)
     etudiants_note = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
@@ -748,7 +750,7 @@ def insert_note(id_evaluation):
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
 @app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST","GET"))
-@login_required
+@enseignant_required
 def erase_note(id_evaluation, id_etudiant):
     try:
         db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).delete()
@@ -760,7 +762,7 @@ def erase_note(id_evaluation, id_etudiant):
 
 
 @app.route("/feedback/<int:id_evaluation>/etudiant/<int:id_etudiant>/")
-@login_required
+@enseignant_required
 def feedback(id_evaluation, id_etudiant):
     evaluation = Evaluation.get_one(id_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
@@ -772,7 +774,7 @@ def feedback(id_evaluation, id_etudiant):
     return render_template("feedback.html", form=form_feedback, evaluation=evaluation, etudiant=etudiant, title="Donner un feedback", subtitle="")
 
 @app.route("/feedback/submit/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST",))
-@login_required
+@enseignant_required
 def submit_feedback(id_evaluation, id_etudiant):
     form_feedback = FeedbackForm()
     if form_feedback.validate_on_submit():
@@ -788,38 +790,38 @@ def submit_feedback(id_evaluation, id_etudiant):
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
 @app.route("/auto-eval/")
-@login_required
+@enseignant_required
 def auto_eval():
     form = AutoEvalForm()
     return render_template("auto_eval.html", title="Auto Evaluation", form=form)
 
 @app.route("/professeur/")
-@login_required
+@enseignant_required
 def main_professeur():
     return render_template("gerer_evaluations.html", professeur="Cricri", title="Gérer les évaluations", subtitle="")
 
 
 @app.route("/professeur/noter-evaluation/<int:promo_cible>/")
-@login_required
+@enseignant_required
 def noter_evaluation_menu(promo_cible):
     les_ressources = Ressource.all()
     return render_template("noter_evaluation_menu.html", ressources=les_ressources, title="Noter une évaluation", subtitle="Choisir une evaluation", promo_cible=promo_cible)
 
 
 @app.route("/professeur/rechercher-evaluation/<int:promo_cible>/")
-@login_required
+@enseignant_required
 def rechercher_evaluation(promo_cible):
     les_ressources = Ressource.all()
     return render_template("rechercher_evaluation_menu.html", ressources=les_ressources, title="gérer les évaluations", subtitle="rechercher une evaluation", promo_cible=promo_cible)
 
 @app.route("/professeur/evaluation/creer/")
-@login_required
+@enseignant_required
 def creer_evaluation():
     prof = Enseignant.get_one(1)
     return render_template("creer_evaluation.html", professeur=prof, title="Gérer les Evaluations", subtitle="Créer une évaluation")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
-@login_required
+@etudiant_required
 def notes_par_sae(id_etudiant):
     les_sae = Ressource.all()
     etudiant = Etudiant.get_one(id_etudiant)

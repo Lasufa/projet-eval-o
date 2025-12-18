@@ -16,12 +16,12 @@
                         <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo" width="120" height="60">
                     </a>
                     <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }} </h2>
-                                <div class="user-profile">
+                    <div class="user-profile">
                     {% if current_user.is_authenticated %}
                         <span>👤 Vous êtes connecté <strong>{{ current_user.nom_enseignant }}</strong></span>
                         <a href="{{ url_for('logout') }}">Déconnexion</a>
                     {% else %}
-                        <a href="{{ url_for('login_enseignant') }}">Se connecter</a>
+                    <a href="{{ url_for('main_page') }}" class="btn btn-primary">Retour</a>
                     {% endif %}
             </div>
                 </div>
