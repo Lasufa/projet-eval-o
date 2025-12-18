@@ -108,8 +108,20 @@ class Evaluation(db.Model):
     def get_id_ressource(self) -> int:
         return self.id_ressource
 
+    def get_nom_evaluation(self) -> str:
+        return self.nom_evaluation
+
     def get_num_evaluation(self):
         return self.num_evaluation
+    
+    def get_git_demande(self) -> bool:
+        return self.git_demande
+    
+    def get_nom_evaluation(self) -> str:
+        return self.nom_evaluation
+    
+    def get_description_evaluation(self) -> str:
+        return self.description_evaluation
 
     def get_relation_ressource(self):
         return self.relation_ressource
@@ -133,9 +145,6 @@ class Evaluation(db.Model):
     def all(cls):
         return db.session.query(cls).all()
 
-    def get_nom_evaluation(self):
-        return self.nom_evaluation
-
     def set_nom_evaluation(self, nom_evaluation: str) -> None:
         self.nom_evaluation = nom_evaluation
 
@@ -147,9 +156,6 @@ class Evaluation(db.Model):
 
     def get_description(self):
         return self.description_evaluation
-
-    def set_id_ressource(self, id_ressource):
-        self.id_ressource = id_ressource
 
     def set_description(self, description):
         self.description_evaluation = description

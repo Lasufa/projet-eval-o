@@ -523,69 +523,68 @@ def inserer_sae(promo_cible, key_evaluation):
         flash("Une SAE doit contenir au moins un critère ou un livrable ou bonus.", "danger")
         return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
-    allevalnum = [eval.get_num_evaluation() for eval in Evaluation.all()]
+    allevalnum = [eval.get_num_evaluation() for eval in session.query(Evaluation).all()]
 
     if cached_evaluation.get_num_evaluation() in allevalnum:
         try:
 
             existing_eval = session.query(Evaluation).filter_by(
-                num_evaluation=cached_evaluation.num_evaluation
+                num_evaluation=cached_evaluation.get_num_evaluation()
             ).first()
 
             session.commit()
 
 
-            existing_eval.nom_evaluation = cached_evaluation.nom_evaluation
-            existing_eval.description_evaluation = cached_evaluation.description_evaluation
-            existing_eval.coef_evaluation = cached_evaluation.coef_evaluation
-            existing_eval.id_ressource = cached_evaluation.id_ressource
+            existing_eval.set_nom_evaluation(cached_evaluation.get_nom_evaluation())
+            existing_eval.set_description(cached_evaluation.get_description())
+            existing_eval.set_coef(cached_evaluation.get_coef())
+            existing_eval.set_id_ressource(cached_evaluation.get_id_ressource())
             
-            
-            for crit_to_delete in existing_eval.relation_critere:
+            for crit_to_delete in existing_eval.get_relation_critere():
                 db.session.delete(crit_to_delete)
                 db.session.flush()
 
-            for critere in cached_evaluation.relation_critere:
-                critere.num_evaluation = existing_eval.num_evaluation
+            for critere in cached_evaluation.get_relation_critere():
+                critere.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_critere = Critere(
-                    id_critere=critere.id_critere,
-                    num_evaluation=critere.num_evaluation,
-                    nom_critere=critere.nom_critere,
-                    bareme_critere=critere.bareme_critere,
-                    critere_individuel=critere.critere_individuel,
-                    num_apprentissage=critere.num_apprentissage
+                    id_critere=critere.get_id_critere(),
+                    num_evaluation=critere.get_num_evaluation(),
+                    nom_critere=critere.get_nom_critere(),
+                    bareme_critere=critere.get_bareme_critere(),
+                    critere_individuel=critere.get_critere_individuel(),
+                    num_apprentissage=critere.get_num_apprentissage()
                 )
                 db.session.add(new_critere)
                 db.session.flush()
 
-            for livrable_to_delete in existing_eval.relation_livrables:
+            for livrable_to_delete in existing_eval.get_relation_livrables():
                 db.session.delete(livrable_to_delete)
                 db.session.flush()
 
-            for livrable in cached_evaluation.relation_livrables:
-                livrable.num_evaluation = existing_eval.num_evaluation
+            for livrable in cached_evaluation.get_relation_livrables():
+                livrable.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_livrable = Livrable(
-                    id_livrable=livrable.id_livrable,
-                    num_evaluation=livrable.num_evaluation,
-                    description_livrable=livrable.description_livrable,
-                    bareme_livrable=livrable.bareme_livrable,
-                    livrable_individuel=livrable.livrable_individuel
+                    id_livrable=livrable.get_id_livrable(),
+                    num_evaluation=livrable.get_num_evaluation(),
+                    description_livrable=livrable.get_description_livrable(),
+                    bareme_livrable=livrable.get_bareme_livrable(),
+                    livrable_individuel=livrable.get_livrable_individuel()
                 )
                 db.session.add(new_livrable)
                 db.session.flush()
 
-            for bonus_to_delete in existing_eval.relation_bonus:
+            for bonus_to_delete in existing_eval.get_relation_bonus():
                 db.session.delete(bonus_to_delete)
                 db.session.flush()
             
-            for bonus in cached_evaluation.relation_bonus:
-                bonus.num_evaluation = existing_eval.num_evaluation
+            for bonus in cached_evaluation.get_relation_bonus():
+                bonus.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_bonus = Bonus(
-                    id_bonus=bonus.id_bonus,
-                    num_evaluation=bonus.num_evaluation,
-                    description_bonus=bonus.description_bonus,
-                    bareme_bonus=bonus.bareme_bonus,
-                    bonus_individuel=bonus.bonus_individuel
+                    id_bonus=bonus.get_id_bonus(),
+                    num_evaluation=bonus.get_num_evaluation(),
+                    description_bonus=bonus.get_description_bonus(),
+                    bareme_bonus=bonus.get_bareme_bonus(),
+                    bonus_individuel=bonus.get_bonus_individuel()
                 )
                 db.session.add(new_bonus)
                 db.session.flush()
