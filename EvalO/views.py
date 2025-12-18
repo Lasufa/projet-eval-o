@@ -242,6 +242,47 @@ def notes_par_ressource(id_etudiant):
     les_ressources = session.query(Ressource).filter_by(promo_cible = annee_but).all()
     return render_template("notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, title="Notes par ressources", subtitle="")
 
+@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
+def notes_par_sae(id_etudiant):
+    les_sae = Ressource.all()
+    etudiant = Etudiant.get_one(id_etudiant)
+    return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, title="Notes par SAE", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/bareme/<int:id_evaluation>/")
+def bareme_evaluation(id_etudiant, id_evaluation):
+
+    evaluation = Evaluation.get_one(id_evaluation)
+    if not evaluation:
+        flash("Évaluation introuvable", "error")
+        return redirect(url_for("index"))
+
+    etudiant = Etudiant.get_one(id_etudiant)
+    if not etudiant:
+        flash("Étudiant introuvable", "error")
+        return redirect(url_for("index"))
+
+    appartenir = (
+        db.session.query(Appartenir)
+        .join(Groupe)
+        .filter(
+            Appartenir.id_etudiant == id_etudiant,
+            Groupe.num_evaluation == id_evaluation
+        )
+        .first()
+    )
+
+    groupe = appartenir.get_relation_groupe() if appartenir else None
+
+    membres_groupe = []
+    if groupe:
+        for app in groupe.relation_appartenir:
+            membres_groupe.append(app.get_relation_etudiant())
+
+    form = BaremeForm(evaluation)
+
+    return render_template("bareme_evaluation.html",form=form, evaluation=evaluation,
+                           etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
+                           id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation())
 
 @app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
 def update_evaluation(promo_cible, id_evaluation):
@@ -794,9 +835,3 @@ def rechercher_evaluation(promo_cible):
 @app.route("/professeur/evaluation/creer/")
 def creer_evaluation():
     return render_template("creer_evaluation.html", professeur="Cricri", title="Gérer les Evaluations", subtitle="Créer une évaluation")
-
-@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
-def notes_par_sae(id_etudiant):
-    les_sae = Ressource.all()
-    etudiant = Etudiant.get_one(id_etudiant)
-    return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, title="Notes par SAE", subtitle="")

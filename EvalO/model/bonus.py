@@ -67,6 +67,9 @@ class Bonus(db.Model):
 
     def get_num_evaluation(self):
         return self.num_evaluation
+    
+    def est_individuel(self):
+        return self.bonus_individuel
 
     @classmethod
     def get_one(cls, num_evaluation):
