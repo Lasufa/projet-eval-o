@@ -32,10 +32,8 @@ class ObtenirCritereGroupe(db.Model):
     def get_note_critere_groupe(self):
         return self.note_critere_groupe
 
-    def get_groupe_in_list(self, id_groupe: int) -> Groupe:
-        for groupe in self.relation_groupe:
-            if groupe.get_id_groupe()==id_groupe:
-                return groupe
+    def get_groupe(self) -> Groupe:
+        return self.relation_groupe
 
     def add(self):
         db.session.add(self)

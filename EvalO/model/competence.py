@@ -52,3 +52,7 @@ class Competence(db.Model):
 
     def add(self):
         db.session.add(self)
+
+    @classmethod
+    def get_one(cls, num_competence):
+        return db.session.query(cls).filter_by(num_competence=num_competence).first()
