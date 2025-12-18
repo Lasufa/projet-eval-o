@@ -27,7 +27,7 @@ class Evaluation(db.Model):
     relation_recevoir = relationship("Recevoir", back_populates="relation_evaluation")
     relation_remplir = relationship("Remplir", back_populates="relation_evaluation")
     relation_bonus = relationship("Bonus", back_populates="relation_evaluation")
-    relation_critere = relationship("Critere", back_populates="relation_evaluation")
+    relation_critere = relationship("Critere", back_populates="relation_evaluation", cascade="all, delete-orphan", passive_deletes=True)
     relation_ressource = relationship("Ressource", back_populates="relation_evaluation")
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")

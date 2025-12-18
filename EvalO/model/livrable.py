@@ -1,4 +1,4 @@
-from ..app import db, session
+from ..app import db, session, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from EvalO.model.apprentissage import Apprentissage
@@ -21,7 +21,8 @@ class Livrable(db.Model):
 
 
 
-    def __init__(self, id_livrable: int, description_livrable: str, bareme_livrable: float, num_evaluation: int, livrable_individuel: bool) -> None:
+    def __init__(self, id_livrable : int ,description_livrable: str, bareme_livrable: float, num_evaluation: int,
+                 livrable_individuel : bool) -> None:
         self.id_livrable = id_livrable
         self.description_livrable = description_livrable
         self.bareme_livrable = bareme_livrable
@@ -29,7 +30,7 @@ class Livrable(db.Model):
         self.livrable_individuel = livrable_individuel
 
     def __repr__(self) -> str:
-        return '<Livrable %s>' % (self.description_livrable)
+        return '<Livrable (%d)%s>' % (self.id_livrable,self.description_livrable)
 
     def get_id_livrable(self):
         return self.id_livrable
@@ -55,3 +56,25 @@ class Livrable(db.Model):
     @classmethod
     def get_one(cls, num_evaluation):
         return db.session.query(cls).filter_by(num_evaluation=num_evaluation).first()
+
+
+        
+    @classmethod
+    def get_available_id(cls) -> int:
+        """
+        Renvoie un id disponible de la table campagnefouille
+        Returns : (int)
+
+        """
+        ids_bd = {id_ for (id_,) in db.session.query(cls.id_livrable).order_by(cls.id_livrable).all()}
+        if (cache.get('new_sae')):
+            eval = cache.get('new_sae')
+            for livrable in eval.relation_livrables:
+                ids_bd.add(livrable.id_livrable)
+        min_id_disponible = 1
+        for id_bd in ids_bd:
+            if min_id_disponible in ids_bd:
+                min_id_disponible += 1
+            else:
+                break
+        return min_id_disponible
