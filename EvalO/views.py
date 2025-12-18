@@ -531,46 +531,61 @@ def inserer_sae(promo_cible, key_evaluation):
 
             session.commit()
 
-            existing_crit_ids = {c.id_critere for c in existing_eval.relation_critere}
-            cached_crit_ids = {c.id_critere for c in cached_evaluation.relation_critere}
 
-            for critere in existing_eval.relation_critere:
-                if critere.id_critere not in cached_crit_ids:
-                    session.delete(critere)
-                    session.commit()
+            existing_eval.nom_evaluation = cached_evaluation.nom_evaluation
+            existing_eval.description_evaluation = cached_evaluation.description_evaluation
+            existing_eval.coef_evaluation = cached_evaluation.coef_evaluation
+            existing_eval.id_ressource = cached_evaluation.id_ressource
+            
+            
+            for crit_to_delete in existing_eval.relation_critere:
+                db.session.delete(crit_to_delete)
+                db.session.flush()
 
             for critere in cached_evaluation.relation_critere:
-                if critere.id_critere not in existing_crit_ids:
-                    existing_eval.relation_critere.append(critere)
-                    session.commit()
+                critere.num_evaluation = existing_eval.num_evaluation
+                new_critere = Critere(
+                    id_critere=critere.id_critere,
+                    num_evaluation=critere.num_evaluation,
+                    nom_critere=critere.nom_critere,
+                    bareme_critere=critere.bareme_critere,
+                    critere_individuel=critere.critere_individuel,
+                    num_apprentissage=critere.num_apprentissage
+                )
+                db.session.add(new_critere)
+                db.session.flush()
 
-
-            existing_livr_ids = {l.id_livrable for l in existing_eval.relation_livrables}
-            cached_livr_ids = {l.id_livrable for l in cached_evaluation.relation_livrables}
-
-            for livrable in existing_eval.relation_livrables:
-                if livrable.id_livrable not in cached_livr_ids:
-                    session.delete(livrable)
-                    session.commit()
+            for livrable_to_delete in existing_eval.relation_livrables:
+                db.session.delete(livrable_to_delete)
+                db.session.flush()
 
             for livrable in cached_evaluation.relation_livrables:
-                if livrable.id_livrable not in existing_livr_ids:
-                    existing_eval.relation_livrables.append(livrable)
-                    session.commit()
+                livrable.num_evaluation = existing_eval.num_evaluation
+                new_livrable = Livrable(
+                    id_livrable=livrable.id_livrable,
+                    num_evaluation=livrable.num_evaluation,
+                    description_livrable=livrable.description_livrable,
+                    bareme_livrable=livrable.bareme_livrable,
+                    livrable_individuel=livrable.livrable_individuel
+                )
+                db.session.add(new_livrable)
+                db.session.flush()
+
+            for bonus_to_delete in existing_eval.relation_bonus:
+                db.session.delete(bonus_to_delete)
+                db.session.flush()
             
-
-            existing_bonus_ids = {b.id_bonus for b in existing_eval.relation_bonus}
-            cached_bonus_ids = {b.id_bonus for b in cached_evaluation.relation_bonus}
-
-            for bonus in existing_eval.relation_bonus:
-                if bonus.id_bonus not in cached_bonus_ids:
-                    session.delete(bonus)
-                    session.commit()
-
             for bonus in cached_evaluation.relation_bonus:
-                if bonus.id_bonus not in existing_bonus_ids:
-                    existing_eval.relation_bonus.append(bonus)
-                    session.commit()
+                bonus.num_evaluation = existing_eval.num_evaluation
+                new_bonus = Bonus(
+                    id_bonus=bonus.id_bonus,
+                    num_evaluation=bonus.num_evaluation,
+                    description_bonus=bonus.description_bonus,
+                    bareme_bonus=bonus.bareme_bonus,
+                    bonus_individuel=bonus.bonus_individuel
+                )
+                db.session.add(new_bonus)
+                db.session.flush()
 
             session.commit()
 
