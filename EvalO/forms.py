@@ -224,4 +224,4 @@ class BaremeForm(FlaskForm):
         return self.evaluation.get_description()
 
     def git_est_demande(self):
-        return self.evaluation.git_demande
+        return self.evaluation.get_git_demande()
