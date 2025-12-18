@@ -25,3 +25,7 @@ class ObtenirLivrableGroupe(db.Model):
 
     def __repr__(self) -> str:
         return '<NoteLivrableGroupe %d>' % (self.note_livrable_groupe)
+
+    @classmethod
+    def get_one(cls, id_groupe, id_livrable):
+        return db.session.query(cls).filter_by(id_groupe=id_groupe, id_livrable=id_livrable).first()

@@ -37,3 +37,7 @@ class ObtenirCritereGroupe(db.Model):
 
     def add(self):
         db.session.add(self)
+
+    @classmethod
+    def get_one(cls, id_groupe, num_evaluation, id_critere):
+        return db.session.query(cls).filter_by(id_groupe=id_groupe, num_evaluation=num_evaluation, id_critere=id_critere).first()

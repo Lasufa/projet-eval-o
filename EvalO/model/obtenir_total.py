@@ -28,8 +28,8 @@ class ObtenirTotal(db.Model):
         return "<Obtenir_total Etudiant %d Evaluation %d> " % (self.id_etudiant, self.num_evaluation)
 
     @classmethod
-    def get_one(cls, id_etudiant, id_evaluation) -> ObtenirTotal:
-        return cls.query.filter_by(id_etudiant=id_etudiant, num_evaluation=id_evaluation).first()
+    def get_one(cls, id_etudiant, num_evaluation) -> ObtenirTotal:
+        return cls.query.filter_by(id_etudiant=id_etudiant, num_evaluation=num_evaluation).first()
 
     def get_note_auto_eval(self):
         return self.note_auto_eval

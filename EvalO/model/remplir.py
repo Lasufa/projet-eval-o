@@ -26,3 +26,7 @@ class Remplir(db.Model):
 
     def __repr__(self) -> str:
         return "<Remplir Etudiant %d Evaluation %d> " % (self.id_etudiant, self.num_evaluation)
+
+    @classmethod
+    def get_one(cls, id_etudiant, id_enseignant):
+        return db.session.query(cls).filter_by(id_etudiant=id_etudiant, id_enseignant=id_enseignant).first()

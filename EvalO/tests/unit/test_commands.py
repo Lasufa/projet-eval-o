@@ -19,15 +19,6 @@ def make_yaml(tmp_path):
         'ENSEIGNANT': [
             {'nomEnseignant': 'Cricri', 'prenomEnseignant': 'DAL'}
         ],
-        'GROUPE': [
-            {
-                'nomGroupe': 'G1',
-                'nbEtuMaxGroupe': 5,
-                'numEvaluation': 1,
-                'lienGithub': 'http://git',
-                'noteGroupe': 15
-            }
-        ],
         'RESSOURCE': [
             {
                 'nomRessource': 'Maths',
@@ -47,11 +38,13 @@ def make_yaml(tmp_path):
                 'idRessource': 1
             }
         ],
-        'LIVRABLE': [
+        'GROUPE': [
             {
-                'descriptionLivrable': 'Liv1',
-                'baremeLivrable': 20,
-                'numEvaluation': 1
+                'nomGroupe': 'G1',
+                'nbEtuMaxGroupe': 5,
+                'numEvaluation': 1,
+                'lienGithub': 'http://git',
+                'noteGroupe': 15
             }
         ],
         'COMPETENCE': [
@@ -59,15 +52,27 @@ def make_yaml(tmp_path):
         ],
         'APPRENTISSAGE': [
             {
+                'numApprentissage': 'AC1.01',
                 'descriptionApprentissage': 'Appr1',
                 'numCompetence': 1
             }
         ],
+        'LIVRABLE': [
+            {
+                'idLivrable': 1,
+                'descriptionLivrable': 'Liv1',
+                'baremeLivrable': 20,
+                'numEvaluation': 1,
+                'livrableIndividuel': False
+            }
+        ],
         'BONUS': [
             {
+                'idBonus': 1,
                 'descriptionBonus': 'Bonus1',
                 'baremeBonus': 2,
-                'numEvaluation': 1
+                'numEvaluation': 1,
+                'bonusIndividuel': True
             }
         ],
         'POSSEDER': [
@@ -77,18 +82,20 @@ def make_yaml(tmp_path):
                 'coeffRessource': 1
             }
         ],
+        'CRITERE': [
+            {
+                'idCritere': 1,
+                'nomCritere': 'Crit1',
+                'baremeCritere': 10,
+                'critereIndividuel': True,
+                'numApprentissage': 'AC1.01',
+                'numEvaluation': 1
+            }
+        ],
         'APPARTENIR': [
             {
                 'idGroupe': 1,
                 'idEtudiant': 1
-            }
-        ],
-        'OBTENIR_TOTAL': [
-            {
-                'idEtudiant': 1,
-                'numEvaluation': 1,
-                'noteEtu': 14,
-                'noteAutoEvaluation': 15
             }
         ],
         'REMPLIR': [
@@ -99,15 +106,6 @@ def make_yaml(tmp_path):
                 'noteIndividuelleChoisi': True
             }
         ],
-        'CRITERE': [
-            {
-                'nomCritere': 'Crit1',
-                'baremeCritere': 10,
-                'critereIndividuel': True,
-                'numApprentissage': 1,
-                'numEvaluation': 1
-            }
-        ],
         'RECEVOIR': [
             {
                 'idEtudiant': 1,
@@ -116,10 +114,19 @@ def make_yaml(tmp_path):
                 'feedback': 'OK'
             }
         ],
+        'OBTENIR_TOTAL': [
+            {
+                'idEtudiant': 1,
+                'numEvaluation': 1,
+                'noteEtu': 14,
+                'noteAutoEvaluation': 15
+            }
+        ],
         'OBTENIR_CRITERE': [
             {
                 'idEtudiant': 1,
                 'idCritere': 1,
+                'numEvaluation':1,
                 'noteCritere': 8
             }
         ],
@@ -127,6 +134,7 @@ def make_yaml(tmp_path):
             {
                 'idEtudiant': 1,
                 'idBonus': 1,
+                'numEvaluation': 1,
                 'noteBonus': 2
             }
         ],
@@ -148,6 +156,7 @@ def make_yaml(tmp_path):
             {
                 'idGroupe': 1,
                 'idCritere': 1,
+                'numEvaluation': 1,
                 'noteCritereGroupe': 9
             }
         ],
@@ -155,6 +164,7 @@ def make_yaml(tmp_path):
             {
                 'idGroupe': 1,
                 'idBonus': 1,
+                'numEvaluation': 1,
                 'noteBonusGroupe': 1
             }
         ],
@@ -173,25 +183,25 @@ def test_loaddb_command(tmp_path):
         result = runner.invoke(app.cli, ['loaddb', str(yaml_file)])
         assert result.exit_code == 0
 
-        assert db.session.get(Etudiant, 1) is not None
-        assert db.session.get(Enseignant, 1) is not None
-        assert db.session.get(Groupe, 1) is not None
-        assert db.session.get(Ressource, 1) is not None
-        assert db.session.get(Evaluation, 1) is not None
-        assert db.session.get(Competence, 1) is not None
-        assert db.session.get(Apprentissage, 1) is not None
+        assert Etudiant.get_one(1) is not None
+        assert Enseignant.get_one(1) is not None
+        assert Groupe.get_one(1) is not None
+        assert Ressource.get_one(1) is not None
+        assert Evaluation.get_one(1) is not None
+        assert Competence.get_one(1) is not None
+        assert Apprentissage.get_one('AC1.01') is not None
 
-        assert db.session.query(Critere).first() is not None
-        assert db.session.query(Livrable).first() is not None
-        assert db.session.query(Bonus).first() is not None
-        assert db.session.query(Posseder).first() is not None
-        assert db.session.query(Appartenir).first() is not None
-        assert db.session.query(ObtenirTotal).first() is not None
-        assert db.session.query(Remplir).first() is not None
-        assert db.session.query(Recevoir).first() is not None
-        assert db.session.query(ObtenirCritere).first() is not None
-        assert db.session.query(ObtenirBonus).first() is not None
-        assert db.session.query(ObtenirLivrable).first() is not None
-        assert db.session.query(ObtenirLivrableGroupe).first() is not None
-        assert db.session.query(ObtenirCritereGroupe).first() is not None
-        assert db.session.query(ObtenirBonusGroupe).first() is not None
+        assert Critere.get_one(num_evaluation=1, id_critere=1) is not None
+        assert Livrable.get_one(num_evaluation=1, id_livrable=1) is not None
+        assert Bonus.get_one(num_evaluation=1, id_bonus=1) is not None
+        assert Posseder.get_one(num_competence=1, id_ressource=1) is not None
+        assert Appartenir.get_one(id_etudiant=1, id_groupe=1) is not None
+        assert ObtenirTotal.get_one(id_etudiant=1, num_evaluation=1) is not None
+        assert Remplir.get_one(id_etudiant=1, id_enseignant=1) is not None
+        assert Recevoir.get_one(id_etudiant=1, num_evaluation=1) is not None
+        assert ObtenirCritere.get_one(id_etudiant=1, num_evaluation=1, id_critere=1) is not None
+        assert ObtenirBonus.get_one(id_etudiant=1, id_bonus=1) is not None
+        assert ObtenirLivrable.get_one(id_etudiant=1, id_livrable=1) is not None
+        assert ObtenirLivrableGroupe.get_one(id_groupe=1, id_livrable=1) is not None
+        assert ObtenirCritereGroupe.get_one(id_groupe=1, num_evaluation=1, id_critere=1) is not None
+        assert ObtenirBonusGroupe.get_one(id_groupe=1, id_bonus=1) is not None
