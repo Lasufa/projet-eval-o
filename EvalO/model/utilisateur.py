@@ -19,6 +19,6 @@ from ..app import login_manager
 
 #     return Enseignant.query.get(user_id)
 
-@login_manager.user_loader
-def load_user(username):
-    return Enseignant.query.get(username)
+# @login_manager.user_loader
+# def load_user(username):
+#     return Enseignant.query.get(username)

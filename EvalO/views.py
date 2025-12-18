@@ -2,7 +2,7 @@ from .app import app, session, db, cache
 from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluationForm
 from EvalO.model import *
 
-from flask import render_template, request, redirect, url_for, flash
+from flask import render_template, request, redirect, url_for, flash, session as flask_session, get_flashed_messages
 from flask_login import login_required, login_user ,logout_user
 from .forms import *
 from datetime import datetime, date
@@ -15,13 +15,13 @@ def main_page():
     Returns:
         redirect: redirection vers la page du professeur
     """
-    return redirect(url_for("main_professeur", id_etudiant=1))
+    return redirect(url_for("main_professeur"))
 
 @app.route("/index/")
 def hello_world():
     return render_template("base.html", title="Hello World", subtitle="")
 
-@app.route("/login-enseignant/", methods=("GET","POST" ,))
+@app.route("/login-enseignant/", methods=["GET", "POST"])
 def login_enseignant():
     un_form=LoginEnseignantForm()
     if not un_form.is_submitted():
@@ -30,10 +30,11 @@ def login_enseignant():
         un_enseignant=un_form.get_authenticated_enseignant()
         if un_enseignant:
             login_user(un_enseignant)
-            redirection = un_form.next.data or url_for("main_professeur")
+            get_flashed_messages()
+            redirection =url_for("main_professeur")
             return redirect(redirection)
 
-    return render_template("login_enseignant.html",form=un_form)
+    return render_template("login_enseignant.html", form=un_form)
 
 # @app.route("/login-etudiant/", methods=("GET","POST" ,))
 # def login_etudiant():
