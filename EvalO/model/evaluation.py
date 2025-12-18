@@ -10,6 +10,7 @@ from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
 from EvalO.model.recevoir import Recevoir
 from sqlalchemy import Date
+from sqlalchemy import inspect
 
 
 class Evaluation(db.Model):

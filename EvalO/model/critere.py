@@ -33,6 +33,12 @@ class Critere(db.Model):
     def __repr__(self) -> str:
         return "<Critere (%d) %s>" % (self.id_critere, self.nom_critere)
 
+    def set_num_evaluation(self, num_evaluation):
+        self.num_evaluation = num_evaluation
+
+    def get_critere_individuel(self):
+        return self.critere_individuel
+
     def get_relation_obtenir_critere_etudiant(self):
         return self.relation_obtenir_critere
 
