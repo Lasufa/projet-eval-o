@@ -53,5 +53,5 @@ class Livrable(db.Model):
         return self.num_evaluation
 
     @classmethod
-    def get_one(cls, num_evaluation):
-        return db.session.query(cls).filter_by(num_evaluation=num_evaluation).first()
+    def get_one(cls, num_evaluation, id_livrable):
+        return db.session.query(cls).filter_by(num_evaluation=num_evaluation, id_livrable=id_livrable).first()

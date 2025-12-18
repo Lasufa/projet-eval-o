@@ -75,3 +75,7 @@ class Critere(db.Model):
     @classmethod
     def add_all(cls, criteres):
         db.session.add_all(criteres)
+
+    @classmethod
+    def get_one(cls, num_evaluation, id_critere):
+        return db.session.query(cls).filter_by(num_evaluation=num_evaluation, id_critere=id_critere).first()

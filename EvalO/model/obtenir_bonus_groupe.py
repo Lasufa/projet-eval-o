@@ -30,3 +30,7 @@ class ObtenirBonusGroupe(db.Model):
 
     def get_id_bonus(self):
         return self.id_bonus
+
+    @classmethod
+    def get_one(cls, id_groupe, id_bonus):
+        return db.session.query(cls).filter_by(id_groupe=id_groupe, id_bonus=id_bonus).first()
