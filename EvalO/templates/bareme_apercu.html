@@ -1,0 +1,101 @@
+{% extends "base_etudiant.html" %}
+{% block main %}
+
+
+<div class="container mt-4">
+
+    <h3>{{ evaluation.get_nom_evaluation() }}</h3>
+    <p><strong>Ressource :</strong> {{ form.get_nom_ressource() }}</p>
+
+    {% if form.consigne_evaluation() %}
+    <div class="alert alert-info">
+        <strong>Consigne de l’évaluation :</strong><br>
+        {{ form.consigne_evaluation() }}
+    </div>
+    {% endif %}
+
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Compétences</th>
+                <th>ACS</th>
+                <th>Critères</th>
+                <th>Groupe</th>
+                <th>Individuel</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            {# ───── CRITÈRES ───── #}
+            {% for comp, acs_dict in form.criteres_par_competence.items() %}
+            {% for acs, data in acs_dict.items() %}
+            {% for critere in data.criteres %}
+            <tr>
+                <td>{{ comp }}</td>
+                <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
+                <td>{{ critere.get_nom_critere() }}</td>
+
+                <td class="text-center">
+                    {% if not critere.critere_est_individuel() %}
+                    {{ critere.get_bareme_critere() }}
+                    {% else %}-{% endif %}
+                </td>
+
+                <td class="text-center">
+                    {% if critere.critere_est_individuel() %}
+                    {{ critere.get_bareme_critere() }}
+                    {% else %}-{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            {% endfor %}
+            {% endfor %}
+
+            {# ───── LIVRABLES ───── #}
+            {% if form.livrables %}
+            <tr class="table-warning">
+                <td colspan="2">Livrables</td>
+                <td>
+                    {% for l in form.livrables_groupes() %}
+                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
+                    {% endfor %}
+                    {% for l in form.livrables_individuels() %}
+                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
+                    {% endfor %}
+                </td>
+                <td>
+
+                </td>
+                <td class="text-center"></td>
+            </tr>
+            {% endif %}
+
+            {# ───── BONUS ───── #}
+            {% for bonus in form.bonus_groupes() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
+                <td>{{ bonus.get_description_bonus() }}</td>
+                <td class="text-center">{{ bonus.get_bareme_bonus() }}</td>
+                <td class="text-center">-</td>
+            </tr>
+            {% endfor %}
+
+            {% for bonus in form.bonus_individuels() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
+                <td>{{ bonus.get_description_bonus() }}</td>
+                <td>-</td>
+                <td class="text-center"></td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+    <p><strong>Mode de notation :</strong>
+        {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
+    </p>
+
+    <a href="{{url_for('retour_vue_associe', id_etudiant=id_etudiant, vue_associe=vue_associe)}}" class="btn btn-primary">Retour</a>
+</div>
+{% endblock %}

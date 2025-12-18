@@ -285,6 +285,41 @@ def bareme_evaluation(id_etudiant, id_evaluation, vue_associe):
                            id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation(),
                            vue_associe=vue_associe)
 
+@app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/bareme-apercu/<int:id_evaluation>/")
+def bareme_apercu(id_etudiant, id_evaluation, vue_associe):
+    evaluation = Evaluation.get_one(id_evaluation)
+    if not evaluation:
+        flash("Évaluation introuvable", "error")
+        return redirect(url_for("index"))
+
+    etudiant = Etudiant.get_one(id_etudiant)
+    if not etudiant:
+        flash("Étudiant introuvable", "error")
+        return redirect(url_for("index"))
+
+    appartenir = (
+        db.session.query(Appartenir)
+        .join(Groupe)
+        .filter(
+            Appartenir.id_etudiant == id_etudiant,
+            Groupe.num_evaluation == id_evaluation
+        )
+        .first()
+    )
+
+    groupe = appartenir.get_relation_groupe() if appartenir else None
+
+    membres_groupe = []
+    if groupe:
+        for app in groupe.relation_appartenir:
+            membres_groupe.append(app.get_relation_etudiant())
+
+    form = BaremeForm(evaluation)
+
+    return render_template("bareme_apercu.html",form=form, evaluation=evaluation,
+                           etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
+                           id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation(),
+                           vue_associe=vue_associe)
 
 @app.route("/etudiant/<int:id_etudiant>/retour/<string:vue_associe>/")
 def retour_vue_associe(id_etudiant, vue_associe):
