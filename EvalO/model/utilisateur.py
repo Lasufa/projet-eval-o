@@ -1,15 +1,24 @@
-# from EvalO.app import db, login_manager
-# from EvalO.model.etudiant import Etudiant
-# from EvalO.model.enseignant import Enseignant
+from EvalO.model.etudiant import Etudiant
+from EvalO.model.enseignant import Enseignant
+from ..app import login_manager
 
 # @login_manager.user_loader
 # def load_user(user_id):
-#     type_user, id_ = user_id.split(":")
+#     """
+#     Charger un utilisateur à partir de la base de données via son ID.
+#     Flask-Login fournit user_id sous forme de string.
+#     """
+#     try:
+#         user_id = int(user_id)
+#     except ValueError:
+#         return None
 
-#     if type_user == "ETUDIANT":
-#         return Etudiant.get_etudiant(id_)
+#     user = Etudiant.query.get(user_id)
+#     if user:
+#         return user
 
-#     if type_user == "ENSEIGNANT":
-#         return Enseignant.get_one(id_)
+#     return Enseignant.query.get(user_id)
 
-#     return None
+@login_manager.user_loader
+def load_user(username):
+    return Enseignant.query.get(username)

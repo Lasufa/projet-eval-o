@@ -16,18 +16,28 @@
                         <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo" width="120" height="60">
                     </a>
                     <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }} </h2>
+                                <div class="user-profile">
+                    {% if current_user.is_authenticated %}
+                        <span>👤 Vous êtes connecté <strong>{{ current_user.nom }}</strong></span>
+                        <a href="{{ url_for('logout') }}">Déconnexion</a>
+                    {% else %}
+                        <a href="{{ url_for('login_enseignant') }}">Se connecter</a>
+                    {% endif %}
+            </div>
                 </div>
             </nav>
         </header>
         <div class="form">
-        <main role="main" class="container" id="main">
+        <main id="main" class="container" role="main">
             {% block main %}{% endblock %}
         </main>
         <aside>
+            {% if current_user.is_authenticated %}
             <ul class="list-unstyled">
                 <li><a href="{{ url_for('main_professeur') }}"class="btn btn-primary">Gérer les évaluations</a></li>
                 <li><a href="{{ url_for('noter_evaluation_menu', promo_cible=1) }}"class="btn btn-primary">Noter les étudiants</a></li>
             </ul>
+            {% endif %}
         </aside>
         </div>
         <footer>

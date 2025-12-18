@@ -84,3 +84,6 @@ class Enseignant(db.Model, UserMixin):
         mot_de_passe_encode = sha256()
         mot_de_passe_encode.update(mot_de_passe.encode())
         self.mot_de_passe = mot_de_passe_encode.hexdigest()
+
+    def get_id(self):
+        return f"enseignant:{self.id_enseignant}"

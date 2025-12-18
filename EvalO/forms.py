@@ -122,15 +122,15 @@ class RejoindreUnGroupeForm(FlaskForm):
 class FormerGroupeForm(FlaskForm):  
     nom_groupe = StringField('Nom du groupe', validators=[DataRequired()])
 
-class LoginForm(FlaskForm):
-    email = StringField('Email', validators=[DataRequired()])
+class LoginEnseignantForm(FlaskForm):
+    nom_enseignant = StringField('Nom', validators=[DataRequired()])
     mot_de_passe = PasswordField('Mot de passe', validators=[DataRequired()])
     next = HiddenField()
-
+    
     def get_authenticated_enseignant(self):
-        if not self.email.data or not self.mot_de_passe.data:
+        if not self.nom_enseignant.data or not self.mot_de_passe.data:
             return None
-        un_enseignant = Enseignant.query.filter_by(email=self.email.data).first()
+        un_enseignant = Enseignant.query.filter_by(nom_enseignant=self.nom_enseignant.data).first()
         if un_enseignant is None:
             return None
         m = sha256()
@@ -139,11 +139,16 @@ class LoginForm(FlaskForm):
         if passwd == un_enseignant.mot_de_passe:
             return un_enseignant
         return None
+
+class LoginEtudiantForm(FlaskForm):
+    nom_etudiant = StringField('Nom', validators=[DataRequired()])
+    mot_de_passe = PasswordField('Mot de passe', validators=[DataRequired()])
+    next = HiddenField()
     
     def get_authenticated_etudiant(self):
-        if not self.email.data or not self.mot_de_passe.data:
+        if not self.nom_etudiant.data or not self.mot_de_passe.data:
             return None
-        un_etudiant = Etudiant.query.filter_by(email=self.email.data).first()
+        un_etudiant = Etudiant.query.filter_by(nom_etudiant=self.nom_etudiant.data).first()
         if un_etudiant is None:
             return None
         m = sha256()
