@@ -39,4 +39,4 @@ def test_livrable_repr(testapp):
     with testapp.app_context():
         liv = Livrable(1, "Rapport final", 15.0, 3, False)
 
-        assert repr(liv) == "<Livrable Rapport final>"
+        assert repr(liv) == "<Livrable (1)Rapport final>"
