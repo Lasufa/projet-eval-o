@@ -1,7 +1,5 @@
-from ..app import db, session
+from ..app import db
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from EvalO.model.ressource import Ressource
 
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from ..app import db, session, cache
+from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
 from EvalO.model.ressource import Ressource
@@ -10,7 +10,6 @@ from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
 from EvalO.model.recevoir import Recevoir
 from sqlalchemy import Date
-from sqlalchemy import inspect
 
 
 class Evaluation(db.Model):
@@ -117,9 +116,6 @@ class Evaluation(db.Model):
     
     def get_git_demande(self) -> bool:
         return self.git_demande
-    
-    def get_nom_evaluation(self) -> str:
-        return self.nom_evaluation
     
     def get_description_evaluation(self) -> str:
         return self.description_evaluation

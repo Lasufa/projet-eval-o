@@ -36,7 +36,7 @@ def test_get_ressources(testapp):
         # Création d'une ressource
         res = Ressource(
             nom_ressource="R1",
-            promo_cible="2025",
+            promo_cible=2,
             est_sae=False,
             est_en_groupe=False,
             semsestre_ressource=1

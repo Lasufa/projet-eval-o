@@ -1,8 +1,5 @@
-from EvalO.model.groupe import Groupe
 from ..app import db
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from EvalO.model.evaluation import Evaluation
 from EvalO.model.etudiant import Etudiant
 from EvalO.model.groupe import Groupe

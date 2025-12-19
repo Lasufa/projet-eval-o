@@ -1,5 +1,4 @@
 from .app import app, session, db, cache
-from EvalO.forms import AutoEvalForm, FeedbackForm, FormLienGit, CreerEvaluationForm
 from EvalO.model import *
 
 from flask import render_template, request, redirect, url_for, flash, session as flask_session, get_flashed_messages
@@ -66,6 +65,7 @@ def envoi_git(id_etudiant, id_evaluation):
 
     Args:
         id_etudiant (int): L'id de l'etudiant
+        id_evaluation (int): L'id de l'evaluation
 
     Returns:
         render_template: la page d'envoi du lien git une fois le bouton confirmer cliqué
@@ -97,7 +97,6 @@ def envoi_git(id_etudiant, id_evaluation):
 def rejoindre_groupe(id_etudiant, id_evaluation):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm(id_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
-    groupe = None
     if form_rejoindre_un_groupe.validate_on_submit():
         id_groupe = form_rejoindre_un_groupe.nom_groupe.data
         groupe = Groupe.get_one(id_groupe)
@@ -353,13 +352,13 @@ def update_evaluation(promo_cible, id_evaluation):
 @app.route("/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST",))
 @enseignant_required
 def save_eval_simple(id_evaluation, promo_cible):
-    eval = Evaluation.get_one(id_evaluation)
+    evaluation = Evaluation.get_one(id_evaluation)
     form = CreerEvaluationForm(promo_cible)
     if form.validate_on_submit():
         try:
-            eval.set_nom_evaluation(form.nom_evaluation.data)
-            eval.set_coef(form.coef_evaluation.data)
-            eval.set_id_ressource(form.combo_box_ressource.data)
+            evaluation.set_nom_evaluation(form.nom_evaluation.data)
+            evaluation.set_coef(form.coef_evaluation.data)
+            evaluation.set_id_ressource(form.combo_box_ressource.data)
             db.session.commit()
             flash("Opération réussie.", "success")
         except Exception as e:
@@ -375,12 +374,14 @@ def delete_evaluation(id_evaluation, promo_cible):
     les_ressources = Ressource.all()
     eval = Evaluation.get_one(id_evaluation)
     return render_template("pop_up_supprimer_eval_simple.html",est_enseignant=isinstance(current_user, Enseignant), title="Gérer les évaluations",ressources=les_ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible, eval=eval)
+    evaluation = Evaluation.get_one(id_evaluation)
+    return render_template("pop_up_supprimer_eval_simple.html", title="Gérer les évaluations",ressources=les_ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible, eval=evaluation)
     
 
 @app.route("/erase-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/", methods=("POST","GET"))
 @enseignant_required
 def erase_evaluation(id_evaluation, promo_cible):
-    eval = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
+    evaluation = session.query(Evaluation).filter_by(num_evaluation=id_evaluation).first()
     try:
         db.session.query(ObtenirCritereGroupe).filter_by(num_evaluation=id_evaluation).delete()
         db.session.query(ObtenirCritere).filter_by(num_evaluation=id_evaluation).delete()
@@ -399,7 +400,7 @@ def erase_evaluation(id_evaluation, promo_cible):
         db.session.query(Livrable).filter_by(num_evaluation=id_evaluation).delete()
         db.session.commit()
 
-        db.session.delete(eval) 
+        db.session.delete(evaluation)
         db.session.commit()
         flash("Évaluation supprimée avec succès.", "success")
     except Exception as e:
@@ -444,7 +445,7 @@ def insert_eval_simple(promo_cible):
 def creer_sae_menu(promo_cible, key_evaluation):
     if key_evaluation is None:
         evaluation = Evaluation(nom_evaluation="", description_evaluation="",
-                                date_creation=str(datetime.now().date()),
+                                date_creation=datetime.now().date(),
                                 coef_evaluation=1, git_demande=False, id_ressource=0)
         key_evaluation = 'new_sae'
         cache.set(key_evaluation, evaluation, timeout=3000)
@@ -646,7 +647,7 @@ def inserer_sae(promo_cible, key_evaluation):
         flash("Une SAE doit contenir au moins un critère ou un livrable ou bonus.", "danger")
         return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
-    allevalnum = [eval.get_num_evaluation() for eval in session.query(Evaluation).all()]
+    allevalnum = [evaluation.get_num_evaluation() for evaluation in session.query(Evaluation).all()]
 
     if cached_evaluation.get_num_evaluation() in allevalnum:
         try:

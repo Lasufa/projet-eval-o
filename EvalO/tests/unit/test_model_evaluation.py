@@ -25,8 +25,8 @@ def testapp():
 
 def test_moyenne_min_max_evaluation(testapp):
     with testapp.app_context():
-        eval1 = Evaluation("DS1", "Description DS1", "2025-11-05", 1, False, 0)
-        eval2 = Evaluation("DS2", "Description DS2", "2025-12-05", 1, False, 0)
+        eval1 = Evaluation("DS1", "Description DS1", date(2025, 11, 5), 1, False, 0)
+        eval2 = Evaluation("DS2", "Description DS2", date(2025, 12, 5), 1, False, 0)
 
         r1 = Recevoir(id_etudiant=1, num_evaluation=1, note_finale=12.0)
         r2 = Recevoir(id_etudiant=2, num_evaluation=1, note_finale=15.0)
@@ -47,7 +47,7 @@ def test_moyenne_min_max_evaluation(testapp):
         assert eval2.min_promo() == 1.0
         assert eval2.max_promo() == 20.0
 
-        eval3 = Evaluation("DS3", "Desc", "2025-12-01", 1, False, 0)
+        eval3 = Evaluation("DS3", "Desc", date(2025, 12, 1), 1, False, 0)
         eval3.set_relation_recevoir([])
         assert eval3.moyenne_evaluation() is None
         assert eval3.min_promo() is None
@@ -66,13 +66,14 @@ def test_est_sae_et_en_groupe(testapp):
 
 def test_get_coef_note_etudiant(testapp):
     with testapp.app_context():
-        eval1 = Evaluation("DS1", "Desc", "2025-11-05", 2, False, 0)
+        eval1 = Evaluation("DS1", "Desc", date(2025, 11, 5), 2, False, 0)
         assert eval1.get_coef() == 2
 
         r1 = Recevoir(id_etudiant=1, num_evaluation=1, note_finale=14.0)
         eval1.num_evaluation = 1
 
         # Mock SQLAlchemy query
+        # TODO: Pk?
         class QueryMock:
             def filter_by(self, **kwargs):
                 class FirstMock:
@@ -96,7 +97,7 @@ def test_competences_evaluation(testapp):
         db.session.add_all([comp1, comp2, poss1, poss2])
         db.session.commit()
 
-        eval1 = Evaluation("DS1", "Desc", "2025-11-05", 1, False, 1)
+        eval1 = Evaluation("DS1", "Desc", date(2025, 11, 5), 1, False, 1)
 
         # Mock filter_by avec .all()
         class QueryMock:
@@ -119,5 +120,5 @@ def test_competences_evaluation(testapp):
 
 def test_ecart_type_evaluation_coverage(testapp):
     with testapp.app_context():
-        eval1 = Evaluation("DS1", "Desc", "2025-11-05", 1, False, 0)
+        eval1 = Evaluation("DS1", "Desc", date(2025, 11, 5), 1, False, 0)
         assert eval1.ecart_type_evaluation() is None

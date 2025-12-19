@@ -1,8 +1,6 @@
 from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from sqlalchemy.orm import Session
 
 class Bonus(db.Model):
 
@@ -26,7 +24,7 @@ class Bonus(db.Model):
         self.bonus_individuel = bonus_individuel
 
     def __repr__(self) -> str:
-        return '<Bonus %s>' % (self.description_bonus)
+        return '<Bonus %s>' % self.description_bonus
     
     def set_num_evaluation(self, num_evaluation):
         self.num_evaluation = num_evaluation
@@ -47,8 +45,8 @@ class Bonus(db.Model):
         return self.num_evaluation
 
     @classmethod
-    def get_one(cls, num_evaluation, id_bonus):
-        return db.session.query(cls).filter_by(num_evaluation=num_evaluation, id_bonus=id_bonus).first()
+    def get_one(cls, num_evaluation):
+        return db.session.query(cls).filter_by(num_evaluation=num_evaluation).first()
 
     def add(self):
         db.session.add(self)
@@ -67,13 +65,13 @@ class Bonus(db.Model):
 
         """
         ids_bd = {id_ for (id_,) in db.session.query(cls.id_bonus).all()}
-        if (cache.get('new_sae')):
-            eval = cache.get('new_sae')
-            for bonus in eval.relation_bonus:
+        if cache.get('new_sae'):
+            evaluation = cache.get('new_sae')
+            for bonus in evaluation.get_relation_bonus():
                 ids_bd.add(bonus.id_bonus)
         print(f"ids : {ids_bd}")
         min_id_disponible = 1
-        for id_bd in ids_bd:
+        for _ in ids_bd:
             if min_id_disponible in ids_bd:
                 min_id_disponible += 1
             else:

@@ -3,7 +3,6 @@ from datetime import date
 import pytest
 from EvalO.app import db
 from EvalO.model import Ressource, Evaluation
-from EvalO.model.grille import Grille
 from EvalO.model.grille_note import GrilleNote
 from EvalO.model.grille_info import GrilleInfo
 from EvalO.model.apprentissage import Apprentissage
