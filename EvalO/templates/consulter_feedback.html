@@ -1,0 +1,7 @@
+{% extends "base_etudiant.html" %}
+{% block main %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+    <p>Feedback sur l'Evaluation {{evaluation.get_nom_evaluation()}}</p>
+    {{ feedback }}
+
+{% endblock %}

@@ -45,7 +45,7 @@
                             {% if e.get_ressource().est_en_groupe %}
                             <a href="{{ url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation()) }}" class="btn btn-vert">Gérer le groupe</a>
                             {% endif %}
-                            <a href="" class="btn btn-lavande">Feedback</a>
+                            <a href="{{ url_for('consulter_feedback', id_etudiant=id_etudiant, num_evaluation=e.get_num_evaluation()) }}" class="btn btn-lavande">Feedback</a>
                             <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation()) }}" class="btn btn-violet-blanc">Afficher le barème</a>
                             <a href="" class="btn btn-violet">Statistiques</a>
                         </td>
