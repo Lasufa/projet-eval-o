@@ -928,10 +928,3 @@ def rechercher_evaluation(promo_cible):
 def creer_evaluation():
     prof = Enseignant.get_one(1)
     return render_template("creer_evaluation.html", professeur=prof, est_enseignant=isinstance(current_user, Enseignant), title="Gérer les Evaluations", subtitle="Créer une évaluation")
-
-@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
-@etudiant_required
-def notes_par_sae(id_etudiant):
-    les_sae = Ressource.all()
-    etudiant = Etudiant.get_one(id_etudiant)
-    return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
