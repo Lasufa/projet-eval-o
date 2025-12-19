@@ -139,9 +139,9 @@ ETUDIANT:
   - nomEtudiant: "Durand"
     prenomEtudiant: "Alice"
     anneeBUT: 1
-    motDePasse: "1234"
-  - nomEtudiant: "Martin"
-    prenomEtudiant: "Bob"
+    motDePasse: "etu"
+  - nomEtudiant: "test"
+    prenomEtudiant: "12"
     anneeBUT: 1
     motDePasse: "dev"
   - nomEtudiant: "Nguyen"
@@ -171,9 +171,9 @@ ENSEIGNANT:
     prenomEnseignant: "Paul"
     motDePasse: "1234"
   - idEnseignant: 2
-    nomEnseignant: "Rossi"
-    prenomEnseignant: "Claire"
-    motDePasse: "1234"
+    nomEnseignant: "ens"
+    prenomEnseignant: "test"
+    motDePasse: "12"
   - idEnseignant: 3
     nomEnseignant: "Dubois"
     prenomEnseignant: "Marc"
