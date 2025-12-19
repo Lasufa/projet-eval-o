@@ -11,16 +11,18 @@ class ObtenirCritereGroupe(db.Model):
     num_evaluation = db.Column(db.Integer, ForeignKey("CRITERE.num_evaluation"), primary_key=True)
     id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere"), primary_key=True)
     note_critere_groupe = db.Column(db.Integer)
+    feedback = db.Column(db.String(500), default=None)
 
     relation_groupe = relationship("Groupe", back_populates="relation_obtenir_critere_groupe")
     relation_critere = relationship("Critere", back_populates="relation_obtenir_critere_groupe", foreign_keys=[id_critere])
 
-    def __init__(self, id_groupe : int, id_critere : int, note_critere_groupe : float, num_evaluation: int):
+    def __init__(self, id_groupe : int, id_critere : int, note_critere_groupe : float, num_evaluation: int, feedback: str = None):
         self.note_critere_groupe = note_critere_groupe
         self.id_groupe = id_groupe
         self.id_critere = id_critere
         self.note_critere_groupe = note_critere_groupe
         self.num_evaluation = num_evaluation
+        self.feedback = feedback
 
     def __repr__(self) -> str:
         return "<Note Groupe (%d): %.2f>" % (self.id_groupe, self.note_critere_groupe)

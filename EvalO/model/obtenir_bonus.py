@@ -9,14 +9,16 @@ class ObtenirBonus(db.Model):
     id_etudiant = db.Column(db.Integer, ForeignKey("ETUDIANT.id_etudiant"), primary_key=True)
     note_bonus_etudiant = db.Column(db.Float)
     id_bonus = db.Column(db.Integer, ForeignKey("BONUS.id_bonus"), primary_key=True)
+    feedback = db.Column(db.String(500), default=None)
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_bonus")
     relation_bonus = relationship("Bonus", back_populates="relation_obtenir_bonus")
 
-    def __init__(self, id_etudiant: int, id_bonus: int, note_bonus_etudiant: float):
+    def __init__(self, id_etudiant: int, id_bonus: int, note_bonus_etudiant: float, feedback: str = None):
         self.id_etudiant = id_etudiant
         self.id_bonus = id_bonus
         self.note_bonus_etudiant = note_bonus_etudiant
+        self.feedback = feedback
 
     def get_note_bonus_etudiant(self, ) -> float:
         return self.note_bonus_etudiant

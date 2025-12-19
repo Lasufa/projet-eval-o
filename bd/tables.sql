@@ -96,6 +96,7 @@ create or replace table OBTENIR_CRITERE_GROUPE(
     num_evaluation int,
     id_groupe int,
     note_critere_groupe decimal(4, 2) check (note_critere_groupe between 0 and 20),
+    feedback varchar(500) default '',
     primary key(id_critere, num_evaluation, id_groupe)
 );
 
@@ -112,6 +113,7 @@ create or replace table OBTENIR_CRITERE(
     num_evaluation int,
     id_etudiant int,
     note_critere_etudiant decimal(4, 2) check (note_critere_etudiant between 0 and 20),
+    feedback varchar(500) default '',
     primary key(id_critere, num_evaluation, id_etudiant)
 );
 
@@ -119,6 +121,7 @@ create or replace table OBTENIR_BONUS_GROUPE(
     id_bonus int,
     id_groupe int,
     note_bonus_groupe decimal(4, 2) check (note_bonus_groupe between 0 and 20),
+    feedback varchar(500) default '',
     primary key(id_bonus, id_groupe)
 );
 
@@ -126,6 +129,7 @@ create or replace table OBTENIR_BONUS(
     id_bonus int,
     id_etudiant int,
     note_bonus_etudiant decimal(4, 2) check (note_bonus_etudiant between 0 and 20),
+    feedback varchar(500) default '',
     primary key(id_bonus, id_etudiant)
 );
 
@@ -141,6 +145,7 @@ create or replace table OBTENIR_LIVRABLE_GROUPE(
     id_groupe int,
     id_livrable int,
     note_livrable_groupe decimal(4, 2) check (note_livrable_groupe between 0 and 20),
+    feedback varchar(500) default '',
     primary key(id_groupe, id_livrable)
 );
 
@@ -148,6 +153,7 @@ create or replace table OBTENIR_LIVRABLE(
     id_livrable int,
     id_etudiant int,
     note_livrable_etudiant decimal(4, 2) check (note_livrable_etudiant between 0 and 20),
+    feedback varchar(500) default '',
     primary key(id_livrable, id_etudiant)
 );
 

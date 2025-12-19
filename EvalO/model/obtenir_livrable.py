@@ -9,14 +9,16 @@ class ObtenirLivrable(db.Model):
     id_etudiant = db.Column(db.Integer, ForeignKey("ETUDIANT.id_etudiant"), primary_key=True)
     note_livrable_etudiant = db.Column(db.Float)
     id_livrable = db.Column(db.Integer, db.ForeignKey("LIVRABLE.id_livrable"), primary_key=True)
+    feedback = db.Column(db.String(500), default=None)
     
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_livrable")
     relation_livrable = relationship("Livrable", back_populates="relation_obtenir_livrable")
 
-    def __init__(self, id_etudiant: int, id_livrable: int, note_livrable_etudiant: float):
+    def __init__(self, id_etudiant: int, id_livrable: int, note_livrable_etudiant: float, feedback: str = None):
         self.id_etudiant = id_etudiant
         self.id_livrable = id_livrable
         self.note_livrable_etudiant = note_livrable_etudiant
+        self.feedback = feedback
 
     def get_note_livrable_etudiant(self) -> float:
         return self.note_livrable_etudiant
