@@ -6,9 +6,11 @@ from sqlalchemy import or_
 #from EvalO.model.evaluation import Evaluation
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
+from hashlib import sha256
+from flask_login import UserMixin
 
 
-class Etudiant(db.Model):
+class Etudiant(db.Model, UserMixin):
 
     __tablename__ = 'ETUDIANT'
 
@@ -16,6 +18,7 @@ class Etudiant(db.Model):
     nom_etudiant = db.Column(db.String(30))
     prenom_etudiant = db.Column(db.String(30))
     annee_but = db.Column(db.Integer)
+    mot_de_passe = db.Column(db.String(100))
 
     relation_appartenir = relationship("Appartenir", back_populates="relation_etudiant")
     relation_obtenir_total = relationship("ObtenirTotal", back_populates="relation_etudiant")
@@ -25,12 +28,13 @@ class Etudiant(db.Model):
     relation_obtenir_critere = relationship("ObtenirCritere", back_populates="relation_etudiant")
     relation_obtenir_livrable = relationship("ObtenirLivrable", back_populates="relation_etudiant")
 
-    def __init__(self, nom_etudiant : str, prenom_etudiant : str, annee_but : int, id_etudiant=None):
+    def __init__(self, nom_etudiant : str, prenom_etudiant : str, annee_but : int, mot_de_passe : str, id_etudiant=None):
         if id_etudiant is not None:
             self.id_etudiant = id_etudiant
         self.nom_etudiant = nom_etudiant
         self.prenom_etudiant = prenom_etudiant
         self.annee_but = annee_but
+        self.mot_de_passe = mot_de_passe
 
     def __repr__(self) -> str:
         return '<Etudiant %s %s de la promotion %d>' % (self.nom_etudiant, self.prenom_etudiant, self.annee_but)
@@ -173,3 +177,27 @@ class Etudiant(db.Model):
     @classmethod
     def add_all(cls, etudiants):
         db.session.add_all(etudiants)
+
+    def get_mot_de_passe(self) -> str:
+        """
+        Renvoie le mot de passe encodé de la personne
+        Returns : (str)
+
+        """
+        return self.mot_de_passe
+    
+    def set_mot_de_passe(self, mot_de_passe: str) -> None:
+        """
+        Modifie le mot de passe de la personne
+        Args :
+            mot_de_passe : (str) le nouveau mot de passe de la personne
+
+        Returns : None
+
+        """
+        mot_de_passe_encode = sha256()
+        mot_de_passe_encode.update(mot_de_passe.encode())
+        self.mot_de_passe = mot_de_passe_encode.hexdigest()
+
+    def get_id(self):
+        return f"etudiant:{self.id_etudiant}"

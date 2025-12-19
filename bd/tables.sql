@@ -32,13 +32,15 @@ create or replace table ETUDIANT(
     id_etudiant int primary key auto_increment,
     nom_etudiant varchar(30) default '',
     prenom_etudiant varchar(30) default '',
-    annee_but int check (annee_but between 1 and 3)
+    annee_but int check (annee_but between 1 and 3),
+    mot_de_passe varchar(100) default ''
 );
 
 create or replace table ENSEIGNANT(
     id_enseignant int primary key,
     nom_enseignant varchar(30) default '',
-    prenom_enseignant varchar(30) default ''
+    prenom_enseignant varchar(30) default '',
+    mot_de_passe varchar(100) default''
 );
 
 create or replace table GROUPE(

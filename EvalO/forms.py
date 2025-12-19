@@ -1,8 +1,8 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, FloatField, TextAreaField, SelectField, BooleanField, IntegerField
-from wtforms.validators import DataRequired, NumberRange
-
-from EvalO.model import Ressource, Apprentissage, Competence, Etudiant, Groupe, ObtenirTotal, Recevoir
+from wtforms import StringField, FloatField, TextAreaField, SelectField, HiddenField, PasswordField
+from wtforms.validators import DataRequired
+from EvalO.model import Ressource, Apprentissage, Competence, Etudiant, Groupe, Enseignant, ObtenirTotal, Recevoir
+from hashlib import sha256
 
 class FormLienGit(FlaskForm):
     def __init__(self, num_evaluation, *args, **kwargs):
@@ -122,6 +122,45 @@ class RejoindreUnGroupeForm(FlaskForm):
 class FormerGroupeForm(FlaskForm):  
     nom_groupe = StringField('Nom du groupe', validators=[DataRequired()])
 
+class LoginEnseignantForm(FlaskForm):
+    nom_enseignant = StringField('Nom', validators=[DataRequired()])
+    mot_de_passe = PasswordField('Mot de passe', validators=[DataRequired()])
+    next = HiddenField()
+    
+    def get_authenticated_enseignant(self):
+        if not self.nom_enseignant.data or not self.mot_de_passe.data:
+            return None
+        un_enseignant = Enseignant.query.filter_by(nom_enseignant=self.nom_enseignant.data).first()
+        if un_enseignant is None:
+            print('enseignant introuvable')
+            return None
+        m = sha256()
+        m.update(self.mot_de_passe.data.encode())
+        passwd = m.hexdigest()
+        print('password hashé:', passwd)
+        if passwd == un_enseignant.mot_de_passe:
+            print('authentification réussie')
+            print('enseignant:', un_enseignant.nom_enseignant)
+            return un_enseignant
+        return None
+
+class LoginEtudiantForm(FlaskForm):
+    nom_etudiant = StringField('Nom', validators=[DataRequired()])
+    mot_de_passe = PasswordField('Mot de passe', validators=[DataRequired()])
+    next = HiddenField()
+    
+    def get_authenticated_etudiant(self):
+        if not self.nom_etudiant.data or not self.mot_de_passe.data:
+            return None
+        un_etudiant = Etudiant.query.filter_by(nom_etudiant=self.nom_etudiant.data).first()
+        if un_etudiant is None:
+            return None
+        m = sha256()
+        m.update(self.mot_de_passe.data.encode())
+        passwd = m.hexdigest()
+        if passwd == un_etudiant.mot_de_passe:
+            return un_etudiant
+        return None
 class BaremeForm(FlaskForm):
     """
     Formulaire READ-ONLY :
