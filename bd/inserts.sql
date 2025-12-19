@@ -57,16 +57,16 @@ insert into CRITERE (id_critere, num_evaluation, nom_critere, num_apprentissage,
 -- --------------------
 -- BONUS
 -- --------------------
-insert into BONUS (id_bonus, num_evaluation, description_bonus, bareme_bonus) values
-(1, 1, 'Bonus documentation', 2),
-(2, 1, 'Bonus tests', 3);
+insert into BONUS (id_bonus, num_evaluation, description_bonus, mode_evaluation) values
+(1, 1, 'Bonus documentation', 'mixte'),
+(2, 1, 'Bonus tests', 'mixte');
 
 -- --------------------
 -- LIVRABLE
 -- --------------------
-insert into LIVRABLE (id_livrable, num_evaluation, description_livrable, bareme_livrable) values
-(1, 1, 'Code source', 10),
-(2, 1, 'Rapport', 10);
+insert into LIVRABLE (id_livrable, num_evaluation, description_livrable, mode_evaluation) values
+(1, 1, 'Code source', 'mixte'),
+(2, 1, 'Rapport', 'mixte');
 
 -- --------------------
 -- POSSEDER

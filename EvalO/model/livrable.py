@@ -9,7 +9,7 @@ class Livrable(db.Model):
     id_livrable = db.Column(db.Integer, primary_key=True)
     description_livrable = db.Column(db.String(100))
     bareme_livrable = db.Column(db.Float)
-    livrable_individuel = db.Column(db.Boolean, nullable=True)
+    mode_evaluation = db.Column(db.Enum('critere_individuel', 'critere_groupe', 'mixte'))
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     
     relation_evaluation = relationship("Evaluation", back_populates="relation_livrables")
@@ -19,12 +19,12 @@ class Livrable(db.Model):
 
 
     def __init__(self, id_livrable : int ,description_livrable: str, bareme_livrable: float, num_evaluation: int,
-                 livrable_individuel : bool) -> None:
+                 mode_evaluation : str) -> None:
         self.id_livrable = id_livrable
         self.description_livrable = description_livrable
         self.bareme_livrable = bareme_livrable
         self.num_evaluation = num_evaluation
-        self.livrable_individuel = livrable_individuel
+        self.mode_evaluation = mode_evaluation
 
     def __repr__(self) -> str:
         return '<Livrable (%d)%s>' % (self.id_livrable,self.description_livrable)
@@ -48,8 +48,9 @@ class Livrable(db.Model):
     def set_id_livrable(self, id_livrable):
         self.id_livrable = id_livrable
 
-    def get_livrable_individuel(self):
-        return self.livrable_individuel
+
+    def get_mode_evaluation(self):
+        return self.mode_evaluation
 
     def add(self):
         db.session.add(self)

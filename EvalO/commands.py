@@ -79,7 +79,7 @@ def loaddb(filename):
         id_critere=r['idCritere'],
         nom_critere=r['nomCritere'],
         bareme_critere=r['baremeCritere'],
-        critere_individuel=r['critereIndividuel'],
+        mode_evaluation=r['modeEvaluation'],
         num_apprentissage=r['numApprentissage'],
         num_evaluation=r['numEvaluation']
     ))
@@ -89,7 +89,7 @@ def loaddb(filename):
         description_livrable=r['descriptionLivrable'],
         bareme_livrable=r['baremeLivrable'],
         num_evaluation=r['numEvaluation'],
-        livrable_individuel=r['livrableIndividuel'],
+        mode_evaluation=r['modeEvaluation'],
     ))
 
     insert('BONUS', lambda r: Bonus(
@@ -97,7 +97,7 @@ def loaddb(filename):
         description_bonus=r['descriptionBonus'],
         bareme_bonus=r['baremeBonus'],
         num_evaluation=r['numEvaluation'],
-        bonus_individuel=r['bonusIndividuel'],
+        mode_evaluation=r['modeEvaluation'],
     ))
 
     insert('POSSEDER', lambda r: Posseder(

@@ -570,17 +570,14 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
     if form_ajouter_livrable.validate_on_submit():
-        if form_ajouter_livrable.checkbox_en_groupe.data == 'O':
-            engroupe = True
-        else:
-            engroupe = False
+        engroupe = form_ajouter_livrable.checkbox_en_groupe.data
         if form_ajouter_livrable.nbr_points_livrable.data <= 0 or form_ajouter_livrable.nbr_points_livrable.data >= 1000:
             flash("Le barème du livrable doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         livrable = Livrable(id_livrable=Livrable.get_available_id() ,num_evaluation=evaluation.get_num_evaluation(),
                            description_livrable=form_ajouter_livrable.nom_livrable.data,
                           bareme_livrable=form_ajouter_livrable.nbr_points_livrable.data,
-                          livrable_individuel=engroupe)
+                          mode_evaluation=engroupe)
 
         evaluation.get_relation_livrables().append(livrable)
         cache.set(key_evaluation, evaluation, timeout=3000)
@@ -609,17 +606,14 @@ def ajouter_bonus_sae(promo_cible, key_evaluation):
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
     if form_ajouter_bonus.validate_on_submit():
-        if form_ajouter_bonus.checkbox_en_groupe.data == 'O':
-            engroupe = True
-        else:
-            engroupe = False
+        engroupe = form_ajouter_bonus.checkbox_en_groupe.data
         if form_ajouter_bonus.nbr_points_bonus.data <= 0 or form_ajouter_bonus.nbr_points_bonus.data >= 1000:
             flash("Le barème du bonus doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         bonus = Bonus(id_bonus=Bonus.get_available_id() ,num_evaluation=evaluation.get_num_evaluation(),
                            description_bonus=form_ajouter_bonus.nom_bonus.data,
                           bareme_bonus=form_ajouter_bonus.nbr_points_bonus.data,
-                          bonus_individuel=engroupe)
+                          mode_evaluation=engroupe)
 
         evaluation.get_relation_bonus().append(bonus)
         cache.set(key_evaluation, evaluation, timeout=3000)
