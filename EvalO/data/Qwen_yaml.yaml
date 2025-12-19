@@ -139,11 +139,11 @@ ETUDIANT:
   - nomEtudiant: "Durand"
     prenomEtudiant: "Alice"
     anneeBUT: 1
-    motDePasse: "etu"
-  - nomEtudiant: "test"
+    motDePasse: "1234"
+  - nomEtudiant: "etu"
     prenomEtudiant: "12"
     anneeBUT: 1
-    motDePasse: "dev"
+    motDePasse: "12"
   - nomEtudiant: "Nguyen"
     prenomEtudiant: "Vincent"
     anneeBUT: 3
