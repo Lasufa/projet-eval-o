@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 from EvalO.model.evaluation import Evaluation
 from EvalO.model.recevoir import Recevoir
@@ -54,14 +56,12 @@ def test_moyenne_min_max_evaluation(testapp):
 
 def test_est_sae_et_en_groupe(testapp):
     with testapp.app_context():
-        class RessourceMock:
-            def ressource_est_sae(self): return True
-            def ressource_est_en_groupe(self): return False
-
-        eval1 = Evaluation("DS1", "Desc", "2025-11-05", 1, False, 1)
-        eval1.get_ressource = lambda: RessourceMock()
-        assert eval1.ressource_est_sae() is True
-        assert eval1.ressource_est_en_groupe() is False
+        ressource=Ressource("SAE Web", 2, True, False, 2)
+        ressource.add()
+        db.session.commit()
+        eval1 = Evaluation("DS1", "Desc", date(2025, 11, 5), 1, False, 1)
+        assert eval1.est_sae()
+        assert not eval1.est_en_groupe()
 
 
 def test_get_coef_note_etudiant(testapp):

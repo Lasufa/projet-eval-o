@@ -24,7 +24,7 @@ class ObtenirCritereGroupe(db.Model):
         self.num_evaluation = num_evaluation
 
     def __repr__(self) -> str:
-        return "<Note Groupe %d>" % self.id_groupe
+        return "<Note Groupe (%d): %.2f>" % (self.id_groupe, self.note_critere_groupe)
 
     def get_id_groupe(self):
         return self.id_groupe
@@ -32,10 +32,18 @@ class ObtenirCritereGroupe(db.Model):
     def get_note_critere_groupe(self):
         return self.note_critere_groupe
 
-    def get_groupe_in_list(self, id_groupe: int) -> Groupe:
-        for groupe in self.relation_groupe:
-            if groupe.get_id_groupe()==id_groupe:
-                return groupe
+    def get_groupe(self) -> Groupe:
+        return self.relation_groupe
 
     def add(self):
         db.session.add(self)
+
+    @classmethod
+    def get_one(cls, id_groupe, num_evaluation, id_critere):
+        return db.session.query(cls).filter_by(id_groupe=id_groupe, num_evaluation=num_evaluation, id_critere=id_critere).first()
+
+    def get_id_critere(self):
+        return self.id_critere
+
+    def get_num_evaluation(self):
+        return self.num_evaluation

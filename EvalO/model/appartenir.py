@@ -29,6 +29,9 @@ class Appartenir(db.Model):
 
     def get_relation_groupe(self):
         return self.relation_groupe
+    
+    def get_relation_etudiant(self):
+        return self.relation_etudiant
 
     def delete(self):
         db.session.delete(self)
@@ -39,3 +42,7 @@ class Appartenir(db.Model):
     @classmethod
     def add_all(cls, appartenirs):
         db.session.add_all(appartenirs)
+
+    @classmethod
+    def get_one(cls, id_etudiant, id_groupe):
+        return db.session.query(cls).filter_by(id_etudiant=id_etudiant, id_groupe=id_groupe).first()

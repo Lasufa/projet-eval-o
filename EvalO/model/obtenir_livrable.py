@@ -25,3 +25,7 @@ class ObtenirLivrable(db.Model):
 
     def __repr__(self) -> str:
         return '<NoteLivrableEtudiant %d>' % (self.note_livrable_etudiant)
+
+    @classmethod
+    def get_one(cls, id_etudiant, id_livrable):
+        return db.session.query(cls).filter_by(id_etudiant=id_etudiant, id_livrable=id_livrable).first()

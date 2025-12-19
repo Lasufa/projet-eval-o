@@ -46,6 +46,12 @@ class Apprentissage(db.Model):
     def all(cls):
         return db.session.query(cls).all()
 
+    def add(self):
+        db.session.add(self)
+
+    def get_relation_critere(self):
+        return self.relation_critere
+
     @classmethod
     def get_one(cls, num_apprentissage):
         return db.session.query(cls).filter_by(num_apprentissage=num_apprentissage).first()

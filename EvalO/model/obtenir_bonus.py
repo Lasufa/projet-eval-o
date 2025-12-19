@@ -32,5 +32,6 @@ class ObtenirBonus(db.Model):
     def get_id_bonus(self):
         return self.id_bonus
 
-    def get_note_bonus_etudiant(self):
-        return self.note_bonus_etudiant
+    @classmethod
+    def get_one(cls, id_etudiant, id_bonus):
+        return db.session.query(cls).filter_by(id_etudiant=id_etudiant, id_bonus=id_bonus)

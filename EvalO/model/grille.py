@@ -6,28 +6,12 @@ from EvalO.model.competence import Competence
 
 class Grille(ABC):
     @classmethod
-    def build_apprentissages_from_nums_apprentissages(cls, nums_apprentissages: list[int]) -> list[Apprentissage]:
-        apprentissages: list[Apprentissage] = []
-        for num in nums_apprentissages:
-            apprentissages.append(Apprentissage.get_one(num))
-        return apprentissages
+    def put_commons(cls, grille, competence: Competence, apprentissage: Apprentissage, default_value):
+        if competence.get_num_competence() not in grille:
+            grille[competence.get_num_competence()]={}
 
-    @classmethod
-    def build_competences_from_apprentissages(cls, apprentissages: list[Apprentissage]) -> list[Competence]:
-        competences: list[Competence] = []
-        for apprentissage in apprentissages:
-            competences.append(Competence.get_one(apprentissage.get_num_competence()))
-        return competences
-
-    @classmethod
-    def put_commons(cls, grille, competences: list[Competence], apprentissages: list[Apprentissage], default_value):
-        for competence in competences:
-            if competence.get_num_competence() not in grille:
-                grille[competence.get_num_competence()] = {}
-
-        for apprentissage in apprentissages:
-            if apprentissage.get_num_apprentissage() not in grille:
-                grille[apprentissage.get_num_competence()][apprentissage.get_num_apprentissage()] = default_value
+        if apprentissage.get_num_apprentissage() not in grille:
+            grille[apprentissage.get_num_competence()][apprentissage.get_num_apprentissage()] = default_value
 
     @abstractmethod
     def put_critere(self, critere: Critere) -> None:

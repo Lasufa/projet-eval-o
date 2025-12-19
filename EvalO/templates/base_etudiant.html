@@ -15,7 +15,7 @@
                     <a href="{{ url_for('main_page')}}">
                         <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo" width="120" height="60">
                     </a>
-                    <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }} </h2>
+                    <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }}{% if subtitle != "" %} - {{ subtitle }}{% endif %}</h2>
                         <div class="user-profile">
                             {% if current_user.is_authenticated and est_etudiant %}
                                 <span>👤 Vous êtes connecté <strong>{{ current_user.nom_etudiant }}</strong></span>
