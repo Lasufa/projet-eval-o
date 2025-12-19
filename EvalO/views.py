@@ -252,9 +252,11 @@ def notes_par_sae(id_etudiant):
 def consulter_feedback(id_etudiant, num_evaluation):
     etudiant=Etudiant.get_one(id_etudiant)
     evaluation=Evaluation.get_one(num_evaluation)
-    feedback=Recevoir.get_one(id_etudiant, num_evaluation).get_feedback()
-
-    return render_template("consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(), title="Feedback", subtitle="")
+    recevoir=Recevoir.get_one(id_etudiant, num_evaluation)
+    if recevoir is not None:
+        feedback=recevoir.get_feedback()
+        return render_template("consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(), title="Feedback", subtitle="")
+    return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/bareme/<int:id_evaluation>/")
 def bareme_evaluation(id_etudiant, id_evaluation):
