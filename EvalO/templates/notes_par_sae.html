@@ -45,12 +45,17 @@
                             {% if e.get_ressource().est_en_groupe %}
                             <a href="{{ url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation()) }}" class="btn btn-vert">Gérer le groupe</a>
                             {% endif %}
+<<<<<<< HEAD
                             <a href="" class="btn btn-lavande">Feedback</a>
                             {% if ns.found == True %}
                             <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation(), vue_associe='notes_par_sae') }}" class="btn btn-violet-blanc">Afficher le barème</a>
                             {% else %}
                             <a href="{{ url_for('bareme_apercu', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation(), vue_associe='notes_par_sae') }}" class="btn btn-blanc">afficher barème</a>
                             {% endif %}
+=======
+                            <a href="{{ url_for('consulter_feedback', id_etudiant=id_etudiant, num_evaluation=e.get_num_evaluation()) }}" class="btn btn-lavande">Feedback</a>
+                            <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation()) }}" class="btn btn-violet-blanc">Afficher le barème</a>
+>>>>>>> 290104cb8ea83cf5a65609f1248a1a52b4063aac
                             <a href="" class="btn btn-violet">Statistiques</a>
                         </td>
                     </tr>

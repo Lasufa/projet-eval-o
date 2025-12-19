@@ -28,15 +28,18 @@ insert into EVALUATION (num_evaluation, nom_evaluation, description_evaluation, 
 -- --------------------
 -- ETUDIANT
 -- --------------------
-insert into ETUDIANT (id_etudiant, nom_etudiant, prenom_etudiant, annee_but) values
-(1, 'Dupont', 'Alice', 1),
-(2, 'Martin', 'Bob', 1);
+insert into ETUDIANT (id_etudiant, nom_etudiant, prenom_etudiant, annee_but, mot_de_passe) values
+(1, 'Dupont', 'Alice', 1, SHA2('password1',256)),
+(2, 'Martin', 'Bob', 1, SHA2('password2',256)),
+(3, 'etu', 'a', 1, SHA2('12',256));
+
 
 -- --------------------
 -- ENSEIGNANT
 -- --------------------
-insert into ENSEIGNANT (id_enseignant, nom_enseignant, prenom_enseignant) values
-(1, 'Durand', 'Claire');
+insert into ENSEIGNANT (id_enseignant, nom_enseignant, prenom_enseignant, mot_de_passe) values
+(1, 'Durand', 'Claire', SHA2('password1',256)),
+(2, 'ens', 'a', SHA2('12',256));
 
 -- --------------------
 -- GROUPE
@@ -47,23 +50,23 @@ insert into GROUPE (id_groupe, nom_groupe, note_groupe, nb_etu_max_groupe, lien_
 -- --------------------
 -- CRITERE
 -- --------------------
-insert into CRITERE (id_critere, num_evaluation, nom_critere, num_apprentissage, bareme_critere, critere_individuel) values
-(1, 1, 'Respect consignes', 'A1', 5, true),
-(2, 1, 'Qualité code', 'A2', 5, true);
+insert into CRITERE (id_critere, num_evaluation, nom_critere, num_apprentissage, bareme_critere, mode_evaluation) values
+(1, 1, 'Respect consignes', 'A1', 5, 'mixte'),
+(2, 1, 'Qualité code', 'A2', 5, 'mixte');
 
 -- --------------------
 -- BONUS
 -- --------------------
-insert into BONUS (id_bonus, num_evaluation, description_bonus, bareme_bonus) values
-(1, 1, 'Bonus documentation', 2),
-(2, 1, 'Bonus tests', 3);
+insert into BONUS (id_bonus, num_evaluation, description_bonus, mode_evaluation) values
+(1, 1, 'Bonus documentation', 'mixte'),
+(2, 1, 'Bonus tests', 'mixte');
 
 -- --------------------
 -- LIVRABLE
 -- --------------------
-insert into LIVRABLE (id_livrable, num_evaluation, description_livrable, bareme_livrable) values
-(1, 1, 'Code source', 10),
-(2, 1, 'Rapport', 10);
+insert into LIVRABLE (id_livrable, num_evaluation, description_livrable, mode_evaluation) values
+(1, 1, 'Code source', 'mixte'),
+(2, 1, 'Rapport', 'mixte');
 
 -- --------------------
 -- POSSEDER

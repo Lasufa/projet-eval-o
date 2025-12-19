@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from ..app import db, session, cache
+from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
 from EvalO.model.ressource import Ressource
@@ -10,7 +10,6 @@ from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
 from EvalO.model.recevoir import Recevoir
 from sqlalchemy import Date
-from sqlalchemy import inspect
 
 
 class Evaluation(db.Model):
@@ -18,7 +17,7 @@ class Evaluation(db.Model):
 
     num_evaluation = Column(Integer, primary_key=True, autoincrement=True)
     nom_evaluation = Column(String(50))
-    description_evaluation = Column(String(100))
+    description_evaluation = Column(String(1000))
     date_creation = Column(Date)
     coef_evaluation = Column(Float)
     git_demande = Column(Boolean)
@@ -118,9 +117,6 @@ class Evaluation(db.Model):
     def get_git_demande(self) -> bool:
         return self.git_demande
     
-    def get_nom_evaluation(self) -> str:
-        return self.nom_evaluation
-    
     def get_description_evaluation(self) -> str:
         return self.description_evaluation
 
@@ -160,6 +156,9 @@ class Evaluation(db.Model):
 
     def set_description(self, description):
         self.description_evaluation = description
+
+    def set_git_demande(self, git_demande: bool):
+        self.git_demande = git_demande
 
     def get_relation_critere(self):
         return self.relation_critere

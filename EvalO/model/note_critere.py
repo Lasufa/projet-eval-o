@@ -1,6 +1,3 @@
-from EvalO.model import Competence
-
-
 class NoteCritere:
     def __init__(self, id_groupe: int=None, note_groupe: float=None):
         self.id_groupe=id_groupe

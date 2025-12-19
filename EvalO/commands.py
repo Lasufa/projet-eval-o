@@ -1,5 +1,7 @@
+from hashlib import sha256
+
 from .app import app, db
-import click, logging as lg
+import click
 from EvalO.model import *
 
 
@@ -8,6 +10,7 @@ from EvalO.model import *
 def loaddb(filename):
     """Creates the tables and populates them with data."""
     import yaml
+    m=sha256()
 
     db.drop_all()
     db.create_all()
@@ -20,16 +23,22 @@ def loaddb(filename):
             db.session.add(fn(row))
         db.session.commit()
 
-    insert('ETUDIANT', lambda r: Etudiant(
-        nom_etudiant=r['nomEtudiant'],
-        prenom_etudiant=r['prenomEtudiant'],
-        annee_but=r['anneeBUT']
-    ))
+    insert('ETUDIANT', lambda r: (
+        lambda m: Etudiant(
+            nom_etudiant=r['nomEtudiant'],
+            prenom_etudiant=r['prenomEtudiant'],
+            annee_but=r['anneeBUT'],
+            mot_de_passe=m.hexdigest()
+        )
+    )(sha256(r['motDePasse'].encode())))
 
-    insert('ENSEIGNANT', lambda r: Enseignant(
-        nom_enseignant=r['nomEnseignant'],
-        prenom_enseignant=r['prenomEnseignant']
-    ))
+    insert('ENSEIGNANT', lambda r: (
+        lambda m: Enseignant(
+            nom_enseignant=r['nomEnseignant'],
+            prenom_enseignant=r['prenomEnseignant'],
+            mot_de_passe=m.hexdigest()
+        )
+    )(sha256(r['motDePasse'].encode())))
 
     insert('RESSOURCE', lambda r: Ressource(
         nom_ressource=r['nomRessource'],
@@ -70,7 +79,7 @@ def loaddb(filename):
         id_critere=r['idCritere'],
         nom_critere=r['nomCritere'],
         bareme_critere=r['baremeCritere'],
-        critere_individuel=r['critereIndividuel'],
+        mode_evaluation=r['modeEvaluation'],
         num_apprentissage=r['numApprentissage'],
         num_evaluation=r['numEvaluation']
     ))
@@ -80,7 +89,7 @@ def loaddb(filename):
         description_livrable=r['descriptionLivrable'],
         bareme_livrable=r['baremeLivrable'],
         num_evaluation=r['numEvaluation'],
-        livrable_individuel=r['livrableIndividuel'],
+        mode_evaluation=r['modeEvaluation'],
     ))
 
     insert('BONUS', lambda r: Bonus(
@@ -88,7 +97,7 @@ def loaddb(filename):
         description_bonus=r['descriptionBonus'],
         bareme_bonus=r['baremeBonus'],
         num_evaluation=r['numEvaluation'],
-        bonus_individuel=r['bonusIndividuel'],
+        mode_evaluation=r['modeEvaluation'],
     ))
 
     insert('POSSEDER', lambda r: Posseder(

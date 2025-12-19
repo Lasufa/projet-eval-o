@@ -32,13 +32,15 @@ create or replace table ETUDIANT(
     id_etudiant int primary key auto_increment,
     nom_etudiant varchar(30) default '',
     prenom_etudiant varchar(30) default '',
-    annee_but int check (annee_but between 1 and 3)
+    annee_but int check (annee_but between 1 and 3),
+    mot_de_passe varchar(100) default ''
 );
 
 create or replace table ENSEIGNANT(
     id_enseignant int primary key,
     nom_enseignant varchar(30) default '',
-    prenom_enseignant varchar(30) default ''
+    prenom_enseignant varchar(30) default '',
+    mot_de_passe varchar(100) default''
 );
 
 create or replace table GROUPE(
@@ -58,7 +60,7 @@ create or replace table CRITERE(
     nom_critere varchar(100) default '',
     num_apprentissage varchar(10),
     bareme_critere decimal(4, 2) default 0 check (bareme_critere between 0 and 20),
-    critere_individuel boolean default false,
+    mode_evaluation ENUM('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_critere, num_evaluation)
 );
 
@@ -67,7 +69,7 @@ create or replace table BONUS(
     num_evaluation int,
     description_bonus varchar(100) default '',
     bareme_bonus decimal(4, 2) default 0 check (bareme_bonus between 0 and 20),
-    bonus_individuel boolean default false,
+    mode_evaluation ENUM('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_bonus, num_evaluation)
 );
 
@@ -76,7 +78,7 @@ create or replace table LIVRABLE(
     num_evaluation int,
     description_livrable varchar(100),
     bareme_livrable decimal(4, 2) default 0 check (bareme_livrable between 0 and 20),
-    livrable_individuel boolean default false,
+    mode_evaluation ENUM('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_livrable, num_evaluation)
 );
 

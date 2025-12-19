@@ -1,4 +1,3 @@
-import pytest
 from EvalO.model.obtenir_critere import ObtenirCritere
 
 

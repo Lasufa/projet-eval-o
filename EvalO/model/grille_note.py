@@ -29,6 +29,7 @@ class GrilleNote(Grille):
                 note_critere_etudiant.put_note_etudiant(id_etudiant, obtention_critere.get_note_critere_etudiant())
                 self.put(competence, apprentissage, critere, note_critere_etudiant)
                 return None
+        return None
 
     def put_in_grille_notes_groupe(self, id_groupe: int, critere: Critere) -> None:
         for obtention_critere_groupe in critere.get_relation_obtenir_critere_groupe():
@@ -47,6 +48,7 @@ class GrilleNote(Grille):
                         )
                 self.put(competence, apprentissage, critere, notes_critere_groupe)
                 return None
+        return None
 
     def put_critere(self, critere: Critere) -> None:
         pass

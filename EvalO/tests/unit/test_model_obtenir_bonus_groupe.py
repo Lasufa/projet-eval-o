@@ -1,4 +1,3 @@
-import pytest
 from EvalO.model.obtenir_bonus_groupe import ObtenirBonusGroupe
 
 

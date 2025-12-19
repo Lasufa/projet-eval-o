@@ -30,6 +30,8 @@
         {{ form_creer_sae.combo_box_ressource(class_="form-control") }}
         {{ form_creer_sae.coef_sae.label }}
         {{ form_creer_sae.coef_sae(size=8, class_="form-control") }}
+        {{ form_creer_sae.checkbox_demander_git.label }}
+        {{ form_creer_sae.checkbox_demander_git(class_="form-control") }}
  
         {{ form_creer_sae.description.label }}
         {{ form_creer_sae.description(size=25, class_="form-control") }}
@@ -54,10 +56,12 @@
                 <td>{{critere.get_nom_critere()}}</td>
                 <td>{{critere.get_bareme_critere()}} pts</td>
                 <td>{{critere.get_apprentissage_associe().get_num_apprentissage()}} {{critere.get_apprentissage_associe().get_description_apprentissage()}}</td>
-                {% if critere.critere_est_individuel() %}
+                {% if critere.get_mode_evaluation() == 'individuel' %}
                 <td>Critère individuel</td>
-                {% else %}
+                {% elif critere.get_mode_evaluation() == 'groupe'%}
                 <td>Critère en groupe</td>
+                {% else %}
+                <td>Critère mixte</td>
                 {% endif %}
                 <td>
                     <a href="{{url_for('supprimer_critere_sae', key_evaluation=key_evaluation, promo_cible=promo_cible, id_critere=critere.get_id_critere())}}" class="btn btn-danger">X</a>

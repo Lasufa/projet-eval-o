@@ -139,38 +139,49 @@ ETUDIANT:
   - nomEtudiant: "Durand"
     prenomEtudiant: "Alice"
     anneeBUT: 1
-  - nomEtudiant: "Martin"
-    prenomEtudiant: "Bob"
+    motDePasse: "etu"
+  - nomEtudiant: "test"
+    prenomEtudiant: "12"
     anneeBUT: 1
+    motDePasse: "dev"
   - nomEtudiant: "Nguyen"
     prenomEtudiant: "Vincent"
     anneeBUT: 3
+    motDePasse: "snake"
   - nomEtudiant: "Leroy"
     prenomEtudiant: "Chloé"
     anneeBUT: 2
+    motDePasse: "abcd"
   - nomEtudiant: "Fournier"
     prenomEtudiant: "Lucas"
     anneeBUT: 2
+    motDePasse: "password"
   - nomEtudiant: "Moreau"
     prenomEtudiant: "Inès"
     anneeBUT: 3
+    motDePasse: "motdepasse"
   - nomEtudiant: "Bernard"
     prenomEtudiant: "Hugo"
     anneeBUT: 1
+    motDePasse: "lol"
 
 ENSEIGNANT:
   - idEnseignant: 1
     nomEnseignant: "Lefevre"
     prenomEnseignant: "Paul"
+    motDePasse: "1234"
   - idEnseignant: 2
-    nomEnseignant: "Rossi"
-    prenomEnseignant: "Claire"
+    nomEnseignant: "ens"
+    prenomEnseignant: "test"
+    motDePasse: "12"
   - idEnseignant: 3
     nomEnseignant: "Dubois"
     prenomEnseignant: "Marc"
+    motDePasse: "1234"
   - idEnseignant: 4
     nomEnseignant: "Petit"
     prenomEnseignant: "Sophie"
+    motDePasse: "1234"
 
 GROUPE:
   - nomGroupe: "Groupe A"
@@ -199,119 +210,125 @@ CRITERE:
     numEvaluation: 1
     nomCritere: "Code fonctionnel"
     numApprentissage: "AC1.01"
-    baremeCritere: 1
-    critereIndividuel: false
+    baremeCritere: 10.0
+    modeEvaluation: "mixte"
 
   - idCritere: 2
     numEvaluation: 1
     nomCritere: "Respect du framework"
     numApprentissage: "AC1.01"
-    baremeCritere: 2
-    critereIndividuel: false
+    baremeCritere: 12.0
+    modeEvaluation: "mixte"
 
   - idCritere: 3
     numEvaluation: 2
     nomCritere: "Clarté du sprint report"
     numApprentissage: "AC2.03"
-    baremeCritere: 3
-    critereIndividuel: true
+    baremeCritere: 15.0
+    modeEvaluation: "mixte"
+
 
   - idCritere: 4
     numEvaluation: 3
     nomCritere: "Application complète et documentée"
     numApprentissage: "AC1.01"
-    baremeCritere: 3.5
-    critereIndividuel: true
+    baremeCritere: 13.0
+    modeEvaluation: "mixte"
+
 
   - idCritere: 5
     numEvaluation: 3
     nomCritere: "Présentation claire"
     numApprentissage: "AC3.11"
-    baremeCritere: 10
-    critereIndividuel: false
+    baremeCritere: 5.0
+    modeEvaluation: "mixte"
 
   - idCritere: 6
     numEvaluation: 5
     nomCritere: "Protection contre les injections"
     numApprentissage: "AC4.05"
-    baremeCritere: 5.0
-    critereIndividuel: true
+    baremeCritere: 8.0
+    modeEvaluation: "mixte"
+
 
   - idCritere: 7
     numEvaluation: 6
     nomCritere: "Schéma relationnel clair"
     numApprentissage: "AC5.02"
-    baremeCritere: 4.0
-    critereIndividuel: false
+    baremeCritere: 10.0
+    modeEvaluation: "mixte"
+
 
   - idCritere: 8
     numEvaluation: 7
     nomCritere: "Déploiement automatisé"
     numApprentissage: "AC1.01"
-    baremeCritere: 6.0
-    critereIndividuel: false
+    baremeCritere: 12.0
+    modeEvaluation: "mixte"
+
 
   - idCritere: 9
     numEvaluation: 7
     nomCritere: "Documentation technique"
     numApprentissage: "AC3.11"
-    baremeCritere: 3.0
-    critereIndividuel: true
+    baremeCritere: 8.0
+    modeEvaluation: "mixte"
+
 
 BONUS:
   - idBonus: 1
     numEvaluation: 1
     descriptionBonus: "Design exceptionnel"
-    baremeBonus: 2
-    bonusIndividuel: false
+    baremeBonus: 2.0
+    modeEvaluation: "mixte"
   - idBonus: 2
     numEvaluation: 3
     descriptionBonus: "Livraison anticipée"
-    baremeBonus: 1
-    bonusIndividuel: true
+    baremeBonus: 1.0
+    modeEvaluation: "mixte"
   - idBonus: 3
     numEvaluation: 5
     descriptionBonus: "Tests de pénétration fournis"
-    baremeBonus: 3
-    bonusIndividuel: false
+    baremeBonus: 2.5
+    modeEvaluation: "mixte"
   - idBonus: 4
     numEvaluation: 7
     descriptionBonus: "Monitoring avec Grafana"
-    baremeBonus: 2.5
-    bonusIndividuel: true
+    baremeBonus: 2.0
+    modeEvaluation: "mixte"
 
 
 LIVRABLE:
   - idLivrable: 1
     numEvaluation: 1
     descriptionLivrable: "Code source sur GitHub"
-    baremeLivrable: 10
-    livrableIndividuel: false
+    baremeLivrable: 10.0
+    modeEvaluation: "mixte"
   - idLivrable: 2
     numEvaluation: 2
     descriptionLivrable: "Rapport PDF"
-    baremeLivrable: 10
-    livrableIndividuel: true
+    baremeLivrable: 10.0
+    modeEvaluation: "mixte"
   - idLivrable: 3
     numEvaluation: 3
     descriptionLivrable: "Appli + Présentation orale"
-    baremeLivrable: 20
-    livrableIndividuel: true
+    baremeLivrable: 20.0
+    modeEvaluation: "mixte"
   - idLivrable: 4
     numEvaluation: 5
     descriptionLivrable: "Rapport de sécurité + démo"
-    baremeLivrable: 15
-    livrableIndividuel: true
+    baremeLivrable: 15.0
+    modeEvaluation: "mixte"
   - idLivrable: 5
     numEvaluation: 6
     descriptionLivrable: "Fichier .sql + documentation"
-    baremeLivrable: 12
-    livrableIndividuel: true
+    baremeLivrable: 15.0
+    modeEvaluation: "mixte"
   - idLivrable: 6
     numEvaluation: 7
     descriptionLivrable: "Infrastructure as Code + démo vidéo"
-    baremeLivrable: 25
-    livrableIndividuel: false
+    baremeLivrable: 20.0
+    modeEvaluation: "mixte"
 
 
 POSSEDER:

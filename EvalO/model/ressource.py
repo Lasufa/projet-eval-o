@@ -1,8 +1,6 @@
 from ..app import db, session
 from sqlalchemy import and_
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 
 class Ressource(db.Model):
 
@@ -34,7 +32,7 @@ class Ressource(db.Model):
     def get_relation_posseder(self):
         return self.relation_posseder
 
-    def get_coef_ressource(self, num_competence: int) -> float:
+    def get_coef_ressource(self, num_competence: int) -> float|None:
         for possede_ressources in self.relation_posseder:
             if possede_ressources.get_num_competence()==num_competence:
                 return possede_ressources.get_coef_ressource()

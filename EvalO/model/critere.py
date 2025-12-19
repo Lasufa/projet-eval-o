@@ -1,10 +1,7 @@
-from ..app import db, session, cache
+from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
-from sqlalchemy.orm import Session
 from EvalO.model.apprentissage import Apprentissage
-from EvalO.model.competence import Competence
 
 class Critere(db.Model):
 
@@ -13,7 +10,7 @@ class Critere(db.Model):
     id_critere = db.Column(db.Integer, primary_key=True)
     nom_critere = db.Column(db.String(100))
     bareme_critere = db.Column(db.Double)
-    critere_individuel = db.Column(db.Boolean)
+    mode_evaluation = db.Column(db.Enum('critere_individuel', 'critere_groupe', 'mixte'))
     num_apprentissage = db.Column(db.String(10), ForeignKey('APPRENTISSAGE.num_apprentissage'))
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
 
@@ -22,11 +19,11 @@ class Critere(db.Model):
     relation_obtenir_critere = relationship("ObtenirCritere", back_populates="relation_critere", foreign_keys="[ObtenirCritere.id_critere]")
     relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_critere", foreign_keys="[ObtenirCritereGroupe.id_critere]")
 
-    def __init__(self, id_critere: int, nom_critere: str, bareme_critere: float, critere_individuel: bool, num_apprentissage: str, num_evaluation: int) -> None :
+    def __init__(self, id_critere: int, nom_critere: str, bareme_critere: float, mode_evaluation: str, num_apprentissage: str, num_evaluation: int) -> None :
         self.id_critere = id_critere
         self.nom_critere = nom_critere
         self.bareme_critere = bareme_critere
-        self.critere_individuel = critere_individuel
+        self.mode_evaluation = mode_evaluation
         self.num_apprentissage = num_apprentissage
         self.num_evaluation = num_evaluation
 
@@ -63,8 +60,8 @@ class Critere(db.Model):
     def get_bareme_critere(self):
         return self.bareme_critere
 
-    def critere_est_individuel(self):
-        return self.critere_individuel
+    def get_mode_evaluation(self):
+        return self.mode_evaluation
 
     def get_num_evaluation(self):
         return self.num_evaluation
@@ -95,12 +92,12 @@ class Critere(db.Model):
         """
         ids_bd = {id_ for (id_,) in db.session.query(cls.id_critere).order_by(cls.id_critere).all()}
         print(ids_bd)
-        if (cache.get('new_sae')):
-            eval = cache.get('new_sae')
-            for critere in eval.relation_critere:
+        if cache.get('new_sae'):
+            evaluation = cache.get('new_sae')
+            for critere in evaluation.get_relation_critere():
                 ids_bd.add(critere.id_critere)
         min_id_disponible = 1
-        for id_bd in ids_bd:
+        for _ in ids_bd:
             if min_id_disponible in ids_bd:
                 min_id_disponible += 1
             else:
