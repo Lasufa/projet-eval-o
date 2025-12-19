@@ -60,7 +60,7 @@ create or replace table CRITERE(
     nom_critere varchar(100) default '',
     num_apprentissage varchar(10),
     bareme_critere decimal(4, 2) default 0 check (bareme_critere between 0 and 20),
-    critere_individuel boolean default false,
+    mode_evaluation ENUM('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_critere, num_evaluation)
 );
 

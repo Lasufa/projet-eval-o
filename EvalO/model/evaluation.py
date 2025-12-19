@@ -17,7 +17,7 @@ class Evaluation(db.Model):
 
     num_evaluation = Column(Integer, primary_key=True, autoincrement=True)
     nom_evaluation = Column(String(50))
-    description_evaluation = Column(String(100))
+    description_evaluation = Column(String(1000))
     date_creation = Column(Date)
     coef_evaluation = Column(Float)
     git_demande = Column(Boolean)

@@ -12,7 +12,7 @@ def test_critere_init_and_repr(testapp):
         c = Critere(1, "Lisibilité", 10.0, False, "A1", 1)
         assert c.get_nom_critere() == "Lisibilité"
         assert c.get_bareme_critere() == 10.0
-        assert not c.critere_est_individuel()
+        assert not c.get_mode_evaluation()
         assert c.get_num_apprentissage() == "A1"
         assert c.get_num_evaluation() == 1
         assert repr(c).startswith("<Critere (")

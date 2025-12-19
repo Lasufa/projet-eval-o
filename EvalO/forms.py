@@ -73,9 +73,9 @@ class AjouterCritereForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.acs_associe.choices = Apprentissage.liste_acs()
         if engroupe:
-            self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
+            self.checkbox_en_groupe.choices = [('individuel'), ('groupe'), ('mixte')]
         else:
-            self.checkbox_en_groupe.choices = [('O','Individuel')]
+            self.checkbox_en_groupe.choices = [('individuel')]
 
 
     nom_critere = StringField('Nom du critère', validators=[DataRequired()])

@@ -528,21 +528,24 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
     if form_ajouter_critere.validate_on_submit():
-        if form_ajouter_critere.checkbox_en_groupe.data == 'O':
-            engroupe = True
-        else:
-            engroupe = False
+
+        engroupe = form_ajouter_critere.checkbox_en_groupe.data
+
         if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
+            
             flash("Le barème du critere doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
+        
         critere = Critere(id_critere=Critere.get_available_id() , num_evaluation=evaluation.get_num_evaluation(),
                           nom_critere=form_ajouter_critere.nom_critere.data,
                           bareme_critere=form_ajouter_critere.nbr_points_critere.data,
-                          critere_individuel=engroupe,
+                          mode_evaluation=engroupe,
                           num_apprentissage=form_ajouter_critere.acs_associe.data)
+        
         evaluation.get_relation_critere().append(critere)
-        cache.set(key_evaluation, evaluation, timeout=3000)
+        cache.set(key_evaluation, evaluation, timeout=3000)    
         flash(f"Critère {critere.get_nom_critere()} ajouté avec succès.", "success")
+
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 @app.route("/professeur/creer-sae/supprimer-cirtere/<int:promo_cible>/<string:key_evaluation>/<int:id_critere>/")

@@ -50,9 +50,9 @@ insert into GROUPE (id_groupe, nom_groupe, note_groupe, nb_etu_max_groupe, lien_
 -- --------------------
 -- CRITERE
 -- --------------------
-insert into CRITERE (id_critere, num_evaluation, nom_critere, num_apprentissage, bareme_critere, critere_individuel) values
-(1, 1, 'Respect consignes', 'A1', 5, true),
-(2, 1, 'Qualité code', 'A2', 5, true);
+insert into CRITERE (id_critere, num_evaluation, nom_critere, num_apprentissage, bareme_critere, mode_evaluation) values
+(1, 1, 'Respect consignes', 'A1', 5, 'mixte'),
+(2, 1, 'Qualité code', 'A2', 5, 'mixte');
 
 -- --------------------
 -- BONUS
