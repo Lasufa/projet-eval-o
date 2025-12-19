@@ -9,8 +9,9 @@ app=Flask(__name__)
 app.config.from_object('config')
 app.secret_key = "00000000000000000000000000000000"
 cache=Cache(app,config={'CACHE_TYPE':'simple'})
-#login_manager = LoginManager(app)
-#login_manager.login_view = "login"
+login_manager = LoginManager(app)
+login_manager.login_view = "login_etudiant"
+login_manager.login_message = None
 db = SQLAlchemy(app)
 session = db.session 
 Bootstrap(app)
