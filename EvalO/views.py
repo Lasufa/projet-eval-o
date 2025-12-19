@@ -305,11 +305,11 @@ def consulter_feedback(id_etudiant, num_evaluation):
         return render_template("consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="")
     return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
 
-@app.route("/etudiant/<int:id_etudiant>/bareme/<int:id_evaluation>/")
+@app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/bareme/<int:num_evaluation>/")
 @etudiant_required
-def bareme_evaluation(id_etudiant, id_evaluation):
+def bareme_evaluation(id_etudiant, num_evaluation, vue_associe):
 
-    evaluation = Evaluation.get_one(id_evaluation)
+    evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:
         flash("Évaluation introuvable", "error")
         return redirect(url_for("index"))
@@ -324,7 +324,7 @@ def bareme_evaluation(id_etudiant, id_evaluation):
         .join(Groupe)
         .filter(
             Appartenir.id_etudiant == id_etudiant,
-            Groupe.num_evaluation == id_evaluation
+            Groupe.num_evaluation == num_evaluation
         )
         .first()
     )
@@ -335,17 +335,21 @@ def bareme_evaluation(id_etudiant, id_evaluation):
     if groupe:
         for app in groupe.relation_appartenir:
             membres_groupe.append(app.get_relation_etudiant())
+    else:
+        membres_groupe = [etudiant]
 
     form = BaremeForm(evaluation)
 
     return render_template("bareme_evaluation.html",form=form, evaluation=evaluation,
                            etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
                            id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation(),
-                           vue_associe=vue_associe)
+                           vue_associe=vue_associe, ObtenirCritere=ObtenirCritere, ObtenirCritereGroupe=ObtenirCritereGroupe,
+                           ObtenirLivrable=ObtenirLivrable, ObtenirLivrableGroupe=ObtenirLivrableGroupe,
+                           ObtenirBonus=ObtenirBonus, ObtenirBonusGroupe=ObtenirBonusGroupe)
 
-@app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/bareme-apercu/<int:id_evaluation>/")
-def bareme_apercu(id_etudiant, id_evaluation, vue_associe):
-    evaluation = Evaluation.get_one(id_evaluation)
+@app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/bareme-apercu/<int:num_evaluation>/")
+def bareme_apercu(num_evaluation, id_etudiant, vue_associe):
+    evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:
         flash("Évaluation introuvable", "error")
         return redirect(url_for("index"))
@@ -360,7 +364,7 @@ def bareme_apercu(id_etudiant, id_evaluation, vue_associe):
         .join(Groupe)
         .filter(
             Appartenir.id_etudiant == id_etudiant,
-            Groupe.num_evaluation == id_evaluation
+            Groupe.num_evaluation == num_evaluation
         )
         .first()
     )
@@ -723,7 +727,7 @@ def inserer_sae(promo_cible, key_evaluation):
                     num_evaluation=critere.get_num_evaluation(),
                     nom_critere=critere.get_nom_critere(),
                     bareme_critere=critere.get_bareme_critere(),
-                    critere_individuel=critere.get_critere_individuel(),
+                    mode_evaluation=critere.get_mode_evaluation(),
                     num_apprentissage=critere.get_num_apprentissage()
                 )
                 db.session.add(new_critere)
@@ -740,7 +744,7 @@ def inserer_sae(promo_cible, key_evaluation):
                     num_evaluation=livrable.get_num_evaluation(),
                     description_livrable=livrable.get_description_livrable(),
                     bareme_livrable=livrable.get_bareme_livrable(),
-                    livrable_individuel=livrable.get_livrable_individuel()
+                    mode_evaluation=livrable.get_mode_evaluation()
                 )
                 db.session.add(new_livrable)
                 db.session.flush()
@@ -756,7 +760,7 @@ def inserer_sae(promo_cible, key_evaluation):
                     num_evaluation=bonus.get_num_evaluation(),
                     description_bonus=bonus.get_description_bonus(),
                     bareme_bonus=bonus.get_bareme_bonus(),
-                    bonus_individuel=bonus.get_bonus_individuel()
+                    mode_evaluation=bonus.get_mode_evaluation()
                 )
                 db.session.add(new_bonus)
                 db.session.flush()

@@ -33,6 +33,7 @@
                 {% for membre in membres_groupe %}
                 <th>{{ membre.get_prenom_etudiant() }} {{ membre.get_nom_etudiant() }}</th>
                 {% endfor %}
+                <th>action</th>
             </tr>
         </thead>
         <tbody>
@@ -44,21 +45,29 @@
             <tr>
                 <td>{{ comp }}</td>
                 <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
-                <td>{{ critere.get_nom_critere() }}</td>
+                <td>{{ critere.get_nom_critere() }} ( {{ critere.get_bareme_critere() }} pts ) </td>
 
                 <td class="text-center">
-                    {% if not critere.get_mode_evaluation() == 'individuel' %}
-                    {{ critere.get_bareme_critere() }}
+                    {% if not critere.get_mode_evaluation() == 'individuel' or critere.get_mode_evaluation() == 'mixte' %}
+                    {% if groupe and ObtenirCritereGroupe.get_one(groupe.get_id_groupe(), evaluation.get_num_evaluation(), critere.get_id_critere()) %}
+                    {{ ObtenirCritereGroupe.get_one(groupe.get_id_groupe(), evaluation.get_num_evaluation(), critere.get_id_critere()).get_note_critere_groupe() }}
+                    {% else %}~
+                    {% endif %}
                     {% else %}-{% endif %}
                 </td>
 
                 {% for membre in membres_groupe %}
                 <td class="text-center">
-                    {% if critere.get_mode_evaluation() == 'individuel' %}
-                    {{ critere.get_bareme_critere() }}
+                    {% if critere.get_mode_evaluation() == 'individuel' or critere.get_mode_evaluation() == 'mixte' %}
+                    {% if ObtenirCritere.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), critere.get_id_critere())%}
+                    {{ ObtenirCritere.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), critere.get_id_critere()).get_note_critere_etudiant() }}
+                    {% else %}~
+                    {% endif %}
                     {% else %}-{% endif %}
                 </td>
                 {% endfor %}
+
+                <td><a href="" class="btn btn-lavande">feedback</a></td>
             </tr>
             {% endfor %}
             {% endfor %}
@@ -66,70 +75,152 @@
 
             {# ───── LIVRABLES ───── #}
             {% if form.livrables %}
-            <tr class="table-warning">
-                <td colspan="2">Livrables</td>
+                {% if form.livrables_groupes() %}
+                {% for l in form.livrables_groupes() %}
+                <tr class="table-warning">
+                    <td colspan="2">Livrables</td>
+                   
+                    <div>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</div>
+
+                    <td class="text-center">
+                    {% if groupe and ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(),  l.get_id_livrable())%}
+                    {{ ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), l.get_id_livrable()).get_note_livrable_groupe() }}
+                    {% else %}~
+                    {% endif %}
+                    </td>
+                    {% for membre in membres_groupe %}
+                    <td class="text-center">
+                        -
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                {% endif %}
+
+                {% if form.livrables_individuels() %}
+                {% for l in form.livrables_individuels() %}
+                <tr class="table-warning">
+                    <td colspan="2">Livrables</td>
+                    <td>
+                    
+                    <div>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</div>
+                        
+                    </td>
+                    <td class="text-center">-</td>
+                    {% for membre in membres_groupe %}
+                    <td class="text-center">
+                        {% if ObtenirLivrable.get_one(membre.get_id_etudiant(),  l.get_id_livrable())%}
+                    {{ ObtenirLivrable.get_one(membre.get_id_etudiant(), l.get_id_livrable()).get_note_livrable_etudiant() }}
+                    {% else %}~
+                    {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                {% endif %}
+
+                {% if form.livrables_mixte() %}
+                 {% for l in form.livrables_mixte() %}
+                <tr class="table-warning">
+                    <td colspan="2">Livrables</td>
+                       
+                    <td>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</td>
+                        
+                    <td class="text-center">
+                        {% if groupe and ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), l.get_id_livrable())%}
+                    {{ ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), l.get_id_livrable()).get_note_livrable_groupe() }}
+                    {% else %}~
+                    {% endif %}
+                    </td>
+                    {% for membre in membres_groupe %}
+                    <td class="text-center">
+                    {% if ObtenirLivrable.get_one(membre.get_id_etudiant(), l.get_id_livrable()) %}
+                    {{ ObtenirLivrable.get_one(membre.get_id_etudiant(), l.get_id_livrable()).get_note_livrable_etudiant() }}
+                    {% else %}~
+                    {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                {% endif %}
+
+            {% endif %}
+            {# ───── BONUS ───── #}
+            {% if form.bonus %}
+            {% if form.bonus_groupes() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
                 <td>
-                    {% for l in form.livrables_groupes() %}
-                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
-                    {% endfor %}
-                    {% for l in form.livrables_individuels() %}
-                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
+                    {% for b in form.bonus_groupes() %}
+                    {{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }})
                     {% endfor %}
                 </td>
-                <td class="text-center">
-                    {{ form.total_groupe }}
-                </td>
+
+                <td class="text-center">???</td>
+
                 {% for membre in membres_groupe %}
-                <td class="text-center">{{ form.total_individuel }}</td>
+                <td class="text-center">-</td>
                 {% endfor %}
             </tr>
             {% endif %}
-
-            {# ───── BONUS ───── #}
-            {% for bonus in form.bonus_groupes() %}
+            {% if form.bonus_individuels() %}
             <tr class="table-success">
                 <td colspan="2">Bonus</td>
-                <td>{{ bonus.get_description_bonus() }}</td>
-                <td class="text-center">{{ bonus.get_bareme_bonus() }}</td>
-                {% for _ in membres_groupe %}<td class="text-center">-</td>{% endfor %}
-            </tr>
-            {% endfor %}
 
-            {% for bonus in form.bonus_individuels() %}
-            <tr class="table-success">
-                <td colspan="2">Bonus</td>
-                <td>{{ bonus.get_description_bonus() }}</td>
-                <td>-</td>
-                {% for _ in membres_groupe %}
-                <td class="text-center">{{ bonus.get_bareme_bonus() }}</td>
+                {% for b in form.bonus_individuels() %}
+                <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }}) </td>
                 {% endfor %}
+                
+                <td class="text-center">-</td>
+
+                {% for membre in membres_groupe %}
+                <td class="text-center"></td>
+                {% endfor %}
+
             </tr>
-            {% endfor %}
+            {% endif %}
+            {% if form.bonus_mixte() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
+
+                {% for b in form.bonus_mixte() %}
+                <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }}) </td>
+                {% endfor %}
+                
+                <td class="text-center">???</td>
+
+                {% for membre in membres_groupe %}
+                <td class="text-center"> ??? </td>
+                {% endfor %}
+
+            </tr>
+            {% endif %}
+            {% endif %}
 
             {# ───── AUTO-ÉVALUATION ───── #}
             <tr class="table-info">
                 <td colspan="3">Auto-évaluation</td>
-                <td class="text-center">-</td>
+                <td class="text-center">???</td>
                 {% for membre in membres_groupe %}
-                <td class="text-center">{{ form.note_auto_eval(membre.get_id_etudiant()) or "-" }}</td>
+                <td class="text-center">???</td>
                 {% endfor %}
             </tr>
 
             {# ───── TOTAUX ───── #}
             <tr class="table-secondary fw-bold">
                 <td colspan="3">Barème maximal</td>
-                <td class="text-center">{{ form.total_groupe }}</td>
+                <td class="text-center">???</td>
                 {% for _ in membres_groupe %}
-                <td class="text-center">{{ form.total_individuel }}</td>
+                <td class="text-center">???</td>
                 {% endfor %}
             </tr>
 
             <tr class="table-success fw-bold">
                 <td colspan="3">Note finale</td>
-                <td class="text-center">{{ form.note_groupe(groupe) or "-" }}</td>
+                <td class="text-center">???</td>
                 {% for membre in membres_groupe %}
                 <td class="text-center">
-                    {{ form.note_finale_etudiant(membre.get_id_etudiant()) or "-" }}
+                    ???
                 </td>
                 {% endfor %}
             </tr>

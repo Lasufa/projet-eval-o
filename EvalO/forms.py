@@ -178,8 +178,8 @@ class BaremeForm(FlaskForm):
 
         self.criteres_par_competence = self._organiser_criteres()
 
-        self.total_groupe = self._total(False)
-        self.total_individuel = self._total(True)
+        self.total_groupe = self._total('groupe')
+        self.total_individuel = self._total('individuel')
 
     def _organiser_criteres(self):
         organisation = {}
@@ -210,30 +210,36 @@ class BaremeForm(FlaskForm):
         total = 0
 
         for c in self.criteres:
-            if c.critere_est_individuel() == individuel:
+            if c.get_mode_evaluation() == individuel:
                 total += c.get_bareme_critere()
 
         for l in self.livrables:
-            if l.est_individuel() == individuel:
+            if l.get_mode_evaluation() == individuel:
                 total += l.get_bareme_livrable()
 
         for b in self.bonus:
-            if b.est_individuel() == individuel:
+            if b.get_mode_evaluation() == individuel:
                 total += b.get_bareme_bonus()
 
         return total
 
     def livrables_groupes(self):
-        return [l for l in self.livrables if not l.est_individuel()]
+        return [l for l in self.livrables if l.get_mode_evaluation() == 'groupe']
+    
+    def livrables_mixte(self):
+        return [l for l in self.livrables if l.get_mode_evaluation() == 'mixte']
 
     def livrables_individuels(self):
-        return [l for l in self.livrables if l.est_individuel()]
+        return [l for l in self.livrables if l.get_mode_evaluation() == 'individuel']
+    
+    def bonus_mixte(self):
+        return [b for b in self.bonus if b.get_mode_evaluation() == 'mixte']
 
     def bonus_groupes(self):
-        return [b for b in self.bonus if not b.est_individuel()]
+        return [b for b in self.bonus if  b.get_mode_evaluation() == 'groupe']
 
     def bonus_individuels(self):
-        return [b for b in self.bonus if b.est_individuel()]
+        return [b for b in self.bonus if b.get_mode_evaluation() == 'individuel']
 
     def note_finale_etudiant(self, id_etudiant):
         rec = Recevoir.get_one(id_etudiant, self.evaluation.get_num_evaluation())

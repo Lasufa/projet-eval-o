@@ -36,13 +36,13 @@
                 <td>{{ critere.get_nom_critere() }}</td>
 
                 <td class="text-center">
-                    {% if not critere.critere_est_individuel() %}
+                    {% if not critere.get_mode_evaluation() == 'individuel' %}
                     {{ critere.get_bareme_critere() }}
                     {% else %}-{% endif %}
                 </td>
 
                 <td class="text-center">
-                    {% if critere.critere_est_individuel() %}
+                    {% if critere.get_mode_evaluation() == 'individuel' %}
                     {{ critere.get_bareme_critere() }}
                     {% else %}-{% endif %}
                 </td>
