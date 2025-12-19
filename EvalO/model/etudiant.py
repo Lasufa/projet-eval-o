@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .. import Evaluation
+#from .. import Evaluation
 from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy import or_

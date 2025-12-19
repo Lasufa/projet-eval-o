@@ -139,38 +139,49 @@ ETUDIANT:
   - nomEtudiant: "Durand"
     prenomEtudiant: "Alice"
     anneeBUT: 1
+    motDePasse: "1234"
   - nomEtudiant: "Martin"
     prenomEtudiant: "Bob"
     anneeBUT: 1
+    motDePasse: "dev"
   - nomEtudiant: "Nguyen"
     prenomEtudiant: "Vincent"
     anneeBUT: 3
+    motDePasse: "snake"
   - nomEtudiant: "Leroy"
     prenomEtudiant: "Chloé"
     anneeBUT: 2
+    motDePasse: "abcd"
   - nomEtudiant: "Fournier"
     prenomEtudiant: "Lucas"
     anneeBUT: 2
+    motDePasse: "password"
   - nomEtudiant: "Moreau"
     prenomEtudiant: "Inès"
     anneeBUT: 3
+    motDePasse: "motdepasse"
   - nomEtudiant: "Bernard"
     prenomEtudiant: "Hugo"
     anneeBUT: 1
+    motDePasse: "lol"
 
 ENSEIGNANT:
   - idEnseignant: 1
     nomEnseignant: "Lefevre"
     prenomEnseignant: "Paul"
+    motDePasse: "1234"
   - idEnseignant: 2
     nomEnseignant: "Rossi"
     prenomEnseignant: "Claire"
+    motDePasse: "1234"
   - idEnseignant: 3
     nomEnseignant: "Dubois"
     prenomEnseignant: "Marc"
+    motDePasse: "1234"
   - idEnseignant: 4
     nomEnseignant: "Petit"
     prenomEnseignant: "Sophie"
+    motDePasse: "1234"
 
 GROUPE:
   - nomGroupe: "Groupe A"
