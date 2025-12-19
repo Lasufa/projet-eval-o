@@ -16,7 +16,7 @@ def main_page():
     Returns:
         redirect: redirection vers la page du professeur
     """
-    return redirect(url_for("main_professeur", id_etudiant=1))
+    return redirect(url_for("dernieres_notes", id_etudiant=1))
 
 @app.route("/index/")
 def hello_world():
@@ -247,6 +247,16 @@ def notes_par_sae(id_etudiant):
     les_sae = Ressource.all()
     etudiant = Etudiant.get_one(id_etudiant)
     return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, title="Notes par SAE", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/<int:num_evaluation>/feedback")
+def consulter_feedback(id_etudiant, num_evaluation):
+    etudiant=Etudiant.get_one(id_etudiant)
+    evaluation=Evaluation.get_one(num_evaluation)
+    recevoir=Recevoir.get_one(id_etudiant, num_evaluation)
+    if recevoir is not None:
+        feedback=recevoir.get_feedback()
+        return render_template("consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(), title="Feedback", subtitle="")
+    return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/bareme/<int:id_evaluation>/")
 def bareme_evaluation(id_etudiant, id_evaluation):
