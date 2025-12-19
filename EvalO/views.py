@@ -289,22 +289,25 @@ def notes_par_ressource(id_etudiant):
     return render_template("notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par ressources", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
+@etudiant_required
 def notes_par_sae(id_etudiant):
     les_sae = Ressource.all()
     etudiant = Etudiant.get_one(id_etudiant)
-    return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, title="Notes par SAE", subtitle="")
+    return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/<int:num_evaluation>/feedback")
+@etudiant_required
 def consulter_feedback(id_etudiant, num_evaluation):
     etudiant=Etudiant.get_one(id_etudiant)
     evaluation=Evaluation.get_one(num_evaluation)
     recevoir=Recevoir.get_one(id_etudiant, num_evaluation)
     if recevoir is not None:
         feedback=recevoir.get_feedback()
-        return render_template("consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(), title="Feedback", subtitle="")
+        return render_template("consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="")
     return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/bareme/<int:id_evaluation>/")
+@etudiant_required
 def bareme_evaluation(id_etudiant, id_evaluation):
 
     evaluation = Evaluation.get_one(id_evaluation)
@@ -338,7 +341,7 @@ def bareme_evaluation(id_etudiant, id_evaluation):
 
     return render_template("bareme_evaluation.html",form=form, evaluation=evaluation,
                            etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
-                           id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation())
+                           id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation(), est_etudiant=isinstance(current_user, Etudiant))
 
 @app.route("/professeur/update-evaluation/<int:id_evaluation>/promo/<int:promo_cible>/")
 @enseignant_required
@@ -927,10 +930,3 @@ def rechercher_evaluation(promo_cible):
 def creer_evaluation():
     prof = Enseignant.get_one(1)
     return render_template("creer_evaluation.html", professeur=prof, est_enseignant=isinstance(current_user, Enseignant), title="Gérer les Evaluations", subtitle="Créer une évaluation")
-
-@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
-@etudiant_required
-def notes_par_sae(id_etudiant):
-    les_sae = Ressource.all()
-    etudiant = Etudiant.get_one(id_etudiant)
-    return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
