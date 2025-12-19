@@ -30,13 +30,16 @@ insert into EVALUATION (num_evaluation, nom_evaluation, description_evaluation, 
 -- --------------------
 insert into ETUDIANT (id_etudiant, nom_etudiant, prenom_etudiant, annee_but, mot_de_passe) values
 (1, 'Dupont', 'Alice', 1, SHA2('password1',256)),
-(2, 'Martin', 'Bob', 1, SHA2('password2',256));
+(2, 'Martin', 'Bob', 1, SHA2('password2',256)),
+(3, 'etu', 'a', 1, SHA2('12',256));
+
 
 -- --------------------
 -- ENSEIGNANT
 -- --------------------
 insert into ENSEIGNANT (id_enseignant, nom_enseignant, prenom_enseignant, mot_de_passe) values
-(1, 'Durand', 'Claire', SHA2('password1',256));
+(1, 'Durand', 'Claire', SHA2('password1',256)),
+(2, 'ens', 'a', SHA2('12',256));
 
 -- --------------------
 -- GROUPE
