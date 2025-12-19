@@ -157,6 +157,9 @@ class Evaluation(db.Model):
     def set_description(self, description):
         self.description_evaluation = description
 
+    def set_git_demande(self, git_demande: bool):
+        self.git_demande = git_demande
+
     def get_relation_critere(self):
         return self.relation_critere
 

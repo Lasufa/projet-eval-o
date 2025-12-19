@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, FloatField, TextAreaField, SelectField, HiddenField, PasswordField
+from wtforms import StringField, FloatField, TextAreaField, SelectField, HiddenField, PasswordField, RadioField
 from wtforms.validators import DataRequired
 from EvalO.model import Ressource, Apprentissage, Competence, Etudiant, Groupe, Enseignant, ObtenirTotal, Recevoir
 from hashlib import sha256
@@ -50,8 +50,7 @@ class CreerSaeForm(FlaskForm):
     nom_sae = StringField('Nom de la SAE', validators=[DataRequired()])
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
     coef_sae = FloatField('Coefficient de la SAE', validators=[DataRequired()])
-
-    # checkbox_demander_git = BooleanField('Demander un dépôt Git')
+    checkbox_demander_git = RadioField('Demander un dépôt Git ?', choices=[('O','Oui'), ('N','Non')], default='N', validators=[DataRequired()])
 
     # nombre_max_eleves_par_groupe = IntegerField('Nombre maximum d\'élèves par groupe :')
 

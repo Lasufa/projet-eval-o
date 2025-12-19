@@ -458,10 +458,12 @@ def creer_sae_menu(promo_cible, key_evaluation):
         evaluation = cache.get(key_evaluation)
     print(evaluation)
     is_new = Evaluation.sae_is_new()
+    checkbox_git_demande = 'O' if evaluation.get_git_demande() else 'N'
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
                                   coef_sae=evaluation.get_coef(),
                                   combo_box_ressource=evaluation.get_ressource(),
-                                  description=evaluation.get_description())
+                                  description=evaluation.get_description()
+                                  , checkbox_demander_git=checkbox_git_demande)
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
     form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
@@ -503,10 +505,12 @@ def put_in_cache_sae(promo_cible, num_evaluation):
 @enseignant_required
 def modif_info_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
+    checkbox_git_demande = 'O' if evaluation.get_git_demande() else 'N'
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
                                 coef_sae=evaluation.get_coef(),
                                 combo_box_ressource=evaluation.get_ressource(),
-                                description=evaluation.get_description())
+                                description=evaluation.get_description(),
+                                checkbox_demander_git=checkbox_git_demande)
     if form_creer_sae.validate_on_submit():
         all_eval_name = session.query(Evaluation.nom_evaluation).all()
         if evaluation.get_nom_evaluation() in all_eval_name:
@@ -516,6 +520,7 @@ def modif_info_sae(promo_cible, key_evaluation):
         evaluation.set_coef(form_creer_sae.coef_sae.data)
         evaluation.set_id_ressource(form_creer_sae.combo_box_ressource.data)
         evaluation.set_description(form_creer_sae.description.data)
+        evaluation.set_git_demande(True if form_creer_sae.checkbox_demander_git.data == 'O' else False)
 
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash("Informations mises à jour avec succès.", "success")
