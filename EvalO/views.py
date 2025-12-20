@@ -496,7 +496,8 @@ def creer_sae_menu(promo_cible, key_evaluation):
     if key_evaluation is None:
         evaluation = Evaluation(nom_evaluation="", description_evaluation="",
                                 date_creation=datetime.now().date(),
-                                coef_evaluation=1, git_demande=False, id_ressource=0)
+                                coef_evaluation=1, git_demande=False, id_ressource=0,
+                                git_demande=False)
         key_evaluation = 'new_sae'
         cache.set(key_evaluation, evaluation, timeout=3000)
     else:
