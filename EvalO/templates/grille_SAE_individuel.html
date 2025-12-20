@@ -48,7 +48,7 @@
                     
                 </td>
 
-                <td><a href="" class="btn btn-lavande">feedback</a></td>
+                <td class="table-light"><a href="" class="btn btn-lavande">faire un feedback</a></td>
             </tr>
             {% endfor %}
             {% endfor %}
@@ -107,6 +107,10 @@
     <p><strong>Mode de notation :</strong>
         {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
     </p>
+
+    <a href="" class="btn btn-success">Sauvgarder les modifications</a>
+
+    <a href="" class="btn btn-lavande">Appliquer la formule equitable</a>
 
     <a href="{{url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=evaluation.get_num_evaluation())}}" class="btn btn-primary">Retour</a>
 </div>
