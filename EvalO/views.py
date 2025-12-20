@@ -891,13 +891,34 @@ def noter_etudiant(id_evaluation):
     return render_template("noter_etudiants.html", form=form_noter_etudiant, etudiants_note=all_recevoir, evaluation=evaluation,est_enseignant=isinstance(current_user, Enseignant),  title="Noter les étudiants", subtitle="")
 
 
+
+@app.route("/professeur/noter-sae-individuel/<int:id_evaluation>/", methods=("POST","GET"))
+@enseignant_required
+def noter_grille_SAE_individuel(id_evaluation):
+    evaluation = Evaluation.get_one(id_evaluation)
+    all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
+    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
+    form_noter_etudiant = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
+    if form_noter_etudiant.validate_on_submit():
+        print("hello?")
+        etudiant = Etudiant.get_one(form_noter_etudiant.combo_box_etudiant.data)
+
+        membres_groupe = [etudiant]
+
+        form = BaremeForm(evaluation=evaluation)
+
+        return render_template("grille_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les étudiants", subtitle="",
+                               membres_groupe=membres_groupe, form=form, evaluation=evaluation, etudiant=etudiant, id_etudiant=etudiant.get_id_etudiant())
+    return redirect(url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=id_evaluation))
+
 @app.route("/professeur/noter-etudiant/menu/<int:id_evaluation>/")
 def noter_etudiant_menu_SAE_individuel(id_evaluation):
     evaluation = Evaluation.get_one(id_evaluation)
     all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
-    form = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
-    return render_template("noter_etudiant_menu_sae_individuel.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les étudiants", subtitle="")
+    form_noter_etudiant = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
+    return render_template("noter_etudiant_menu_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), 
+                           title="Noter les étudiants", subtitle="", form=form_noter_etudiant, evaluation=evaluation)
 
 @app.route("/professeur/noter-etudiant/sae-individuel/<int:id_evaluation>/")
 @enseignant_required

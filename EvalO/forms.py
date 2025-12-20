@@ -167,6 +167,7 @@ class LoginEtudiantForm(FlaskForm):
         if passwd == un_etudiant.mot_de_passe:
             return un_etudiant
         return None
+    
 class BaremeForm(FlaskForm):
     """
     Formulaire READ-ONLY :

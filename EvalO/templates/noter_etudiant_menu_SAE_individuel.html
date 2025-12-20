@@ -9,7 +9,7 @@
 <div class="container-etudiant">
     <div>
         <div>
-            <form method="post" action="{{url_for('insert_note', id_evaluation=evaluation.get_num_evaluation())}}" class="container-form">
+            <form method="post" action="{{url_for('noter_grille_SAE_individuel', id_evaluation=evaluation.get_num_evaluation())}}" class="container-form">
                     {{form.hidden_tag()}}
                 <div>
                     {{ form.combo_box_etudiant.label }}
