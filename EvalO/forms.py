@@ -80,43 +80,42 @@ class AjouterCritereForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.acs_associe.choices = Apprentissage.liste_acs()
         if engroupe:
-            self.checkbox_en_groupe.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
+            self.mode_eval.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
         else:
-            self.checkbox_en_groupe.choices = [('individuel')]
+            self.mode_eval.choices = [('individuel')]
 
 
     nom_critere = StringField('Nom du critère', validators=[DataRequired()])
     nbr_points_critere = FloatField('Nombre de points du critère', validators=[DataRequired()])
     acs_associe = SelectField('ACS associé' ,validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
+    mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 class AjouterLivrableForm(FlaskForm):
 
     def __init__(self, engroupe=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if engroupe:
-            self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
+            self.mode_eval.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
         else:
-            self.checkbox_en_groupe.choices = [('O','Individuel')]
-    
+            self.mode_eval.choices = [('individuel')]
 
     nom_livrable = StringField('Nom du livrable', validators=[DataRequired()])
     nbr_points_livrable = FloatField('Nombre de points du livrable', validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
+    mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 class AjouterBonusForm(FlaskForm):
 
     def __init__(self, engroupe=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if engroupe:
-            self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
+            self.mode_eval.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
         else:
-            self.checkbox_en_groupe.choices = [('O','Individuel')]
+            self.mode_eval.choices = [('individuel')]
 
 
     nom_bonus = StringField('Nom du bonus', validators=[DataRequired()])
     nbr_points_bonus = FloatField('Nombre de points du bonus', validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
+    mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 
 class RejoindreUnGroupeForm(FlaskForm):

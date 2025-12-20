@@ -496,8 +496,7 @@ def creer_sae_menu(promo_cible, key_evaluation):
     if key_evaluation is None:
         evaluation = Evaluation(nom_evaluation="", description_evaluation="",
                                 date_creation=datetime.now().date(),
-                                coef_evaluation=1, git_demande=False, id_ressource=0,
-                                git_demande=False)
+                                coef_evaluation=1, git_demande=False, id_ressource=0)
         key_evaluation = 'new_sae'
         cache.set(key_evaluation, evaluation, timeout=3000)
     else:
@@ -580,9 +579,9 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
     form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
     if form_ajouter_critere.validate_on_submit():
 
-        engroupe = form_ajouter_critere.checkbox_en_groupe.data
+        engroupe = form_ajouter_critere.mode_eval.data
 
-        print(form_ajouter_critere.checkbox_en_groupe.data)
+        print(form_ajouter_critere.mode_eval.data)
 
         if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
             
@@ -623,7 +622,7 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
     if form_ajouter_livrable.validate_on_submit():
-        engroupe = form_ajouter_livrable.checkbox_en_groupe.data
+        engroupe = form_ajouter_livrable.mode_eval.data
         if form_ajouter_livrable.nbr_points_livrable.data <= 0 or form_ajouter_livrable.nbr_points_livrable.data >= 1000:
             flash("Le barème du livrable doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
@@ -659,7 +658,7 @@ def ajouter_bonus_sae(promo_cible, key_evaluation):
     engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
     if form_ajouter_bonus.validate_on_submit():
-        engroupe = form_ajouter_bonus.checkbox_en_groupe.data
+        engroupe = form_ajouter_bonus.mode_eval.data
         if form_ajouter_bonus.nbr_points_bonus.data <= 0 or form_ajouter_bonus.nbr_points_bonus.data >= 1000:
             flash("Le barème du bonus doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
