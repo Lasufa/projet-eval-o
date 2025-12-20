@@ -148,52 +148,75 @@
             {# ───── BONUS ───── #}
             {% if form.bonus %}
             {% if form.bonus_groupes() %}
+            {% for b in form.bonus_groupes() %}
             <tr class="table-success">
                 <td colspan="2">Bonus</td>
-                <td>
-                    {% for b in form.bonus_groupes() %}
-                    {{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }})
-                    {% endfor %}
+                <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }})</td>
+
+                <td class="text-center">
+                    {% if groupe and ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus())%}
+                    {{ ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus()).get_note_bonus_groupe() }}
+                    {% else %}~
+                    {% endif %}
                 </td>
 
-                <td class="text-center">???</td>
-
                 {% for membre in membres_groupe %}
                 <td class="text-center">-</td>
                 {% endfor %}
             </tr>
+            {% endfor %}
             {% endif %}
             {% if form.bonus_individuels() %}
+            {% for b in form.bonus_individuels() %}
             <tr class="table-success">
                 <td colspan="2">Bonus</td>
-
-                {% for b in form.bonus_individuels() %}
+                
                 <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }}) </td>
-                {% endfor %}
                 
                 <td class="text-center">-</td>
 
                 {% for membre in membres_groupe %}
-                <td class="text-center"></td>
+                <td class="text-center">
+
+                    {% if ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()) %}
+                    {{ ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()).get_note_bonus_etudiant() }}
+                    {% else %}~
+                    {% endif %}
+                </td>
                 {% endfor %}
 
             </tr>
+            {% endfor %}
             {% endif %}
             {% if form.bonus_mixte() %}
+             {% for b in form.bonus_mixte() %}
             <tr class="table-success">
                 <td colspan="2">Bonus</td>
 
-                {% for b in form.bonus_mixte() %}
-                <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }}) </td>
-                {% endfor %}
+               <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }}) </td>
+
                 
-                <td class="text-center">???</td>
+                <td class="text-center">
+                    {% if groupe and ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus())%}
+                    {{ ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus()).get_note_bonus_groupe() }}
+                    {% else %}~
+                    {% endif %}
+
+
+                </td>
 
                 {% for membre in membres_groupe %}
-                <td class="text-center"> ??? </td>
+                <td class="text-center">
+                    {% if ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()) %}
+                    {{ ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()).get_note_bonus_etudiant() }}
+                    {% else %}~
+                    {% endif %}
+
+                </td>
                 {% endfor %}
 
             </tr>
+             {% endfor %}
             {% endif %}
             {% endif %}
 
