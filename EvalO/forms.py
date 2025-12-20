@@ -31,7 +31,7 @@ class CreerEvaluationForm(FlaskForm):
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
     coef_evaluation = FloatField('Coefficient de l\'évaluation', validators=[DataRequired()])
 
-
+# ! refactor this form to avoid code duplication (merci a copilot pour ce commentaire)
 class NoterEtudiantForm(FlaskForm):
     def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -40,6 +40,14 @@ class NoterEtudiantForm(FlaskForm):
     combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
     note = FloatField('Note', validators=[DataRequired()])
     
+
+class ChoisirEtudiantForm(FlaskForm):
+    def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_etudiant.choices = Etudiant.liste_etudiant(promo_cible, etudiants_a_retirer)
+
+    combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
+
 
 class CreerSaeForm(FlaskForm):
 
@@ -72,7 +80,7 @@ class AjouterCritereForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.acs_associe.choices = Apprentissage.liste_acs()
         if engroupe:
-            self.checkbox_en_groupe.choices = [('individuel'), ('groupe'), ('mixte')]
+            self.checkbox_en_groupe.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
         else:
             self.checkbox_en_groupe.choices = [('individuel')]
 

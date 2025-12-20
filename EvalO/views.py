@@ -581,6 +581,8 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
 
         engroupe = form_ajouter_critere.checkbox_en_groupe.data
 
+        print(form_ajouter_critere.checkbox_en_groupe.data)
+
         if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
             
             flash("Le barème du critere doit être supérieur à 0 et inferieur à 1000.", "danger")
@@ -887,6 +889,22 @@ def noter_etudiant(id_evaluation):
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
     form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
     return render_template("noter_etudiants.html", form=form_noter_etudiant, etudiants_note=all_recevoir, evaluation=evaluation,est_enseignant=isinstance(current_user, Enseignant),  title="Noter les étudiants", subtitle="")
+
+
+@app.route("/professeur/noter-etudiant/menu/<int:id_evaluation>/")
+def noter_etudiant_menu_SAE_individuel(id_evaluation):
+    evaluation = Evaluation.get_one(id_evaluation)
+    all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
+    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
+    form = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
+    return render_template("noter_etudiant_menu_sae_individuel.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les étudiants", subtitle="")
+
+@app.route("/professeur/noter-etudiant/sae-individuel/<int:id_evaluation>/")
+@enseignant_required
+def noter_etudiant_SAE_individuel(id_evaluation):
+    pass  
+
+
 
 @app.route("/noter-etudiant/ajouter/<int:id_evaluation>/", methods=("POST",))
 @enseignant_required
