@@ -10,7 +10,8 @@ from EvalO.model.etudiant import Etudiant
 from EvalO.model.evaluation import Evaluation
 
 class GrilleNote(Grille):
-    grille_notes: dict[int, dict[str, dict[Critere, NoteCritere]]] = {}
+    # attention j'ai changé la clé de compétence est maintenant le nom de la compétence (pour collé au truc de sileye)
+    grille_notes: dict[str, dict[str, dict[Critere, NoteCritere]]] = {}
 
     def get_grille_notes(self):
         return self.grille_notes
@@ -60,7 +61,7 @@ class GrilleNoteEtudiantIndividuel(GrilleNote):
     def __init__(self, id_etudiant: int, num_evaluation: int):
         super().__init__()
         evaluations = Evaluation.get_one(num_evaluation=num_evaluation)
-        for critere in evaluations.get_criteres():
+        for critere in evaluations.get_relation_critere():
             self.put_in_grille_notes_etudiant(id_etudiant, critere)
 
 
