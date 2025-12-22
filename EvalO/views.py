@@ -1,7 +1,8 @@
 from .app import app, session, db, cache
 from EvalO.model import *
 
-from flask import render_template, request, redirect, url_for, flash, session as flask_session, get_flashed_messages
+from flask import render_template, request, redirect, url_for, flash, session as flask_session, get_flashed_messages, jsonify
+    
 from flask_login import login_required, login_user ,logout_user, current_user
 from sqlalchemy.orm import joinedload
 from .forms import *
@@ -889,33 +890,161 @@ def noter_etudiant(id_evaluation):
 
 
 
-@app.route("/professeur/noter-sae-individuel/<int:id_evaluation>/", methods=("POST","GET"))
+@app.route('/update_grille', methods=['POST'])
+def update_grille():
+    data = request.get_json()  # get the JSON sent from JS
+    if not data:
+        flash("Aucune donnée reçue.", "danger")
+        return jsonify({'success': False, 'error': str(e)})
+
+    grille = data.get('grille', {})
+    total_par_etudiant = data.get('total_par_etudiant', {})
+    num_evaluation = data.get('num_evaluation', None)
+
+    if num_evaluation is None:
+        flash("Aucun ID d'évaluation fourni.", "danger")
+        return jsonify({'success': False, 'error': str(e)})
+
+    # --- Example: print to verify ---
+    print('Grille:', grille)
+    print('Total par étudiant:', total_par_etudiant)
+
+    try:
+
+        for critere in grille['criteres']:
+            if critere.get('id_etu', None) is not None:
+                print(critere)
+                id_etu = critere['id_etu']
+                id_critere = critere['id_critere']
+                note = critere['note']
+                obtenir_critere = ObtenirCritere.get_one(id_etu, num_evaluation, id_critere)
+                print(obtenir_critere)
+                if obtenir_critere:
+                    obtenir_critere.set_note_critere(note)
+                    db.session.commit()
+                else:
+                    new_obtenir_critere = ObtenirCritere(id_etudiant=id_etu,
+                                                    id_critere=id_critere,
+                                                    num_evaluation=num_evaluation,
+                                                    note_critere_etudiant=note)
+                    db.session.add(new_obtenir_critere)
+                    db.session.commit()
+            else:
+                # TODO: Handle group evaluations
+                pass
+
+
+        for livrable in grille['livrables']:
+            if critere.get('id_etu', None) is not None:
+                id_etu = livrable['id_etu']
+                id_livrable = livrable['id_livrable']
+                note = livrable['note']
+                obtenir_livrable = ObtenirLivrable.get_one(id_etu, id_livrable)
+                if obtenir_livrable:
+                    obtenir_livrable.set_note_livrable(note)
+                    db.session.commit()
+                else:
+                    new_obtenir_livrable = ObtenirLivrable(id_etudiant=id_etu,
+                                                    id_livrable=id_livrable,
+                                                    note_livrable_etudiant=note)
+                    db.session.add(new_obtenir_livrable)
+                    db.session.commit()
+            else:
+                # TODO: Handle group evaluations
+                pass
+
+
+        for bonus in grille['bonus']:
+            if bonus.get('id_etu', None) is not None:
+                id_etu = bonus['id_etu']
+                id_bonus = bonus['id_bonus']
+                note = bonus['note']
+                obtenir_bonus = ObtenirBonus.get_one(id_etu, id_bonus)
+                if obtenir_bonus:
+                    obtenir_bonus.set_note_bonus(note)
+                    db.session.commit()
+                else:
+                    obtenir_bonus = ObtenirBonus(id_etudiant=id_etu,
+                                                    id_bonus=id_bonus,
+                                                    note_bonus_etudiant=note)
+                    db.session.add(obtenir_bonus)
+                    db.session.commit()
+            else:
+                # TODO: Handle group evaluations
+                pass
+
+        # TODO prendre en compte les points git
+
+
+        for id_etu, note_final in total_par_etudiant.items():
+            recevoir = Recevoir.get_one(id_etu, num_evaluation)
+            if recevoir:
+                recevoir.set_note_finale(note_final)
+                db.session.commit()
+            else:
+                recevoir = Recevoir(id_etudiant=id_etu,
+                                    num_evaluation=num_evaluation,
+                                    note_finale=note_final)
+                db.session.add(recevoir)
+                db.session.commit()
+
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la mise à jour de la grille : " + str(e), "danger")
+        return jsonify({'success': False, 'error': str(e)})
+    
+    return jsonify({'success': True})
+
+
+
+@app.route("/professeur/noter-sae-individuel/<int:id_evaluation>/", defaults={'id_etudiant':None}, methods=("POST","GET"))
+@app.route("/professeur/noter-sae-individuel/<int:id_evaluation>/etudiant/<int:id_etudiant>", methods=("POST","GET"))
 @enseignant_required
-def noter_grille_SAE_individuel(id_evaluation):
+def noter_grille_SAE_individuel(id_evaluation, id_etudiant):
     evaluation = Evaluation.get_one(id_evaluation)
-    all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
-    etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
-    form_noter_etudiant = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
-    if form_noter_etudiant.validate_on_submit():
-        print("hello?")
-        etudiant = Etudiant.get_one(form_noter_etudiant.combo_box_etudiant.data)
+
+    from EvalO.model.grille_note import GrilleNoteEtudiantIndividuel
+
+    note_critere = GrilleNoteEtudiantIndividuel(id_etudiant, id_evaluation)
+
+    if id_etudiant is not None:
+        etudiant = Etudiant.get_one(id_etudiant)
 
         membres_groupe = [etudiant]
 
         form = BaremeForm(evaluation=evaluation)
 
         return render_template("grille_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les étudiants", subtitle="",
-                               membres_groupe=membres_groupe, form=form, evaluation=evaluation, etudiant=etudiant, id_etudiant=etudiant.get_id_etudiant())
-    return redirect(url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=id_evaluation))
+                               membres_groupe=membres_groupe, form=form, evaluation=evaluation, etudiant=etudiant, id_etudiant=etudiant.get_id_etudiant(),
+                               note_critere=note_critere)
+    else:
+
+        all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
+        etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
+        form_noter_etudiant = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
+        if form_noter_etudiant.validate_on_submit():
+            print("hello?")
+            etudiant = Etudiant.get_one(form_noter_etudiant.combo_box_etudiant.data)
+
+            membres_groupe = [etudiant]
+
+            form = BaremeForm(evaluation=evaluation)
+
+            return render_template("grille_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les étudiants", subtitle="",
+                                membres_groupe=membres_groupe, form=form, evaluation=evaluation, etudiant=etudiant, id_etudiant=etudiant.get_id_etudiant(),
+                                note_critere=note_critere)
+        
+        return redirect(url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=id_evaluation))
 
 @app.route("/professeur/noter-etudiant/menu/<int:id_evaluation>/")
 def noter_etudiant_menu_SAE_individuel(id_evaluation):
     evaluation = Evaluation.get_one(id_evaluation)
     all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
+    print(all_recevoir)
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
     form_noter_etudiant = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
     return render_template("noter_etudiant_menu_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), 
-                           title="Noter les étudiants", subtitle="", form=form_noter_etudiant, evaluation=evaluation)
+                           title="Noter les étudiants", subtitle="", form=form_noter_etudiant, evaluation=evaluation, etudiants_note=all_recevoir)
 
 @app.route("/professeur/noter-etudiant/sae-individuel/<int:id_evaluation>/")
 @enseignant_required
@@ -948,7 +1077,7 @@ def insert_note(id_evaluation):
 
 @app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST","GET"))
 @enseignant_required
-def erase_note(id_evaluation, id_etudiant):
+def erase_note_simple(id_evaluation, id_etudiant):
     try:
         db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).delete()
         db.session.commit()
@@ -957,6 +1086,32 @@ def erase_note(id_evaluation, id_etudiant):
         flash("Erreur lors de la suppression de la note : " + str(e), "danger")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
+
+@app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST","GET"))
+@enseignant_required
+def erase_note_SAE_individuel(id_evaluation, id_etudiant):
+    try:
+        db.session.query(Recevoir).filter_by(num_evaluation=id_evaluation, id_etudiant=id_etudiant).delete()
+        
+        eval = Evaluation.get_one(id_evaluation)
+        criteres = eval.get_relation_critere()
+        livrables = eval.get_relation_livrables()
+        bonuses = eval.get_relation_bonus()
+
+        for critere in criteres:
+            db.session.delete(critere)
+        
+        for livrable in livrables:
+            db.session.delete(livrable)
+
+        for bonus in bonuses:
+            db.session.delete(bonus)
+
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la suppression de la note : " + str(e), "danger")
+    return redirect(url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=id_evaluation))
 
 @app.route("/feedback/<int:id_evaluation>/etudiant/<int:id_etudiant>/")
 @enseignant_required

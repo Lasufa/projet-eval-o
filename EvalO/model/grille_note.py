@@ -6,6 +6,9 @@ from EvalO.model.note_critere import NoteCritere
 from EvalO.model.critere import Critere
 from EvalO.model.obtenir_critere import ObtenirCritere
 
+from EvalO.model.etudiant import Etudiant
+from EvalO.model.evaluation import Evaluation
+
 class GrilleNote(Grille):
     grille_notes: dict[int, dict[str, dict[Critere, NoteCritere]]] = {}
 
@@ -18,7 +21,7 @@ class GrilleNote(Grille):
     def put(self, competence: Competence, apprentissage: Apprentissage, critere: Critere, notes_critere: NoteCritere) -> None:
         Grille.put_commons(self.grille_notes, competence, apprentissage, {})
 
-        self.grille_notes[apprentissage.get_num_competence()][apprentissage.get_num_apprentissage()][critere]=notes_critere
+        self.grille_notes[competence.get_nom_competence()][apprentissage.get_num_apprentissage()][critere]=notes_critere
 
     def put_in_grille_notes_etudiant(self, id_etudiant: int, critere: Critere) -> None:
         for obtention_critere in critere.get_relation_obtenir_critere_etudiant():
@@ -52,3 +55,15 @@ class GrilleNote(Grille):
 
     def put_critere(self, critere: Critere) -> None:
         pass
+
+class GrilleNoteEtudiantIndividuel(GrilleNote):
+    def __init__(self, id_etudiant: int, num_evaluation: int):
+        super().__init__()
+        evaluations = Evaluation.get_one(num_evaluation=num_evaluation)
+        for critere in evaluations.get_criteres():
+            self.put_in_grille_notes_etudiant(id_etudiant, critere)
+
+
+
+
+

@@ -1,6 +1,17 @@
 {% extends "base_etudiant.html" %}
 {% block main %}
 
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
 <div class="container-profil">
     <section class="icon-profil">
         <i class="fa-solid fa-user"></i>
@@ -122,6 +133,7 @@
     <a href="{{url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=evaluation.get_num_evaluation())}}" class="btn btn-primary">Retour</a>
 
     <input type="hidden" value="{{form.total_individuel}}" id="total_individuel">
+    <input type="hidden" value="{{evaluation.get_num_evaluation()}}" id="num_evaluation">
 </div>
 <script>
     document.addEventListener('submit', function(e) {
@@ -214,8 +226,38 @@
 
         console.log(grille_rempli);
         console.log(pts_par_etudiant);
-        
-    });
+
+
+        // -----------------------------------------
+        // Code Générer avec l'aide de ChatGPT
+        // -----------------------------------------
+        fetch('/update_grille', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            grille: grille_rempli,
+            total_par_etudiant: pts_par_etudiant,
+            num_evaluation: document.getElementById('num_evaluation').value
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.success){
+                alert('Données enregistrées avec succès !');
+            } else {
+                console.error(data.error);
+                    alert("Erreur serveur : " + data.error);
+            }
+        })
+        .catch(error => console.error('Fetch error:', error));
+            
+        });
+
+
+
+
 
     function total_sur_20(nb_pts, total_pts) {
         return (nb_pts / total_pts) * 20;
