@@ -187,8 +187,8 @@ class BaremeForm(FlaskForm):
 
         self.criteres_par_competence = self._organiser_criteres()
 
-        self.total_groupe = self._total('groupe')
-        self.total_individuel = self._total('individuel')
+        self.total_groupe = self._total(('groupe', 'mixte'))
+        self.total_individuel = self._total(('individuel', 'mixte'))
 
     def _organiser_criteres(self):
         organisation = {}
@@ -215,19 +215,19 @@ class BaremeForm(FlaskForm):
 
         return organisation
 
-    def _total(self, individuel: bool):
+    def _total(self, individuel: tuple):
         total = 0
 
         for c in self.criteres:
-            if c.get_mode_evaluation() == individuel:
+            if c.get_mode_evaluation() == individuel[0] or c.get_mode_evaluation() == individuel[1]:
                 total += c.get_bareme_critere()
 
         for l in self.livrables:
-            if l.get_mode_evaluation() == individuel:
+            if l.get_mode_evaluation() == individuel[0] or l.get_mode_evaluation() == individuel[1]:
                 total += l.get_bareme_livrable()
 
         for b in self.bonus:
-            if b.get_mode_evaluation() == individuel:
+            if b.get_mode_evaluation() == individuel[0] or b.get_mode_evaluation() == individuel[1]:
                 total += b.get_bareme_bonus()
 
         return total
