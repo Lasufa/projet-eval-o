@@ -58,7 +58,7 @@ class CreerSaeForm(FlaskForm):
     nom_sae = StringField('Nom de la SAE', validators=[DataRequired()])
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
     coef_sae = FloatField('Coefficient de la SAE', validators=[DataRequired()])
-    checkbox_demander_git = RadioField('Demander un dépôt Git ?', choices=[('O','Oui'), ('N','Non')], default='N', validators=[DataRequired()])
+    checkbox_demander_git = RadioField('Demander un dépôt Git ?', choices=[('O','Oui'), ('N','Non')], validators=[DataRequired()])
 
     # nombre_max_eleves_par_groupe = IntegerField('Nombre maximum d\'élèves par groupe :')
 
@@ -179,6 +179,7 @@ class BaremeForm(FlaskForm):
     def __init__(self, evaluation):
         super().__init__()
         self.evaluation = evaluation
+        self.github = evaluation.get_git_demande()
 
         self.criteres = evaluation.get_relation_critere()
         self.livrables = evaluation.get_relation_livrables()

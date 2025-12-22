@@ -34,18 +34,19 @@
             </tr>
         </thead>
         <tbody>
+        <form action="">
 
             {# ───── CRITÈRES ───── #}
             {% for comp, acs_dict in form.criteres_par_competence.items() %}
             {% for acs, data in acs_dict.items() %}
             {% for critere in data.criteres %}
-            <tr>
+            <tr class="critere-row">
                 <td>{{ comp }}</td>
                 <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
                 <td>{{ critere.get_nom_critere() }} ( {{ critere.get_bareme_critere() }} pts ) </td>
 
                 <td class="text-center">
-                    
+                    <input data-id-critere="{{critere.get_id_critere()}}" data-id-etu="{{etudiant.get_id_etudiant}}" type="number" min="0" max="{{ critere.get_bareme_critere() }}" step="0.05">
                 </td>
 
                 <td class="table-light"><a href="" class="btn btn-lavande">faire un feedback</a></td>
@@ -57,13 +58,13 @@
             {# ───── LIVRABLES ───── #}
             {% if form.livrables %}
                 {% for l in form.livrables %}
-                <tr class="table-warning">
+                <tr class="table-warning livrables-row">
                     <td colspan="2">Livrables</td>
                    
                     <td>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</td>
 
                     <td class="text-center">
-                    
+                        <input data-id-livrable="{{l.get_id_livrable()}}" data-id-etu="{{etudiant.get_id_etudiant}}" type="number" min="0" max="{{ l.get_bareme_livrable() }}" step="0.05">
                     </td>
                 </tr>
                 {% endfor %}
@@ -72,43 +73,47 @@
             {# ───── BONUS ───── #}
             {% if form.bonus %}
             {% for b in form.bonus %}
-            <tr class="table-success">
+            <tr class="table-success bonus-row">
                 <td colspan="2">Bonus</td>
                 <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }})</td>
 
                 <td class="text-center">
-                    
+                    <input data-id-bonus="{{b.get_id_bonus()}}" data-id-etu="{{etudiant.get_id_etudiant}}" type="number" min="0" max="{{ b.get_bareme_bonus() }}" step="0.05">
                 </td>
-            
             </tr>
+
             {% endfor %}
             {% endif %}
 
-            {# ───── AUTO-ÉVALUATION ───── #}
-            <tr class="table-info">
-                <td colspan="3">Auto-évaluation</td>
-                <td class="text-center">???</td>
+            {# ───── GITHUB ───── #}
+            {% if form.github %}
+            <tr class="table-light git-row" >
+                <td colspan="2">total github</td>
+                <td> entre 5 et -5 points</td>
+                <input data-id-etu="{{etudiant.get_id_etudiant}}" type="number" min="-5" max="5" step="0.05">
             </tr>
+            {% endif %}
 
             {# ───── TOTAUX ───── #}
             <tr class="table-secondary fw-bold">
                 <td colspan="3">Barème maximal</td>
-                <td class="text-center">???</td>
+                <td class="text-center total">???</td>
             </tr>
 
             <tr class="table-success fw-bold">
                 <td colspan="3">Note finale</td>
-                <td class="text-center">???</td>
+                <td class="text-center final-grade">???</td>
             </tr>
 
         </tbody>
     </table>
 
-    <p><strong>Mode de notation :</strong>
-        {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
-    </p>
+    <input type="submit" value="Sauvgarder les modifications", class="btn btn-success">
+    </form>
 
-    <a href="" class="btn btn-success">Sauvgarder les modifications</a>
+    <!-- <p><strong>Mode de notation :</strong>
+        {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
+    </p> -->
 
     <a href="" class="btn btn-lavande">Appliquer la formule equitable</a>
 

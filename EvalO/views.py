@@ -550,13 +550,9 @@ def put_in_cache_sae(promo_cible, num_evaluation):
 @enseignant_required
 def modif_info_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
-    checkbox_git_demande = 'O' if evaluation.get_git_demande() else 'N'
-    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
-                                coef_sae=evaluation.get_coef(),
-                                combo_box_ressource=evaluation.get_ressource(),
-                                description=evaluation.get_description(),
-                                checkbox_demander_git=checkbox_git_demande)
+    form_creer_sae = CreerSaeForm(promo_cible)
     if form_creer_sae.validate_on_submit():
+        print(form_creer_sae.checkbox_demander_git.data)
         all_eval_name = session.query(Evaluation.nom_evaluation).all()
         if evaluation.get_nom_evaluation() in all_eval_name:
             flash ("Le nom de l'évaluation existe déjà. Veuillez en choisir un autre.", "danger")
@@ -566,7 +562,7 @@ def modif_info_sae(promo_cible, key_evaluation):
         evaluation.set_id_ressource(form_creer_sae.combo_box_ressource.data)
         evaluation.set_description(form_creer_sae.description.data)
         evaluation.set_git_demande(True if form_creer_sae.checkbox_demander_git.data == 'O' else False)
-
+        session.commit()
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash("Informations mises à jour avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
@@ -717,6 +713,7 @@ def inserer_sae(promo_cible, key_evaluation):
             existing_eval.set_description(cached_evaluation.get_description())
             existing_eval.set_coef(cached_evaluation.get_coef())
             existing_eval.set_id_ressource(cached_evaluation.get_id_ressource())
+            existing_eval.set_git_demande(cached_evaluation.get_git_demande())
             
             for crit_to_delete in existing_eval.get_relation_critere():
                 db.session.delete(crit_to_delete)
