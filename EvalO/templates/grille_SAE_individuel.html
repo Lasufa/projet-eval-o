@@ -194,8 +194,7 @@
             };
             pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
         }
-        console.log(grille_rempli);
-        console.log(pts_par_etudiant);
+
 
         // object entries permet un parcour des objet comme en python (enfin je crois...)
         Object.entries(pts_par_etudiant).forEach(([id_etu, nbpts]) => {
@@ -210,7 +209,11 @@
             total.textContent = String(nbpts.toFixed(2)) + " / " + String(max_pts.toFixed(2));
             // toFixed(2) pour arrondir à 2 décimales
             note_finale.textContent = total_sur_20(nbpts, max_pts).toFixed(2) + " / 20";
+            pts_par_etudiant[id_etu] = nbpts.toFixed(2);
         }); 
+
+        console.log(grille_rempli);
+        console.log(pts_par_etudiant);
         
     });
 
