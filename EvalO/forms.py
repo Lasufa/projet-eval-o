@@ -225,11 +225,7 @@ class BaremeForm(FlaskForm):
         for l in self.livrables:
             if l.get_mode_evaluation() == individuel[0] or l.get_mode_evaluation() == individuel[1]:
                 total += l.get_bareme_livrable()
-
-        for b in self.bonus:
-            if b.get_mode_evaluation() == individuel[0] or b.get_mode_evaluation() == individuel[1]:
-                total += b.get_bareme_bonus()
-
+                
         return total
 
     def livrables_groupes(self):
