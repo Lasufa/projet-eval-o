@@ -58,7 +58,7 @@
             {# ───── LIVRABLES ───── #}
             {% if form.livrables %}
                 {% for l in form.livrables %}
-                <tr class="table-warning livrables-row">
+                <tr class="table-warning livrable-row">
                     <td colspan="2">Livrables</td>
                    
                     <td>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</td>
@@ -90,13 +90,15 @@
             <tr class="table-light git-row" >
                 <td colspan="2">total github</td>
                 <td> entre 5 et -5 points</td>
-                <input data-id-etu="{{etudiant.get_id_etudiant}}" type="number" min="-5" max="5" step="0.05">
+                <td class="text-center">
+                    <input class="git" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="-5" max="5" step="0.05">
+                </td>
             </tr>
             {% endif %}
 
             {# ───── TOTAUX ───── #}
             <tr class="table-secondary fw-bold">
-                <td colspan="3">Barème maximal</td>
+                <td colspan="3">total de points</td>
                 <td class="text-center total">???</td>
             </tr>
 
@@ -119,4 +121,79 @@
 
     <a href="{{url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=evaluation.get_num_evaluation())}}" class="btn btn-primary">Retour</a>
 </div>
+<script>
+    document.addEventListener('submit', function(e) {
+        e.preventDefault();
+        console.log("mon premier code js");
+        // Récupérer toutes les entrées de notes
+        const grille_rempli = {
+            'criteres': [],
+            'livrables': [],
+            'bonus': [],
+            'github': {}
+        };
+        const pts_par_etudiant = {};
+
+        const crit_row = document.querySelectorAll('critere-row')
+        crit_row.forEach(element => {
+            const input = element.querySelectorAll('input');
+            input.forEach(inp => {
+                const id_critere = inp.getAttribute('data-id-critere');
+                const id_etu = inp.getAttribute('data-id-etu');
+                const note = inp.value;
+                grille_rempli['criteres'].push({
+                    'id_critere': id_critere,
+                    'id_etu': id_etu,
+                    'note': note
+                });
+                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + Number(note);
+                
+            });
+        });
+        const livrable_row = document.querySelectorAll('livrable-row')
+        livrable_row.forEach(element => {
+            const input = element.querySelectorAll('input');
+            input.forEach(inp => {
+                const id_livrable = inp.getAttribute('data-id-livrable');
+                const id_etu = inp.getAttribute('data-id-etu');
+                const note = inp.value;
+                grille_rempli['livrable'].push({
+                    'id_livrable': id_livrable,
+                    'id_etu': id_etu,
+                    'note': note
+                });
+                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + Number(note);
+                
+            });
+        });
+        const bonus_row = document.querySelectorAll('livrable-row')
+        bonus_row.forEach(element => {
+            const input = element.querySelectorAll('input');
+            input.forEach(inp => {
+                const id_bonus = inp.getAttribute('data-id-bonus');
+                const id_etu = inp.getAttribute('data-id-etu');
+                const note = inp.value;
+                grille_rempli['bonus'].push({
+                    'id_bonus': id_bonus,
+                    'id_etu': id_etu,
+                    'note': note
+                });
+                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + Number(note);
+            });
+        });
+        const git = document.querySelector('.git');
+        if (git) {
+            const id_etu = git.getAttribute('data-id-etu');
+            const note = git.value;
+            grille_rempli['github'] = {
+                id_etu : note
+            };
+            pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + Number(note);
+        }
+        console.log(grille_rempli);
+        console.log(pts_par_etudiant);
+    });
+
+
+</script>
 {% endblock %}
