@@ -31,6 +31,16 @@ class CreerEvaluationForm(FlaskForm):
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
     coef_evaluation = FloatField('Coefficient de l\'évaluation', validators=[DataRequired()])
 
+
+
+class NoterGroupeForm(FlaskForm):
+    def __init__(self, num_evaluation, groupe_a_retirer , *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_groupe.choices = Groupe.liste_groupe_ameliore(num_evaluation, groupe_a_retirer)
+
+    combo_box_groupe = SelectField('Groupe associé associée' ,validators=[DataRequired()], coerce=int)
+    note = FloatField('Note', validators=[DataRequired()])
+
 # ! refactor this form to avoid code duplication (merci a copilot pour ce commentaire)
 class NoterEtudiantForm(FlaskForm):
     def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):

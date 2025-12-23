@@ -889,6 +889,18 @@ def noter_etudiant(id_evaluation):
     return render_template("noter_etudiants.html", form=form_noter_etudiant, etudiants_note=all_recevoir, evaluation=evaluation,est_enseignant=isinstance(current_user, Enseignant),  title="Noter les étudiants", subtitle="")
 
 
+@app.route("/professeur/noter-groupe/<int:id_evaluation>/")
+@enseignant_required
+def noter_groupe(id_evaluation):
+    evaluation = Evaluation.get_one(id_evaluation)
+    all_groupe = session.query(Groupe).filter_by(num_evaluation=id_evaluation).all()
+    groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
+    groupe_note = [groupe for groupe in all_groupe if groupe.get_note_groupe() is not None]
+    print(groupe_note)
+    form_noter_groupe = NoterGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
+    return render_template("noter_groupe.html", form=form_noter_groupe, groupe_note=groupe_note, evaluation=evaluation,est_enseignant=isinstance(current_user, Enseignant),  title="Noter les groupes", subtitle="")
+
+
 
 @app.route('/update_grille', methods=['POST'])
 def update_grille():
@@ -1079,12 +1091,6 @@ def noter_etudiant_menu_SAE_individuel(id_evaluation):
     return render_template("noter_etudiant_menu_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), 
                            title="Noter les étudiants", subtitle="", form=form_noter_etudiant, evaluation=evaluation, etudiants_note=all_recevoir)
 
-@app.route("/professeur/noter-etudiant/sae-individuel/<int:id_evaluation>/")
-@enseignant_required
-def noter_etudiant_SAE_individuel(id_evaluation):
-    pass  
-
-
 
 @app.route("/noter-etudiant/ajouter/<int:id_evaluation>/", methods=("POST",))
 @enseignant_required
@@ -1108,6 +1114,34 @@ def insert_note(id_evaluation):
                 flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
+
+@app.route("/noter-etudiant/ajouter/groupe/<int:id_evaluation>/", methods=("POST",))
+@enseignant_required
+def insert_note_groupe(id_evaluation):
+    evaluation = Evaluation.get_one(id_evaluation)
+    all_groupe = session.query(Groupe).filter_by(num_evaluation=id_evaluation).all()
+    groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
+    form_noter_groupe = NoterGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
+    if form_noter_groupe.validate_on_submit():
+        if form_noter_groupe.note.data < 0 or form_noter_groupe.note.data > 20:
+            flash("La note doit être comprise entre 0 et 20.", "warning")
+        else:
+            try:
+                groupe = Groupe.get_one(form_noter_groupe.combo_box_groupe.data)
+                groupe.set_note_groupe(form_noter_groupe.note.data)
+
+                for membre in groupe.membres_du_groupe():
+                    nouvelle_note = Recevoir(id_etudiant=membre.get_id_etudiant(),
+                                            num_evaluation=id_evaluation,
+                                            note_finale=form_noter_groupe.note.data)
+                    db.session.add(nouvelle_note)
+                db.session.commit()
+            except Exception as e:
+                db.session.rollback()
+                flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
+    return redirect(url_for('noter_groupe', id_evaluation=id_evaluation))
+
+
 @app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST","GET"))
 @enseignant_required
 def erase_note_simple(id_evaluation, id_etudiant):
@@ -1118,6 +1152,27 @@ def erase_note_simple(id_evaluation, id_etudiant):
         db.session.rollback()
         flash("Erreur lors de la suppression de la note : " + str(e), "danger")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
+
+
+
+@app.route("/noter-etudiant/supprimer-groupe/<int:id_evaluation>/groupe/<int:id_groupe>/", methods=("POST","GET"))
+@enseignant_required
+def erase_note_groupe(id_evaluation, id_groupe):
+    try:
+        groupe = Groupe.get_one(id_groupe)
+        groupe.set_note_groupe(None)
+
+        for membre in groupe.membres_du_groupe():
+            recevoir = Recevoir.get_one(membre.get_id_etudiant(), id_evaluation)
+            if recevoir:
+                db.session.delete(recevoir)
+
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la suppression de la note : " + str(e), "danger")
+    return redirect(url_for('noter_groupe', id_evaluation=id_evaluation))
+
 
 
 @app.route("/noter-etudiant/supprimer/<int:id_evaluation>/etudiant/<int:id_etudiant>/", methods=("POST","GET"))
