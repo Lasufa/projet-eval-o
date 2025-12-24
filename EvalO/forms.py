@@ -58,6 +58,14 @@ class ChoisirEtudiantForm(FlaskForm):
 
     combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
 
+class ChoisirGroupeForm(FlaskForm):
+    def __init__(self, num_evaluation, groupe_a_retirer , *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_groupe.choices = Groupe.liste_groupe_ameliore(num_evaluation, groupe_a_retirer)
+
+    combo_box_groupe = SelectField('Groupe associé associée' ,validators=[DataRequired()], coerce=int)
+
+
 
 class CreerSaeForm(FlaskForm):
 

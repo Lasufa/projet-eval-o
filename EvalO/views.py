@@ -1080,16 +1080,79 @@ def noter_grille_SAE_individuel(id_evaluation, id_etudiant):
                                 ObtenirTotal=ObtenirTotal, Recevoir=Recevoir)
         
         return redirect(url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=id_evaluation))
+    
+
+@app.route("/professeur/noter-sae-groupe/<int:id_evaluation>/", defaults={'id_groupe':None}, methods=("POST","GET"))
+@app.route("/professeur/noter-sae-groupe/<int:id_evaluation>/etudiant/<int:id_groupe>", methods=("POST","GET"))
+@enseignant_required
+def noter_grille_SAE_groupe(id_evaluation, id_groupe):
+    print("hello?")
+    evaluation = Evaluation.get_one(id_evaluation)
+
+    # from EvalO.model.grille_note import GrilleNoteEtudiantIndividuel
+
+    # note_critere = GrilleNoteEtudiantIndividuel(id_etudiant, id_evaluation)
+
+    # print(note_critere.get_grille_notes())
+
+    # if id_etudiant is not None:
+    #     etudiant = Etudiant.get_one(id_etudiant)
+
+    #     membres_groupe = [etudiant]
+
+    #     form = BaremeForm(evaluation=evaluation)
+
+    #     return render_template("grille_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les étudiants", subtitle="",
+    #                            membres_groupe=membres_groupe, form=form, evaluation=evaluation, etudiant=etudiant, id_etudiant=etudiant.get_id_etudiant(),
+    #                            note_critere=note_critere, ObtenirLivrable=ObtenirLivrable, ObtenirBonus=ObtenirBonus,
+    #                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir)
+    # else:
+
+    evaluation = Evaluation.get_one(id_evaluation)
+    all_groupe = session.query(Groupe).filter_by(num_evaluation=id_evaluation).all()
+    groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
+    form_noter_groupe = ChoisirGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
+    if form_noter_groupe.validate_on_submit():
+        groupe = Groupe.get_one(form_noter_groupe.combo_box_groupe.data)
+
+        appartenir = session.query(Appartenir).filter_by(id_groupe=groupe.get_id_groupe()).all()
+
+        membres_groupe = []
+
+        for app in appartenir:
+            membre = Etudiant.get_one(app.get_id_etudiant())
+            membres_groupe.append(membre)
+
+        form = BaremeForm(evaluation=evaluation)
+
+        return render_template("grille_SAE_groupe.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les groupes", subtitle="",
+                            membre_du_groupe=membres_groupe, form=form, evaluation=evaluation, groupe=groupe, id_groupe=groupe.get_id_groupe(),
+                            ObtenirLivrable=ObtenirLivrable, ObtenirBonus=ObtenirBonus,
+                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir)
+    
+    return redirect(url_for('noter_etudiants_menu_SAE_groupe', id_evaluation=id_evaluation))
 
 @app.route("/professeur/noter-etudiant/menu/<int:id_evaluation>/")
 def noter_etudiant_menu_SAE_individuel(id_evaluation):
     evaluation = Evaluation.get_one(id_evaluation)
     all_recevoir = session.query(Recevoir).filter_by(num_evaluation=id_evaluation).all()
-    print(all_recevoir)
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in all_recevoir}
     form_noter_etudiant = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
     return render_template("noter_etudiant_menu_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), 
                            title="Noter les étudiants", subtitle="", form=form_noter_etudiant, evaluation=evaluation, etudiants_note=all_recevoir)
+
+
+@app.route("/professeur/noter-groupe/menu/<int:id_evaluation>/")
+@enseignant_required
+def noter_etudiants_menu_SAE_groupe(id_evaluation):
+    evaluation = Evaluation.get_one(id_evaluation)
+    all_groupe = session.query(Groupe).filter_by(num_evaluation=id_evaluation).all()
+    groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
+    groupe_note = [groupe for groupe in all_groupe if groupe.get_note_groupe() is not None]
+    form_noter_groupe = NoterGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
+    return render_template("noter_etudiants_menu_SAE_groupe.html", form=form_noter_groupe, groupe_note=groupe_note, evaluation=evaluation,est_enseignant=isinstance(current_user, Enseignant),  title="Noter les groupes", subtitle="")
+
+
 
 
 @app.route("/noter-etudiant/ajouter/<int:id_evaluation>/", methods=("POST",))
