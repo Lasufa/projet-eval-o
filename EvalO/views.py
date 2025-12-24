@@ -912,6 +912,7 @@ def update_grille():
     grille = data.get('grille', {})
     total_par_etudiant = data.get('total_par_etudiant', {})
     num_evaluation = data.get('num_evaluation', None)
+    id_groupe = data.get('id_groupe', None)
 
     if num_evaluation is None:
         flash("Aucun ID d'évaluation fourni.", "danger")
@@ -924,11 +925,12 @@ def update_grille():
     try:
 
         for critere in grille['criteres']:
-            if critere.get('id_etu', None) is not None:
+            id_critere = critere['id_critere']
+            note = critere['note']
+            if critere.get('id_etu', None) != "0":
+                print(critere.get('id_etu', None) + " ici ")
                 print(critere)
                 id_etu = critere['id_etu']
-                id_critere = critere['id_critere']
-                note = critere['note']
                 obtenir_critere = ObtenirCritere.get_one(id_etu, num_evaluation, id_critere)
                 print(obtenir_critere)
                 if obtenir_critere:
@@ -942,15 +944,24 @@ def update_grille():
                     db.session.add(new_obtenir_critere)
                     db.session.commit()
             else:
-                # TODO: Handle group evaluations
-                pass
+                obtenir_critere_groupe = ObtenirCritereGroupe.get_one(id_groupe, num_evaluation, id_critere)
+                if obtenir_critere_groupe:
+                    obtenir_critere_groupe.set_note_critere_groupe(note)
+                    db.session.commit()
+                else:
+                    new_obtenir_critere_groupe = ObtenirCritereGroupe(id_groupe=id_groupe,
+                                                    id_critere=id_critere,
+                                                    num_evaluation=num_evaluation,
+                                                    note_critere_groupe=note)
+                    db.session.add(new_obtenir_critere_groupe)
+                    db.session.commit()
 
 
         for livrable in grille['livrables']:
-            if critere.get('id_etu', None) is not None:
+            id_livrable = livrable['id_livrable']
+            note = livrable['note']
+            if critere.get('id_etu', None) != "0":
                 id_etu = livrable['id_etu']
-                id_livrable = livrable['id_livrable']
-                note = livrable['note']
                 obtenir_livrable = ObtenirLivrable.get_one(id_etu, id_livrable)
                 if obtenir_livrable:
                     obtenir_livrable.set_note_livrable(note)
@@ -962,15 +973,24 @@ def update_grille():
                     db.session.add(new_obtenir_livrable)
                     db.session.commit()
             else:
-                # TODO: Handle group evaluations
-                pass
+                obtenir_livrable_groupe = ObtenirLivrableGroupe.get_one(id_groupe, id_livrable)
+                if obtenir_livrable_groupe:
+                    obtenir_livrable_groupe.set_note_livrable_groupe(note)
+                    db.session.commit()
+                else:
+                    new_obtenir_livrable_groupe = ObtenirLivrableGroupe(id_groupe=id_groupe,
+                                                    id_livrable=id_livrable,
+                                                    note_livrable_groupe=note)
+                    db.session.add(new_obtenir_livrable_groupe)
+                    db.session.commit()
+
 
 
         for bonus in grille['bonus']:
-            if bonus.get('id_etu', None) is not None:
+            id_bonus = bonus['id_bonus']
+            note = bonus['note']
+            if bonus.get('id_etu', None) != "0":
                 id_etu = bonus['id_etu']
-                id_bonus = bonus['id_bonus']
-                note = bonus['note']
                 obtenir_bonus = ObtenirBonus.get_one(id_etu, id_bonus)
                 if obtenir_bonus:
                     obtenir_bonus.set_note_bonus(note)
@@ -982,14 +1002,22 @@ def update_grille():
                     db.session.add(obtenir_bonus)
                     db.session.commit()
             else:
-                # TODO: Handle group evaluations
-                pass
+                obtenir_bonus_groupe = ObtenirBonusGroupe.get_one(id_groupe, id_bonus)
+                if obtenir_bonus_groupe:
+                    obtenir_bonus_groupe.set_note_bonus_groupe(note)
+                    db.session.commit()
+                else:
+                    new_obtenir_bonus_groupe = ObtenirBonusGroupe(id_groupe=id_groupe,
+                                                    id_bonus=id_bonus,
+                                                    note_bonus_groupe=note)
+                    db.session.add(new_obtenir_bonus_groupe)
+                    db.session.commit()
 
         # TODO prendre en compte les points git
 
 
         for id_etu, note_final in total_par_etudiant.items():
-            if id_etu != 0:
+            if id_etu != "0":
                 obtenir_total = ObtenirTotal.get_one(id_etu, num_evaluation)
                 if obtenir_total:
                     obtenir_total.set_note_etudiant(note_final)
@@ -1002,8 +1030,9 @@ def update_grille():
                     db.session.add(obtenir_total)
                     db.session.commit()
             else:
-                # TODO Handle group evaluations
-                pass
+                groupe = Groupe.get_one(id_groupe)
+                groupe.set_note_groupe(note_final)
+                db.session.commit()
 
     except Exception as e:
         db.session.rollback()
