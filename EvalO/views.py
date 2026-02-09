@@ -285,7 +285,7 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
                            est_etudiant=isinstance(current_user, Etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/git")
-@etudiant_required
+@etudiant_required()
 def pop_up_afficher_git(id_etudiant, num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
     lien_git = evaluation.get_lien_git_etudiant(id_etudiant)
