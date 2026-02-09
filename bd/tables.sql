@@ -47,8 +47,8 @@ create or replace table ENSEIGNANT(
 create or replace table GROUPE(
     id_groupe int primary key auto_increment,
     nom_groupe varchar(20),
-    note_git decimal(4, 2) default null check (note_git between 0 and 20),
-    note_groupe decimal(4, 2) default 0 check (note_groupe between 0 and 20),
+    note_git decimal(4, 2) default null check (note_git >= 0 and note_git <= 20),
+    note_groupe decimal(4, 2) default 0 check (note_groupe >= 0 and note_groupe <= 20),
     nb_etu_max_groupe int default 2 check (nb_etu_max_groupe>=2),
     lien_git varchar(100),
     num_evaluation int
@@ -61,7 +61,7 @@ create or replace table CRITERE(
     num_evaluation int,
     nom_critere varchar(100) default '',
     num_apprentissage varchar(10),
-    bareme_critere decimal(4, 2) default 0 check (bareme_critere between 0 and 20),
+    bareme_critere decimal(4, 2) default 0 check (bareme_critere >= 0 and bareme_critere <= 20),
     mode_evaluation enum('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_critere, num_evaluation)
 );
@@ -70,7 +70,7 @@ create or replace table BONUS(
     id_bonus int,
     num_evaluation int,
     description_bonus varchar(100) default '',
-    bareme_bonus decimal(4, 2) default 0 check (bareme_bonus between 0 and 20),
+    bareme_bonus decimal(4, 2) default 0 check (bareme_bonus >= 0 and bareme_bonus <= 20),
     mode_evaluation enum('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_bonus, num_evaluation)
 );
@@ -79,7 +79,7 @@ create or replace table LIVRABLE(
     id_livrable int,
     num_evaluation int,
     description_livrable varchar(100),
-    bareme_livrable decimal(4, 2) default 0 check (bareme_livrable between 0 and 20),
+    bareme_livrable decimal(4, 2) default 0 check (bareme_livrable >= 0 and bareme_livrable <= 20),
     mode_evaluation enum('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_livrable, num_evaluation)
 );
@@ -97,7 +97,7 @@ create or replace table OBTENIR_CRITERE_GROUPE(
     id_critere int,
     num_evaluation int,
     id_groupe int,
-    note_critere_groupe decimal(4, 2) check (note_critere_groupe between 0 and 20),
+    note_critere_groupe decimal(4, 2) check (note_critere_groupe >= 0 and note_critere_groupe <= 20),
     primary key(id_critere, num_evaluation, id_groupe)
 );
 
@@ -105,7 +105,7 @@ create or replace table REMPLIR(
     num_evaluation int,
     id_etudiant int,
     id_enseignant int,
-    note_individuelle_choisi decimal(4, 2) check (note_individuelle_choisi between 0 and 20),
+    note_individuelle_choisi decimal(4, 2) check (note_individuelle_choisi >= 0 and note_individuelle_choisi <= 20),
     primary key(num_evaluation, id_etudiant)
 );
 
@@ -113,7 +113,7 @@ create or replace table OBTENIR_CRITERE(
     id_critere int,
     num_evaluation int,
     id_etudiant int,
-    note_critere_etudiant decimal(4, 2) check (note_critere_etudiant between 0 and 20),
+    note_critere_etudiant decimal(4, 2) check (note_critere_etudiant >= 0 and note_critere_etudiant <= 20),
     feedback_critere varchar(500),
     primary key(id_critere, num_evaluation, id_etudiant)
 );
@@ -121,44 +121,44 @@ create or replace table OBTENIR_CRITERE(
 create or replace table OBTENIR_BONUS_GROUPE(
     id_bonus int,
     id_groupe int,
-    note_bonus_groupe decimal(4, 2) check (note_bonus_groupe between 0 and 20),
+    note_bonus_groupe decimal(4, 2) check (note_bonus_groupe >= 0 and note_bonus_groupe <= 20),
     primary key(id_bonus, id_groupe)
 );
 
 create or replace table OBTENIR_BONUS(
     id_bonus int,
     id_etudiant int,
-    note_bonus_etudiant decimal(4, 2) check (note_bonus_etudiant between 0 and 20),
+    note_bonus_etudiant decimal(4, 2) check (note_bonus_etudiant >= 0 and note_bonus_etudiant <= 20),
     primary key(id_bonus, id_etudiant)
 );
 
 create or replace table OBTENIR_TOTAL(
     num_evaluation int,
     id_etudiant int,
-    note_etu decimal(4, 2) check (note_etu between 0 and 20),
-    note_git decimal(4, 2) check (note_git between 0 and 20),
-    note_auto_eval decimal(4, 2) check (note_auto_eval between 0 and 20),
+    note_etu decimal(4, 2) check (note_etu >= 0 and note_etu <= 20),
+    note_git decimal(4, 2) check (note_git >= 0 and note_git <= 20),
+    note_auto_eval decimal(4, 2) check (note_auto_eval >= 0 and note_auto_eval <= 20),
     primary key(num_evaluation, id_etudiant)
 );
 
 create or replace table OBTENIR_LIVRABLE_GROUPE(
     id_groupe int,
     id_livrable int,
-    note_livrable_groupe decimal(4, 2) check (note_livrable_groupe between 0 and 20),
+    note_livrable_groupe decimal(4, 2) check (note_livrable_groupe >= 0 and note_livrable_groupe <= 20),
     primary key(id_groupe, id_livrable)
 );
 
 create or replace table OBTENIR_LIVRABLE(
     id_livrable int,
     id_etudiant int,
-    note_livrable_etudiant decimal(4, 2) check (note_livrable_etudiant between 0 and 20),
+    note_livrable_etudiant decimal(4, 2) check (note_livrable_etudiant >= 0 and note_livrable_etudiant <= 20),
     primary key(id_livrable, id_etudiant)
 );
 
 create or replace table RECEVOIR(
     num_evaluation int,
     id_etudiant int,
-    note_finale decimal(4, 2) check (note_finale between 0 and 20),
+    note_finale decimal(4, 2) check (note_finale >= 0 and note_finale <= 20),
     feedback varchar(500),
     primary key(num_evaluation, id_etudiant)
 );

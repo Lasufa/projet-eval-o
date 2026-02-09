@@ -1211,7 +1211,7 @@ def insert_note(id_evaluation):
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in etudiants_note}
     form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
     if form_noter_etudiant.validate_on_submit():
-        if form_noter_etudiant.note.data < 0 or form_noter_etudiant.note.data > 20:
+        if form_noter_etudiant.note.data <= 0 or form_noter_etudiant.note.data >= 20:
             flash("La note doit être comprise entre 0 et 20.", "warning")
         else:
             try:
@@ -1234,7 +1234,7 @@ def insert_note_groupe(id_evaluation):
     groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
     form_noter_groupe = NoterGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
     if form_noter_groupe.validate_on_submit():
-        if form_noter_groupe.note.data < 0 or form_noter_groupe.note.data > 20:
+        if form_noter_groupe.note.data <= 0 or form_noter_groupe.note.data >= 20:
             flash("La note doit être comprise entre 0 et 20.", "warning")
         else:
             try:
