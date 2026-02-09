@@ -58,13 +58,13 @@ RESSOURCE:
   - nomRessource: "SAE Découverte informatique"
     promoCible: 1
     estSAE: true
-    estEnGroupe: true
+    estEnGroupe: false
     semestreRessource: 1
 
   - nomRessource: "SAE Programmation de base"
     promoCible: 1
     estSAE: true
-    estEnGroupe: true
+    estEnGroupe: false
     semestreRessource: 2
 
   - nomRessource: "SAE Mini-projet web"
