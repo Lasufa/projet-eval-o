@@ -1115,7 +1115,6 @@ def noter_grille_SAE_individuel(id_evaluation, id_etudiant):
 @app.route("/professeur/noter-sae-groupe/<int:id_evaluation>/etudiant/<int:id_groupe>", methods=("POST","GET"))
 @enseignant_required
 def noter_grille_SAE_groupe(id_evaluation, id_groupe):
-    print("hello?")
     evaluation = Evaluation.get_one(id_evaluation)
 
     # from EvalO.model.grille_note import GrilleNoteEtudiantIndividuel
@@ -1143,6 +1142,7 @@ def noter_grille_SAE_groupe(id_evaluation, id_groupe):
     form_noter_groupe = ChoisirGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
     if form_noter_groupe.validate_on_submit():
         groupe = Groupe.get_one(form_noter_groupe.combo_box_groupe.data)
+        print("le groupe choisi est :" + str(groupe.get_id_groupe()))
 
         appartenir = session.query(Appartenir).filter_by(id_groupe=groupe.get_id_groupe()).all()
 
