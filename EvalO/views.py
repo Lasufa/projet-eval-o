@@ -229,7 +229,6 @@ def notes_par_competences(id_etudiant):
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
 @etudiant_required
 def dernieres_notes(id_etudiant):
-
     les_evaluations = Evaluation.all()
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     list_evals_bonne_annee = []
@@ -239,8 +238,8 @@ def dernieres_notes(id_etudiant):
             list_evals_bonne_annee.append(evalution)
     date_min_evaluations = date.today() - relativedelta(years=1)
     evaluations = [evaluation for evaluation in list_evals_bonne_annee if evaluation.get_date() > date_min_evaluations]
-    non_sae = [evaluation for evaluation in evaluations if evaluation.get_ressource() and evaluation.get_ressource().ressource_est_sae() == False]
-    sae = [evaluation for evaluation in evaluations if evaluation.get_ressource() and evaluation.get_ressource().ressource_est_sae() == True]
+    non_sae = [evaluation_non_sae for evaluation_non_sae in evaluations if evaluation_non_sae.get_ressource() and evaluation_non_sae.get_ressource().ressource_est_sae() == False]
+    sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
     return render_template("dernieres_notes.html", eval_sae=sae, eval_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:id_evaluation>/statistiques")
