@@ -179,13 +179,19 @@
                     {% for membre in membre_du_groupe %}
                     <td style="border:None;">
                         <div class="container-btn-note">
-                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel=1, id_etudiant=membre.get_id_etudiant(), id_groupe=1)}}" 
-                                class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id())
-                                        and Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation()).get_note_individuelle_choisi() %}
+                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel=1, id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}" 
+                                class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id_enseignant())
+                                        and Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() %}
                                     btn-success
                                     {% else %}
                                     btn-lavande {% endif %}" >note indiv</a>
-                            <a href="" class="btn btn-lavande">note groupe</a>
+                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel=0, id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}"
+                            
+                            class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id_enseignant())
+                                        and not Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() %} 
+                                        btn-success
+                                    {% else %}
+                                    btn-lavande {% endif %}">note groupe</a>
                         </div>
                     </td>
                     {% endfor %}

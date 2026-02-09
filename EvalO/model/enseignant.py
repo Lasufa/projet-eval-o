@@ -57,3 +57,6 @@ class Enseignant(db.Model, UserMixin):
 
     def get_id(self):
         return f"enseignant:{self.id_enseignant}"
+    
+    def get_id_enseignant(self):
+        return self.id_enseignant

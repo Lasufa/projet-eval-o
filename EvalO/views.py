@@ -1073,7 +1073,9 @@ def donner_note_final_individuel(num_evaluation, id_etudiant):
 
 @app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/groupe/<int:id_groupe>/etudiant/<int:id_etudiant>/est-individuel/<int:final_est_inidviduel>", methods=("POST","GET"))
 def donner_note_final_SAE_groupe(num_evaluation, final_est_inidviduel :bool , id_etudiant,  id_groupe):
-    id_enseignant = current_user.get_id()
+    id_enseignant = current_user.get_id_enseignant()
+
+    print("prof est " + str(id_enseignant))
     form_brareme = BaremeForm(evaluation=Evaluation.get_one(num_evaluation))    
     final_est_inidviduel = bool(final_est_inidviduel)
     try :
