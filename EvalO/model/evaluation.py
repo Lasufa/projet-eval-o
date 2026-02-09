@@ -122,6 +122,9 @@ class Evaluation(db.Model):
 
     def get_relation_ressource(self):
         return self.relation_ressource
+    
+    def get_relation_groupe(self):
+        return self.relation_groupe
 
     def get_date(self) -> date:
         if isinstance(self.date_creation, str):
@@ -136,7 +139,7 @@ class Evaluation(db.Model):
     @classmethod
     def sae_is_new(cls):
         all_evals_ids = [e.get_num_evaluation() for e in Evaluation.all()]
-        return not cache.get('new_sae').num_evaluation in all_evals_ids
+        return cache.get('new_sae').num_evaluation not in all_evals_ids
 
     @classmethod
     def all(cls):
@@ -180,6 +183,14 @@ class Evaluation(db.Model):
 
     def set_relation_recevoir(self, relation_recevoir):
         self.relation_recevoir = relation_recevoir
+
+    def get_lien_git_etudiant(self, id_etudiant: int) -> str | None:
+        if self.est_en_groupe():
+            for relation_groupe in self.get_relation_groupe():
+                for id_etudiant_groupe in relation_groupe.get_id_etudiants():
+                    if id_etudiant_groupe == id_etudiant:
+                        return relation_groupe.get_lien_git()
+        return None
 
     @classmethod
     def add_all(cls, evaluations):

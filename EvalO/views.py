@@ -238,34 +238,34 @@ def dernieres_notes(id_etudiant):
     les_evaluations = Evaluation.all()
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     list_evals_bonne_annee = []
-    for evalution in les_evaluations:
-        ressource = evalution.get_ressource()
+    for evaluation in les_evaluations:
+        ressource = evaluation.get_ressource()
         if ressource.get_promo_cible() == etudiant.get_annee_but():
-            list_evals_bonne_annee.append(evalution)
+            list_evals_bonne_annee.append(evaluation)
     date_min_evaluations = date.today() - relativedelta(years=1)
     evaluations = [evaluation for evaluation in list_evals_bonne_annee if evaluation.get_date() > date_min_evaluations]
     non_sae = [evaluation_non_sae for evaluation_non_sae in evaluations if evaluation_non_sae.get_ressource() and evaluation_non_sae.get_ressource().ressource_est_sae() == False]
     sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
     return render_template("dernieres_notes.html", eval_sae=sae, eval_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:id_evaluation>/statistiques")
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/statistiques")
 @etudiant_required()
-def pop_up_statistiques(id_etudiant, id_evaluation):
+def pop_up_statistiques(id_etudiant, num_evaluation):
     les_evaluations = Evaluation.all()
     etudiant = Etudiant.get_one(id_etudiant)
     list_evals_bonne_annee = []
-    for e in les_evaluations:
-        ressource = e.get_ressource()
+    for evaluation in les_evaluations:
+        ressource = evaluation.get_ressource()
         if ressource.get_promo_cible() == etudiant.get_annee_but():
-            list_evals_bonne_annee.append(e)
-    evaluations = [e for e in list_evals_bonne_annee if
-                   e.get_date() > datetime.now().date() - relativedelta(year=1)]
-    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == False]
-    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == True]
+            list_evals_bonne_annee.append(evaluation)
+    evaluations = [evaluation for evaluation in list_evals_bonne_annee if
+                   evaluation.get_date() > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [evaluation_non_sae for evaluation_non_sae in evaluations if evaluation_non_sae.get_ressource() and evaluation_non_sae.get_ressource().ressource_est_sae() == False]
+    sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
 
-    note_eleve=Recevoir.get_one(id_etudiant, id_evaluation).get_note_finale()
-    note_auto_eval=ObtenirTotal.get_one(id_etudiant, id_evaluation).get_note_auto_eval()
-    evaluation=Evaluation.get_one(id_evaluation)
+    note_eleve=Recevoir.get_one(id_etudiant, num_evaluation).get_note_finale()
+    note_auto_eval=ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_auto_eval()
+    evaluation=Evaluation.get_one(num_evaluation)
     moyenne_eval=evaluation.moyenne_evaluation()
     note_min=evaluation.min_promo()
     note_max=evaluation.max_promo()
@@ -283,6 +283,18 @@ def pop_up_statistiques(id_etudiant, id_evaluation):
                            eval_sae=sae,
                            evolutions_competences=evolutions_competences,
                            est_etudiant=isinstance(current_user, Etudiant))
+
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/git")
+@etudiant_required
+def pop_up_afficher_git(id_etudiant, num_evaluation):
+    evaluation = Evaluation.get_one(num_evaluation)
+    lien_git = evaluation.get_lien_git_etudiant(id_etudiant)
+    return render_template("pop_up_afficher_git.html",
+                           id_etudiant=id_etudiant,
+                           evaluation=evaluation,
+                           lien_git=lien_git,
+                           est_etudiant=isinstance(current_user, Etudiant),
+                           title="Lien Git")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 @etudiant_required()
