@@ -9,30 +9,37 @@ APPRENTISSAGE:
   - numApprentissage: "AC1.01"
     descriptionApprentissage: "Utiliser un framework web moderne"
     numCompetence: 1
+    creeParEnseignant: false
 
   - numApprentissage: "AC1.02"
     descriptionApprentissage: "Collaborer sur un projet en équipe"
     numCompetence: 1
+    creeParEnseignant: false
 
   - numApprentissage: "AC3.11"
     descriptionApprentissage: "Présenter un projet à l’oral"
     numCompetence: 3
+    creeParEnseignant: true
 
   - numApprentissage: "AC1.03"
     descriptionApprentissage: "Mettre en place des tests unitaires"
     numCompetence: 1
+    creeParEnseignant: true
 
   - numApprentissage: "AC2.03"
     descriptionApprentissage: "Gérer un backlog produit"
     numCompetence: 2
+    creeParEnseignant: true
 
   - numApprentissage: "AC5.02"
     descriptionApprentissage: "Modéliser une base de données relationnelle"
     numCompetence: 5
+    creeParEnseignant: false
 
   - numApprentissage: "AC4.05"
     descriptionApprentissage: "Appliquer les bonnes pratiques de sécurité web"
     numCompetence: 4
+    creeParEnseignant: false
 
 
 RESSOURCE:
@@ -223,7 +230,7 @@ ETUDIANT:
     anneeBUT: 1
     motDePasse: "1234"
   - nomEtudiant: "etu"
-    prenomEtudiant: "toto"
+    prenomEtudiant: "Julien"
     anneeBUT: 1
     motDePasse: "12"
   - nomEtudiant: "Nguyen"
@@ -271,21 +278,25 @@ GROUPE:
     numEvaluation: 1
     lienGithub: "https://github.com/groupeA/flask-project"
     noteGroupe: 12.0
+    noteGit: 3
   - nomGroupe: "Groupe B"
     nbEtuMaxGroupe: 3
     numEvaluation: 1
     lienGithub: "https://github.com/groupeB/webapp-sae"
     noteGroupe: 13.0
+    noteGit: 2
   - nomGroupe: "Cloud Team"
     nbEtuMaxGroupe: 4
     numEvaluation: 7
     lienGithub: "https://github.com/cloud-team/aws-deploy"
     noteGroupe: 16.5
+    noteGit: 2
   - nomGroupe: "Mobile Elite"
     nbEtuMaxGroupe: 3
     numEvaluation: 3
     lienGithub: "https://github.com/mobile-elite/app-final"
     noteGroupe: 17.0
+    noteGit: 2
 
 CRITERE:
   - idCritere: 1
@@ -467,38 +478,47 @@ OBTENIR_CRITERE:
     numEvaluation: 1
     idEtudiant: 1
     noteCritere: 16.0
+    feedbackCritere: "bien"
   - idCritere: 2
     numEvaluation: 1
     idEtudiant: 1
     noteCritere: 15.0
+    feedbackCritere: "tb"
   - idCritere: 3
     numEvaluation: 2
     idEtudiant: 2
     noteCritere: 14.0
+    feedbackCritere: "assez bien"
   - idCritere: 4
     numEvaluation: 3
     idEtudiant: 3
     noteCritere: 18.0
+    feedbackCritere: "fait avec ia"
   - idCritere: 5
     numEvaluation: 3
     idEtudiant: 3
     noteCritere: 19.0
+    feedbackCritere: "manque certaines fonctionnalités"
   - idCritere: 6
     numEvaluation: 5
     idEtudiant: 6
     noteCritere: 17.5
+    feedbackCritere: "bien"
   - idCritere: 7
     numEvaluation: 6
     idEtudiant: 4
     noteCritere: 15.0
+    feedbackCritere: "très bien"
   - idCritere: 8
     numEvaluation: 7
     idEtudiant: 5
     noteCritere: 18.0
+    feedbackCritere: "bien"
   - idCritere: 9
     numEvaluation: 7
     idEtudiant: 5
     noteCritere: 16.5
+    feedbackCritere: "bien"
 
 OBTENIR_CRITERE_GROUPE:
   - idCritere: 1
@@ -591,26 +611,32 @@ OBTENIR_TOTAL:
     idEtudiant: 1
     noteEtu: 16.5
     noteAutoEvaluation: 15.0
+    noteGit: 3
   - numEvaluation: 1
     idEtudiant: 2
     noteEtu: 14.0
     noteAutoEvaluation: 14.5
+    noteGit: 3
   - numEvaluation: 3
     idEtudiant: 3
     noteEtu: 18.0
     noteAutoEvaluation: 17.5
+    noteGit: 2
   - numEvaluation: 5
     idEtudiant: 6
     noteEtu: 19.0
     noteAutoEvaluation: 18.5
+    noteGit: 1
   - numEvaluation: 6
     idEtudiant: 4
     noteEtu: 16.0
     noteAutoEvaluation: 15.5
+    noteGit: 3
   - numEvaluation: 7
     idEtudiant: 5
     noteEtu: 21.0
     noteAutoEvaluation: 20.0
+    noteGit: 1
 
 APPARTENIR:
   - idEtudiant: 1

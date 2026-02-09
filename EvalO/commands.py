@@ -62,7 +62,8 @@ def loaddb(filename):
         nb_etu_max_groupe=r['nbEtuMaxGroupe'],
         num_evaluation=r['numEvaluation'],
         lien_git=r['lienGithub'],
-        note_groupe=r['noteGroupe']
+        note_groupe=r['noteGroupe'],
+        note_git=r['noteGit']
     ))
 
     insert('COMPETENCE', lambda r: Competence(
@@ -72,7 +73,8 @@ def loaddb(filename):
     insert('APPRENTISSAGE', lambda r: Apprentissage(
         num_apprentissage=r['numApprentissage'],
         desc_apprentissage=r['descriptionApprentissage'],
-        num_competence=r['numCompetence']
+        num_competence=r['numCompetence'],
+        cree_par_enseignant=r['creeParEnseignant']
     ))
 
     insert('CRITERE', lambda r: Critere(
@@ -129,6 +131,7 @@ def loaddb(filename):
         id_etudiant=r['idEtudiant'],
         id_evaluation=r['numEvaluation'],
         note_etu=r['noteEtu'],
+        note_git=r['noteGit'],
         note_auto_eval=r['noteAutoEvaluation']
     ))
 
@@ -136,7 +139,8 @@ def loaddb(filename):
         id_etudiant=r['idEtudiant'],
         id_critere=r['idCritere'],
         num_evaluation=r['numEvaluation'],
-        note_critere_etudiant=r['noteCritere']
+        note_critere_etudiant=r['noteCritere'],
+        feedback_critere=r['feedbackCritere']
     ))
 
     insert('OBTENIR_BONUS', lambda r: ObtenirBonus(

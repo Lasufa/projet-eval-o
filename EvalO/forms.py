@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, FloatField, TextAreaField, SelectField, HiddenField, PasswordField, RadioField
-from wtforms.validators import DataRequired
+from wtforms.validators import DataRequired, InputRequired, NumberRange
 from EvalO.model import Ressource, Apprentissage, Competence, Etudiant, Groupe, Enseignant, ObtenirTotal, Recevoir
 from hashlib import sha256
 
@@ -39,7 +39,7 @@ class NoterGroupeForm(FlaskForm):
         self.combo_box_groupe.choices = Groupe.liste_groupe_ameliore(num_evaluation, groupe_a_retirer)
 
     combo_box_groupe = SelectField('Groupe associé associée' ,validators=[DataRequired()], coerce=int)
-    note = FloatField('Note', validators=[DataRequired()])
+    note = FloatField('Note', validators=[InputRequired(), NumberRange(min=0, max=20)])
 
 # ! refactor this form to avoid code duplication (merci a copilot pour ce commentaire)
 class NoterEtudiantForm(FlaskForm):
@@ -48,7 +48,7 @@ class NoterEtudiantForm(FlaskForm):
         self.combo_box_etudiant.choices = Etudiant.liste_etudiant(promo_cible, etudiants_a_retirer)
 
     combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
-    note = FloatField('Note', validators=[DataRequired()])
+    note = FloatField('Note', validators=[InputRequired(), NumberRange(min=0, max=20)])
     
 
 class ChoisirEtudiantForm(FlaskForm):

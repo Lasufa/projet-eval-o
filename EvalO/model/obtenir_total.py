@@ -11,16 +11,18 @@ class ObtenirTotal(db.Model):
     id_etudiant = db.Column(db.Integer, ForeignKey('ETUDIANT.id_etudiant'), primary_key=True)
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     note_etu = db.Column(db.Float, default=None)
+    note_git = db.Column(db.Float, default=None)
     note_auto_eval = db.Column(db.Float, default=None)
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_total")
     relation_evaluation = relationship("Evaluation", back_populates="relation_obtenir_total")
 
 
-    def __init__(self,id_etudiant: int , id_evaluation : int,  note_etu : float = None, note_auto_eval : float = None):
+    def __init__(self,id_etudiant: int , id_evaluation : int,  note_etu : float = None, note_git: float = None, note_auto_eval : float = None):
         self.id_etudiant = id_etudiant
         self.num_evaluation = id_evaluation
         self.note_etu = note_etu
+        self.note_git = note_git
         self.note_auto_eval = note_auto_eval
 
     def __repr__(self) -> str:
@@ -41,3 +43,6 @@ class ObtenirTotal(db.Model):
     
     def set_note_etudiant(self, note_final : float):
         self.note_etu = note_final
+
+    def get_note_git_etudiant(self):
+        return self.note_git

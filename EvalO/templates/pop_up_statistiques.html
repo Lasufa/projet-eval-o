@@ -2,7 +2,6 @@
 
 {% block popup %}
 
-
 <link rel="stylesheet" href="{{ url_for('static', filename='css/popup.css') }}">
 <div class="popup">
     <h1>Statistiques {{ evaluation.get_nom_evaluation() }}</h1>
@@ -23,13 +22,11 @@
         <tr>
             <td>{{ competence.get_nom_competence() }}</td>
             <td>{{ evolution }}</td>
-            <td><a href="{{ url_for('dernieres_notes', id_etudiant = id_etudiant)}}" class="btn btn-violet">Retour</a></td>
+            <td><a href="{{ next_url }}" class="btn btn-violet">Retour</a></td>
         </tr>
         {% endfor %}
         </tbody>
     </table>
-
 </div>
-
 
 {% endblock %}
