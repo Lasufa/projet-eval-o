@@ -2,24 +2,34 @@ from functools import wraps
 from EvalO.model.enseignant import Enseignant
 from EvalO.model.etudiant import Etudiant
 from flask_login import current_user
-from flask import redirect, url_for
+from flask import redirect, url_for, abort
 
-def etudiant_required(f):
-    @wraps(f)
-    def login_etudiant(*args, **kwargs):
-        if not current_user.is_authenticated :
-            return redirect(url_for('login_etudiant'))
-        if not isinstance(current_user, Etudiant):
-            return redirect(url_for('login_etudiant'))
-        return f(*args, **kwargs)
-    return login_etudiant
+def etudiant_required(id_param="id_etudiant"):
+    def decorator(f):
+        @wraps(f)
+        def login_etudiant(*args, **kwargs):
+            if not current_user.is_authenticated:
+                return redirect(url_for('login_etudiant'))
+            if not isinstance(current_user, Etudiant):
+                return redirect(url_for('login_etudiant'))
+            route_id = kwargs.get(id_param)
+            if route_id is not None and int(route_id) != int(current_user.get_id_etudiant()):
+                return abort(403)
+            return f(*args, **kwargs)
+        return login_etudiant
+    return decorator
 
-def enseignant_required(f):
-    @wraps(f)
-    def login_enseignant(*args, **kwargs):
-        if not current_user.is_authenticated:
-            return redirect(url_for('login_enseignant'))
-        if not isinstance(current_user, Enseignant):
-            return redirect(url_for('login_enseignant'))
-        return f(*args, **kwargs)
-    return login_enseignant
+def enseignant_required(id_param="id_enseignant"):
+    def decorator(f):
+        @wraps(f)
+        def login_enseignant(*args, **kwargs):
+            if not current_user.is_authenticated:
+                return redirect(url_for('login_enseignant'))
+            if not isinstance(current_user, Enseignant):
+                return redirect(url_for('login_enseignant'))
+            route_id = kwargs.get(id_param)
+            if route_id is not None and int(route_id) != int(current_user.get_id_enseignant()):
+                return abort(403)
+            return f(*args, **kwargs)
+        return login_enseignant
+    return decorator
