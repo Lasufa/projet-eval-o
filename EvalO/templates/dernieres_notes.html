@@ -11,25 +11,25 @@
             </tr>
         </thead>
         <tbody>
-            {% for ens in eval_non_sae%}
+            {% for etudiant in eval_non_sae %}
             <tr> 
-                <td>{{ ens.get_nom_evaluation() }}</td>
+                <td>{{ etudiant.get_nom_evaluation() }}</td>
                 <td>
-                    {% set ns = namespace(found=False) %}
-                    {% for rr in ens.get_relation_recevoir() %}
-                        {%if rr.get_id_etudiant() == id_etudiant%}
-                        {% set ns.found = True %}
-                        <strong>{{ rr.get_note_finale() }}</strong>
+                    {% set namespace = namespace(found=False) %}
+                    {% for relation_recevoir in etudiant.get_relation_recevoir() %}
+                        {%if relation_recevoir.get_id_etudiant() == id_etudiant %}
+                        {% set namespace.found = True %}
+                        <strong>{{ relation_recevoir.get_note_finale() }}</strong>
                         {% endif %}
                     {% endfor %}
-                    {% if ns.found == False %}
+                    {% if namespace.found == False %}
                     <strong>~</strong>
                     {% endif %}
                 </td>
                 <td></td>
                 <td>
-                    {% if ns.found == True %}
-                    <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, id_evaluation=ens.get_num_evaluation()) }}" class="btn btn-violet">Statistique</a>
+                    {% if namespace.found == True %}
+                    <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, id_evaluation=ens.get_num_evaluation()) }}" class="btn btn-violet">Statistiques</a>
                     {% endif %}
                 </td>
             </tr>
@@ -48,28 +48,28 @@
             </tr>
         </thead>
         <tbody>
-            {% for ens in eval_sae %}
+            {% for etudiant in eval_sae %}
             <tr> 
-                <td>{{ ens.get_nom_evaluation() }}</td>
+                <td>{{ etudiant.get_nom_evaluation() }}</td>
                 <td>
-                    {% set ns = namespace(found=False) %}
-                    {% for rot in ens.get_relation_obtenir_total() %}
-                        {%if rot.get_id_etudiant() == id_etudiant%}
-                        {% set ns.found = True %}
-                        <strong>{{ rot.get_note_etudiant() }}</strong>
+                    {% set namespace = namespace(found=False) %}
+                    {% for relation_recevoir in etudiant.get_relation_recevoir() %}
+                        {%if relation_recevoir.get_id_etudiant() == id_etudiant%}
+                        {% set namespace.found = True %}
+                        <strong>{{ relation_recevoir.get_note_finale() }}</strong>
                         {% endif %}
                     {% endfor %}
-                    {% if ns.found == False %}
+                    {% if namespace.found == False %}
                     <strong>~</strong>
                     {% endif %}
                 </td>
                 <td></td>
                 <td>
-                    {% if ns.found == True %}
-                    <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, id_evaluation=ens.get_num_evaluation()) }}" class="btn btn-violet">Statistique</a>
-                    <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=ens.get_num_evaluation(), vue_associe='dernieres_notes') }}" class="btn btn-blanc">afficher barème</a>
+                    {% if namespace.found == True %}
+                    <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, id_evaluation=etudiant.get_num_evaluation()) }}" class="btn btn-violet">Statistiques</a>
+                    <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=etudiant.get_num_evaluation(), vue_associe='dernieres_notes') }}" class="btn btn-blanc">Afficher barème</a>
                     {% else %}
-                    <a href="{{ url_for('bareme_apercu', id_etudiant=id_etudiant, id_evaluation=ens.get_num_evaluation(), vue_associe='dernieres_notes') }}" class="btn btn-blanc">afficher barème</a>
+                    <a href="{{ url_for('bareme_apercu', id_etudiant=id_etudiant, num_evaluation=etudiant.get_num_evaluation(), vue_associe='dernieres_notes') }}" class="btn btn-blanc">Afficher barème</a>
                     {% endif %}
                 </td>
             </tr>
