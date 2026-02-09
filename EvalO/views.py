@@ -1195,25 +1195,6 @@ def noter_grille_SAE_groupe(id_evaluation, id_groupe):
     groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
     form_noter_groupe = ChoisirGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
 
-    # from EvalO.model.grille_note import GrilleNoteEtudiantIndividuel
-
-    # note_critere = GrilleNoteEtudiantIndividuel(id_etudiant, id_evaluation)
-
-    # print(note_critere.get_grille_notes())
-
-    # if id_etudiant is not None:
-    #     etudiant = Etudiant.get_one(id_etudiant)
-
-    #     membres_groupe = [etudiant]
-
-    #     form = BaremeForm(evaluation=evaluation)
-
-    #     return render_template("grille_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les étudiants", subtitle="",
-    #                            membres_groupe=membres_groupe, form=form, evaluation=evaluation, etudiant=etudiant, id_etudiant=etudiant.get_id_etudiant(),
-    #                            note_critere=note_critere, ObtenirLivrable=ObtenirLivrable, ObtenirBonus=ObtenirBonus,
-    #                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir, Remplir=Remplir)
-    # else:
-
     if form_noter_groupe.validate_on_submit() or id_groupe is not None:
         from EvalO.model.grille_note import GrilleNoteGroupe
 
@@ -1385,6 +1366,59 @@ def erase_note_SAE_individuel(id_evaluation, id_etudiant):
         db.session.rollback()
         flash("Erreur lors de la suppression de la note : " + str(e), "danger")
     return redirect(url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=id_evaluation))
+
+@app.route("/noter-etudiant/supprimer-SAE-groupe/<int:num_evaluation>/groupe/<int:id_groupe>/", methods=("POST","GET"))
+def erase_note_SAE_groupe(num_evaluation, id_groupe):
+
+    groupe = Groupe.get_one(id_groupe)
+
+    try:
+
+        db.session.query(Groupe).filter_by(id_groupe=id_groupe).update({Groupe.note_groupe: None})
+        db.session.query(ObtenirCritereGroupe).filter_by(num_evaluation=num_evaluation, id_groupe=id_groupe).delete()
+        db.session.query(ObtenirLivrableGroupe).filter_by(id_groupe=id_groupe).delete()
+        db.session.query(ObtenirBonusGroupe).filter_by(id_groupe=id_groupe).delete()
+
+        db.session.commit()
+
+        for membre in groupe.get_relation_appartenir():
+
+            db.session.query(Recevoir).filter_by(num_evaluation=num_evaluation, id_etudiant=membre.get_id_etudiant()).delete()
+
+            db.session.query(ObtenirTotal).filter_by(num_evaluation=num_evaluation, id_etudiant=membre.get_id_etudiant()).delete()
+            
+            eval = Evaluation.get_one(num_evaluation)
+            criteres = eval.get_relation_critere()
+            livrables = eval.get_relation_livrables()
+            bonuses = eval.get_relation_bonus()
+
+            for critere in criteres:
+                obtenir_critere = ObtenirCritere.get_one(membre.get_id_etudiant(), num_evaluation, critere.get_id_critere())
+                if obtenir_critere:
+                    db.session.delete(obtenir_critere)
+            
+            for livrable in livrables:
+                obtenir_livrable = ObtenirLivrable.get_one(membre.get_id_etudiant(), livrable.get_id_livrable())
+                if obtenir_livrable:
+                    db.session.delete(obtenir_livrable)
+
+            for bonus in bonuses:
+                obtenir_bonus = ObtenirBonus.get_one(membre.get_id_etudiant(), bonus.get_id_bonus())
+                if obtenir_bonus:
+                    db.session.delete(obtenir_bonus)
+
+            db.session.commit()
+
+        flash('Note supprimée avec succès.', 'success')
+    
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de la suppression de la note : " + str(e), "danger")
+        print(str(e))
+
+    return redirect(url_for('noter_etudiants_menu_SAE_groupe', id_evaluation=num_evaluation))
+
+    
 
 @app.route("/feedback/<int:id_evaluation>/etudiant/<int:id_etudiant>/")
 @enseignant_required
