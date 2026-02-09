@@ -1,0 +1,73 @@
+{% extends "base_etudiant.html" %}
+{% block main %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/notes_par_sae.css') }}">
+<div class="container-profil">
+    <section class="icon-profil">
+        <i class="fa-solid fa-user"></i>
+    </section>
+    <section class="infos-profil">
+        <p>{{ etudiant.get_prenom_etudiant() }} {{ etudiant.get_nom_etudiant() }}</p>
+        <p>BUT {{ etudiant.get_annee_but() }}</p>
+    </section>
+    {% for r in saes%}
+    {%if r.ressource_est_sae() == True%}
+    <div class="title-block">{{r.get_nom_ressource()}}</div>
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Évaluation</th>
+                <th>Coeff</th>
+                <th>Note élève</th>
+                <th>Moyenne</th>
+                <th>Action disponible</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in r.get_relation_evaluation() %}
+            <tr>
+                <td> {{e.get_nom_evaluation()}}</td>
+                <td>coeff {{e.get_coef()}}</td>
+                <td>
+                    {% set ns = namespace(found=False) %}
+                    {% for rr in e.get_relation_recevoir() %}
+                    {%if rr.get_id_etudiant() == id_etudiant%}
+                    {% set ns.found = True %}
+                    <strong>{{ rr.get_note_finale() }}</strong>
+                    {% endif %}
+                    {% endfor %}
+                    {% if ns.found == False %}
+                    <strong>~</strong>
+                    {% endif %}
+                </td>
+                <td></td>
+                <td class="test">
+                    <a href="{{ url_for('envoi_git', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation()) }}"
+                        class="btn btn-vert">Envoyer le git</a>
+                    {% if e.get_ressource().est_en_groupe %}
+                    <a href="{{ url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation()) }}"
+                        class="btn btn-vert">Gérer le groupe</a>
+                    {% endif %}
+                    <a href="{{ url_for('consulter_feedback', id_etudiant=id_etudiant, num_evaluation=e.get_num_evaluation()) }}"
+                        class="btn btn-lavande">Feedback</a>
+                    {% if ns.found == False %}
+                    <a href="{{url_for('bareme_apercu', vue_associe='notes_par_sae', num_evaluation=e.num_evaluation, id_etudiant=id_etudiant)}}"
+                        class="btn btn-violet-blanc">Afficher le barème</a>
+                    {% else %}
+                    <a href="{{ url_for('bareme_evaluation', vue_associe='notes_par_sae', id_etudiant=id_etudiant, num_evaluation=e.get_num_evaluation()) }}"
+                        class="btn btn-violet-blanc">Afficher le barème</a>
+                    {% endif %}
+                    <a href="" class="btn btn-violet">Statistiques</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% endfor %}
+</div>
+
+{% block popup %}
+{% endblock %}
+
+
+{% endblock %}

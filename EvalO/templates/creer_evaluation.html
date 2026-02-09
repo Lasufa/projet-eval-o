@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base_professeur.html" %}
 {% block main %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/creer_evaluation.css') }}">
     <div class="container-profil">
@@ -11,7 +11,11 @@
         </section>
     </div>
     <div class="btns-creation-evaluation">
-        <button>Créer une évaluation simple</button>
-        <button>Créer une évaluation SAE</button>
+        <a href="{{url_for('creer_evaluation_menu', promo_cible=1)}}" class="btn-default-lien">Créer une évaluation simple</a>
+        <a href="{{url_for('creer_sae_menu', promo_cible=1)}}" class="btn-default-lien">Créer une évaluation SAE</a>
+        <a href="{{url_for('gerer_acs')}}" class="btn-default-lien">Gérer les apprentissages critiques</a>
+        <div id="btn-retour">
+            <button><a href="{{ url_for('main_professeur')}}">Retour</a></button>
+        </div>
     </div>
 {% endblock %}

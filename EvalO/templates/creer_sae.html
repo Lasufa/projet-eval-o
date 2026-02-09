@@ -1,0 +1,167 @@
+{% extends "base_professeur.html" %}
+{% block main%}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/creer_eval_sae.css') }}">
+{% if sae_is_new %}
+<div class="container-btn-promo">
+    <a href="{{ url_for('creer_sae_menu', promo_cible=1)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
+    <a href="{{ url_for('creer_sae_menu', promo_cible=2)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
+    <a href="{{ url_for('creer_sae_menu', promo_cible=3)}}" class="btn btn-promo {% if promo_cible == 3 %} active {% endif %}">BUT-3</a>
+</div>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+<div class="container-sae">
+    <form method="post" action="{{ url_for('modif_info_sae', promo_cible=promo_cible, key_evaluation=key_evaluation) }}">
+        {{ form_creer_sae.hidden_tag() }}
+
+        {{ form_creer_sae.nom_sae.label }}
+        {{ form_creer_sae.nom_sae(size=8, class_="form-control") }}
+        {{ form_creer_sae.combo_box_ressource.label }}
+        {{ form_creer_sae.combo_box_ressource(class_="form-control") }}
+        {{ form_creer_sae.coef_sae.label }}
+        {{ form_creer_sae.coef_sae(size=8, class_="form-control") }}
+        {{ form_creer_sae.checkbox_demander_git.label }}
+        {{ form_creer_sae.checkbox_demander_git(class_="form-control") }}
+ 
+        {{ form_creer_sae.description.label }}
+        {{ form_creer_sae.description(size=25, class_="form-control") }}
+        <input class ="btn btn-success" type="submit" value ="Sauvgarder les modifications">
+    </form>
+    {% if evaluation.get_relation_critere() | length == 0%}
+    <p>pas encore de critere ajouter</p>
+    {% else %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Nom Critere</th>
+                <th>bareme</th>
+                <th>ACS associé</th>
+                <th>Compétence ACS</th>
+                <th>Type de critère</th>
+                <th>Actions disponibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for critere in evaluation.relation_critere %}
+            <tr>
+                <td>{{critere.get_nom_critere()}}</td>
+                <td>{{critere.get_bareme_critere()}} pts</td>
+                <td>{{critere.get_apprentissage_associe().get_num_apprentissage()}} {{critere.get_apprentissage_associe().get_description_apprentissage()}}</td>
+                <td>{{critere.get_apprentissage_associe().get_relation_competence().get_nom_competence()}}</td>
+                {% if critere.get_mode_evaluation() == 'individuel' %}
+                <td>Critère individuel</td>
+                {% elif critere.get_mode_evaluation() == 'groupe'%}
+                <td>Critère en groupe</td>
+                {% else %}
+                <td>Critère mixte</td>
+                {% endif %}
+                <td>
+                    <a href="{{url_for('supprimer_critere_sae', key_evaluation=key_evaluation, promo_cible=promo_cible, id_critere=critere.get_id_critere())}}" class="btn btn-danger">X</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    <form method="post" action="{{ url_for('ajouter_critere_sae', promo_cible=promo_cible, key_evaluation=key_evaluation) }}">
+        {{ form_ajouter_critere.hidden_tag() }}
+
+        {{ form_ajouter_critere.nom_critere.label }}
+        {{ form_ajouter_critere.nom_critere(size=8, class_="form-control") }}
+        {{ form_ajouter_critere.nbr_points_critere.label }}
+        {{ form_ajouter_critere.nbr_points_critere(size=8, class_="form-control") }}
+        {{ form_ajouter_critere.acs_associe.label }}
+        {{ form_ajouter_critere.acs_associe(class_="form-control") }}
+        {{ form_ajouter_critere.mode_eval.label }}
+        {{ form_ajouter_critere.mode_eval(class_="form-control") }}
+
+        <input class ="btn btn-success" type="submit" value ="Ajouter un critère">
+    </form>
+    {% if evaluation.get_relation_livrables() %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>description</th>
+                <th>bareme</th>
+                <th>Actions disponibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for livrable in evaluation.get_relation_livrables() %}
+            <tr>
+                <td>{{livrable.get_description_livrable()}}</td>
+                <td>{{livrable.get_bareme_livrable()}} pts</td>
+                <td>
+                    <a href="{{url_for('supprimer_livrable_sae', promo_cible=promo_cible, key_evaluation=key_evaluation, id_livrable=livrable.get_id_livrable())}}" class="btn btn-danger">X</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>pas encore de livrable ajouter</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('ajouter_livrable_sae', promo_cible=promo_cible, key_evaluation=key_evaluation) }}">
+        {{ form_ajouter_livrable.hidden_tag() }}
+
+        {{ form_ajouter_livrable.nom_livrable.label }}
+        {{ form_ajouter_livrable.nom_livrable(size=25, class_="form-control") }}
+        {{ form_ajouter_livrable.nbr_points_livrable.label }}
+        {{ form_ajouter_livrable.nbr_points_livrable(size=25, class_="form-control") }}
+        {{ form_ajouter_livrable.mode_eval.label }}
+        {{ form_ajouter_livrable.mode_eval(class_="form-control") }}
+
+        <input class ="btn btn-success" type="submit" value ="Ajouter un livrable">
+    </form>
+    {% if evaluation.get_relation_bonus() %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>description</th>
+                <th>bareme</th>
+                <th>Actions disponibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bonus in evaluation.relation_bonus %}
+            <tr>
+                <td>{{bonus.get_description_bonus()}}</td>
+                <td>{{bonus.get_bareme_bonus()}} pts</td>
+                <td>
+                    <a href="{{url_for('supprimer_bonus_sae', promo_cible=promo_cible, key_evaluation=key_evaluation, id_bonus=bonus.get_id_bonus())}}" class="btn btn-danger">X</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>pas encore de bonus ajouter</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('ajouter_bonus_sae', promo_cible=promo_cible, key_evaluation=key_evaluation) }}">
+        {{ form_ajouter_bonus.hidden_tag() }}
+
+        {{ form_ajouter_bonus.nom_bonus.label }}
+        {{ form_ajouter_bonus.nom_bonus(size=25, class_="form-control") }}
+        {{ form_ajouter_bonus.nbr_points_bonus.label }}
+        {{ form_ajouter_bonus.nbr_points_bonus(size=25, class_="form-control") }}
+        {{ form_ajouter_bonus.mode_eval.label }}
+        {{ form_ajouter_bonus.mode_eval(class_="form-control") }}
+
+        <input class ="btn btn-success" type="submit" value ="Ajouter un bonus">
+    </form>
+</div>
+
+<a href="{{url_for('retour_creer_sae', promo_cible=promo_cible)}}" class="btn btn-secondary">Retour</a>
+<a class="btn btn-primary" href="{{url_for('inserer_sae' , promo_cible=promo_cible, key_evaluation=key_evaluation)}}">Confirmer</a>
+
+{% endblock %}

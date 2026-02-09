@@ -1,0 +1,32 @@
+{% extends "base_professeur.html" %}
+{% block main%}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+<form method="post" action="{{ url_for('insert_acs')}}">
+    {{ form_creer_acs.hidden_tag() }}
+
+    {{ form_creer_acs.nom_acs.label }}
+    {{ form_creer_acs.nom_acs(size=25, class_="form-control") }}
+    {{ form_creer_acs.combo_box_competences.label }}
+    {{ form_creer_acs.combo_box_competences(class_="form-control") }}
+    {{ form_creer_acs.description_acs.label }}
+    {{ form_creer_acs.description_acs(size=25, class_="form-control") }}
+
+    <input class ="btn btn-success" type="submit" value ="Confirmer">
+</form>
+<div id="container-retour">
+    <a class="btn" href="{{ url_for('gerer_acs')}}">Retour</a>
+</div>
+
+
+
+{% endblock %}
