@@ -1368,9 +1368,28 @@ def auto_eval(id_etudiant, num_evaluation, vue_associee):
     return render_template("auto_eval.html",est_enseignant=isinstance(current_user, Enseignant),  title="Auto Evaluation", form=form, evaluation=evaluation, etudiant=etudiant, vue_associee=vue_associee)
 
 @app.route("/auto-eval/<int:id_etudiant>/evaluations/<int:num_evaluation>", methods=["POST"])
-@etudiant_required
+@etudiant_required()
 def inserer_auto_eval(id_etudiant, num_evaluation):
-    return redirect(url_for("dernieres_notes", id_etudiant=id_etudiant))
+    form = AutoEvalForm()
+    if form.note.data < 0 or form.note.data > 20:
+        flash("La note doit être comprise entre 0 et 20.", "warning")
+        return redirect(url_for("auto_eval", id_etudiant=id_etudiant, num_evaluation=num_evaluation, vue_associee="inserer_auto_eval"))
+    if form.validate_on_submit():
+        try:
+            auto_eval = ObtenirTotal.get_one(id_etudiant, num_evaluation)
+            if auto_eval:
+                auto_eval.note_auto_eval = form.note.data
+            else:
+                auto_eval = ObtenirTotal(id_etudiant=id_etudiant,
+                                            id_evaluation=num_evaluation,
+                                            note_auto_eval=form.note.data)
+                db.session.add(auto_eval)
+            db.session.commit()
+            flash("Auto-évaluation envoyée.", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'envoi de l'auto-évaluation : " + str(e), "danger")
+    return redirect(url_for("inserer_auto_eval", id_etudiant=id_etudiant, num_evaluation = num_evaluation))
 
 
 @app.route("/professeur/")

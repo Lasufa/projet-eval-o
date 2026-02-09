@@ -10,11 +10,24 @@
     </div>
 </div>
 <p>lors de {{ evaluation.get_nom_evaluation() }}</p>
-{{ form.note.label }}
-{{ form.note(size =50, class_="form-control") }}
-<div class="container-btn">
-    <a href="{{ url_for('inserer_auto_eval', id_etudiant=etudiant.get_id_etudiant(), num_evaluation=evaluation.get_num_evaluation()) }}" class="btn-violet">Confirmer</a>
-    <a href="{{ url_for('dernieres_notes', id_etudiant=etudiant.get_id_etudiant()) }}" class="btn-violet">Retour</a>
-</div>
+<form method="post" action="{{ url_for('inserer_auto_eval', id_etudiant=etudiant.get_id_etudiant(), num_evaluation=evaluation.get_num_evaluation()) }}">
+    {{ form.hidden_tag() }}
+    {{ form.note.label }}
+    {{ form.note(size =50, class_="form-control") }}
+    <div class="container-btn">
+        <button type="submit" class="btn-violet">Confirmer</button>
+        <a href="{{ url_for('dernieres_notes', id_etudiant=etudiant.get_id_etudiant()) }}" class="btn-violet">Retour</a>
+    </div>
+</form>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, msg in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
 
 {% endblock %}
