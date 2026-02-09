@@ -8,9 +8,9 @@ insert into COMPETENCE (num_competence, nom_competence) values
 -- --------------------
 -- APPRENTISSAGE
 -- --------------------
-insert into APPRENTISSAGE (num_apprentissage, desc_apprentissage, num_competence) values
-('A1', 'Savoir écrire des fonctions simples', 1),
-('A2', 'Savoir faire des jointures SQL', 2);
+insert into APPRENTISSAGE (num_apprentissage, desc_apprentissage, num_competence, cree_par_enseignant) values
+('A1', 'Savoir écrire des fonctions simples', 1, true),
+('A2', 'Savoir faire des jointures SQL', 2, true);
 
 -- --------------------
 -- RESSOURCE

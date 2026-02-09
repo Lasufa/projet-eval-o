@@ -9,30 +9,37 @@ APPRENTISSAGE:
   - numApprentissage: "AC1.01"
     descriptionApprentissage: "Utiliser un framework web moderne"
     numCompetence: 1
+    creeParEnseignant: false
 
   - numApprentissage: "AC1.02"
     descriptionApprentissage: "Collaborer sur un projet en équipe"
     numCompetence: 1
+    creeParEnseignant: false
 
   - numApprentissage: "AC3.11"
     descriptionApprentissage: "Présenter un projet à l’oral"
     numCompetence: 3
+    creeParEnseignant: true
 
   - numApprentissage: "AC1.03"
     descriptionApprentissage: "Mettre en place des tests unitaires"
     numCompetence: 1
+    creeParEnseignant: true
 
   - numApprentissage: "AC2.03"
     descriptionApprentissage: "Gérer un backlog produit"
     numCompetence: 2
+    creeParEnseignant: true
 
   - numApprentissage: "AC5.02"
     descriptionApprentissage: "Modéliser une base de données relationnelle"
     numCompetence: 5
+    creeParEnseignant: false
 
   - numApprentissage: "AC4.05"
     descriptionApprentissage: "Appliquer les bonnes pratiques de sécurité web"
     numCompetence: 4
+    creeParEnseignant: false
 
 
 RESSOURCE:
