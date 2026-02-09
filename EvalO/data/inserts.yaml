@@ -36,37 +36,114 @@ APPRENTISSAGE:
 
 
 RESSOURCE:
-  - nomRessource: "R3.01 Dev Web"
+  # Promo 1
+  - nomRessource: "R1.01 Initiation au développement"
     promoCible: 1
     estSAE: false
     estEnGroupe: false
-    semestreRessource: 3
-  - nomRessource: "R1.01 Initiation au développement"
-    promoCible: 2
+    semestreRessource: 1
+
+  - nomRessource: "R1.02 Algorithmique"
+    promoCible: 1
     estSAE: false
     estEnGroupe: false
     semestreRessource: 1
-  - nomRessource: "SAE Mobile"
-    promoCible: 3
-    estSAE: true
-    estEnGroupe: true
-    semestreRessource: 4
-  - nomRessource: "SAE Web"
-    promoCible: 2
-    estSAE: true
-    estEnGroupe: false
-    semestreRessource: 3
-  - nomRessource: "R4.02 Sécurité Web"
-    promoCible: 3
+
+  - nomRessource: "R1.03 Architecture des ordinateurs"
+    promoCible: 1
     estSAE: false
     estEnGroupe: false
-    semestreRessource: 5
-  - nomRessource: "R2.03 Bases de données"
+    semestreRessource: 1
+
+  - nomRessource: "SAE Découverte informatique"
+    promoCible: 1
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 1
+
+  - nomRessource: "SAE Programmation de base"
+    promoCible: 1
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 2
+
+  - nomRessource: "SAE Mini-projet web"
+    promoCible: 1
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 2
+
+
+  # Promo 2
+  - nomRessource: "R3.01 Développement orienté objet"
     promoCible: 2
     estSAE: false
     estEnGroupe: false
     semestreRessource: 2
+
+  - nomRessource: "R3.03 Bases de données"
+    promoCible: 2
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 2
+
+  - nomRessource: "R4.01 Dev Web"
+    promoCible: 2
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 3
+
+  - nomRessource: "SAE Web"
+    promoCible: 2
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 3
+
+  - nomRessource: "SAE Backend API"
+    promoCible: 2
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 3
+
+  - nomRessource: "SAE Données & SQL"
+    promoCible: 2
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 4
+
+
+  # Promo 3
+  - nomRessource: "R5.01 Réseaux avancés"
+    promoCible: 3
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 4
+
+  - nomRessource: "R5.02 Sécurité Web"
+    promoCible: 3
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 5
+
+  - nomRessource: "R6.01 DevOps et intégration continue"
+    promoCible: 3
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 5
+
   - nomRessource: "SAE Cloud"
+    promoCible: 3
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 5
+
+  - nomRessource: "SAE Sécurité applicative"
+    promoCible: 3
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 6
+
+  - nomRessource: "SAE Projet professionnel"
     promoCible: 3
     estSAE: true
     estEnGroupe: true
