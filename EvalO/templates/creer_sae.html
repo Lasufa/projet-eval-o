@@ -46,6 +46,7 @@
                 <th>Nom Critere</th>
                 <th>bareme</th>
                 <th>ACS associé</th>
+                <th>Compétence ACS</th>
                 <th>Type de critère</th>
                 <th>Actions disponibles</th>
             </tr>
@@ -56,6 +57,7 @@
                 <td>{{critere.get_nom_critere()}}</td>
                 <td>{{critere.get_bareme_critere()}} pts</td>
                 <td>{{critere.get_apprentissage_associe().get_num_apprentissage()}} {{critere.get_apprentissage_associe().get_description_apprentissage()}}</td>
+                <td>{{critere.get_apprentissage_associe().get_relation_competence().get_nom_competence()}}</td>
                 {% if critere.get_mode_evaluation() == 'individuel' %}
                 <td>Critère individuel</td>
                 {% elif critere.get_mode_evaluation() == 'groupe'%}
