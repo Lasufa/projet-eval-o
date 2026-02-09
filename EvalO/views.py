@@ -248,14 +248,14 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
     les_evaluations = Evaluation.all()
     etudiant = Etudiant.get_one(id_etudiant)
     list_evals_bonne_annee = []
-    for e in les_evaluations:
-        ressource = e.get_ressource()
+    for evaluation in les_evaluations:
+        ressource = evaluation.get_ressource()
         if ressource.get_promo_cible() == etudiant.get_annee_but():
-            list_evals_bonne_annee.append(e)
-    evaluations = [e for e in list_evals_bonne_annee if
-                   e.get_date() > datetime.now().date() - relativedelta(year=1)]
-    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == False]
-    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == True]
+            list_evals_bonne_annee.append(evaluation)
+    evaluations = [evaluation for evaluation in list_evals_bonne_annee if
+                   evaluation.get_date() > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [evaluation_non_sae for evaluation_non_sae in evaluations if evaluation_non_sae.get_ressource() and evaluation_non_sae.get_ressource().ressource_est_sae() == False]
+    sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
 
     note_eleve=Recevoir.get_one(id_etudiant, num_evaluation).get_note_finale()
     note_auto_eval=ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_auto_eval()
