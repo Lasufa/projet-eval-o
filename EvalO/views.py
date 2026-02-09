@@ -1223,6 +1223,8 @@ def insert_note(id_evaluation):
             except Exception as e:
                 db.session.rollback()
                 flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
+    elif form_noter_etudiant.is_submitted():
+        flash("La note doit être comprise entre 0 et 20.", "warning")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
 
@@ -1250,6 +1252,8 @@ def insert_note_groupe(id_evaluation):
             except Exception as e:
                 db.session.rollback()
                 flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
+    elif form_noter_groupe.is_submitted():
+        flash("La note doit être comprise entre 0 et 20.", "warning")
     return redirect(url_for('noter_groupe', id_evaluation=id_evaluation))
 
 
