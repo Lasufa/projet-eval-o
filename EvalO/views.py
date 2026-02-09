@@ -914,6 +914,8 @@ def update_grille():
     num_evaluation = data.get('num_evaluation', None)
     id_groupe = data.get('id_groupe', None)
 
+    print(id_groupe + " id groupe dans update grille ")
+
     if num_evaluation is None:
         flash("Aucun ID d'évaluation fourni.", "danger")
         return jsonify({'success': False, 'error': str(e)})
@@ -921,6 +923,8 @@ def update_grille():
     # --- Example: print to verify ---
     print('Grille:', grille)
     print('Total par étudiant:', total_par_etudiant)
+
+
 
     try:
 
@@ -946,7 +950,7 @@ def update_grille():
             else:
                 obtenir_critere_groupe = ObtenirCritereGroupe.get_one(id_groupe, num_evaluation, id_critere)
                 if obtenir_critere_groupe:
-                    obtenir_critere_groupe.set_note_critere_groupe(note)
+                    obtenir_critere_groupe.set_note_critere(note)
                     db.session.commit()
                 else:
                     new_obtenir_critere_groupe = ObtenirCritereGroupe(id_groupe=id_groupe,
@@ -960,7 +964,7 @@ def update_grille():
         for livrable in grille['livrables']:
             id_livrable = livrable['id_livrable']
             note = livrable['note']
-            if critere.get('id_etu', None) != "0":
+            if livrable.get('id_etu', None) != "0":
                 id_etu = livrable['id_etu']
                 obtenir_livrable = ObtenirLivrable.get_one(id_etu, id_livrable)
                 if obtenir_livrable:
@@ -975,7 +979,7 @@ def update_grille():
             else:
                 obtenir_livrable_groupe = ObtenirLivrableGroupe.get_one(id_groupe, id_livrable)
                 if obtenir_livrable_groupe:
-                    obtenir_livrable_groupe.set_note_livrable_groupe(note)
+                    obtenir_livrable_groupe.set_note_livrable(note)
                     db.session.commit()
                 else:
                     new_obtenir_livrable_groupe = ObtenirLivrableGroupe(id_groupe=id_groupe,
@@ -1004,7 +1008,7 @@ def update_grille():
             else:
                 obtenir_bonus_groupe = ObtenirBonusGroupe.get_one(id_groupe, id_bonus)
                 if obtenir_bonus_groupe:
-                    obtenir_bonus_groupe.set_note_bonus_groupe(note)
+                    obtenir_bonus_groupe.set_note_bonus(note)
                     db.session.commit()
                 else:
                     new_obtenir_bonus_groupe = ObtenirBonusGroupe(id_groupe=id_groupe,
@@ -1029,6 +1033,7 @@ def update_grille():
                                         note_auto_eval=0)
                     db.session.add(obtenir_total)
                     db.session.commit()
+                print("obtenir_total mise a jour")
             else:
                 groupe = Groupe.get_one(id_groupe)
                 groupe.set_note_groupe(note_final)
@@ -1066,6 +1071,74 @@ def donner_note_final_individuel(num_evaluation, id_etudiant):
         flash("Erreur lors de l'insertion de la note finale : " + str(e), "danger")
     return redirect(url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=num_evaluation))
 
+@app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/groupe/<int:id_groupe>/etudiant/<int:id_etudiant>/est-individuel/<int:final_est_inidviduel>", methods=("POST","GET"))
+def donner_note_final_SAE_groupe(num_evaluation, final_est_inidviduel :bool , id_etudiant,  id_groupe):
+    id_enseignant = current_user.get_id()
+    form_brareme = BaremeForm(evaluation=Evaluation.get_one(num_evaluation))    
+    final_est_inidviduel = bool(final_est_inidviduel)
+    try :
+        if final_est_inidviduel:
+            if ObtenirTotal.get_one(id_etudiant, num_evaluation):
+                totalpts = form_brareme.total_individuel
+                note = ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_etudiant()  
+                note_final = (note / totalpts) * 20 
+                if Recevoir.get_one(id_etudiant, num_evaluation):
+                    recevoir = Recevoir.get_one(id_etudiant, num_evaluation)
+                    recevoir.set_note_finale(note_final)
+                    db.session.commit()
+                else:
+                    new_recevoir = Recevoir(id_etudiant=id_etudiant,
+                                            num_evaluation=num_evaluation,
+                                            note_finale=round(note_final, 2))
+                    db.session.add(new_recevoir)
+                    db.session.commit()
+                    flash("Note ajouté", "success") 
+            else:
+                flash("Aucune note trouvée pour cet étudiant.", "danger")
+        elif not final_est_inidviduel and id_groupe is not None:
+            if Groupe.get_one(id_groupe).get_note_groupe() is not None:
+                totalpts = form_brareme.total_groupe
+                note = Groupe.get_one(id_groupe).get_note_groupe()
+                note_final = (note / totalpts) * 20
+                if Recevoir.get_one(id_etudiant, num_evaluation):
+                    recevoir = Recevoir.get_one(id_etudiant, num_evaluation)
+                    recevoir.set_note_finale(note_final)
+                    db.session.commit()
+                else:
+                    new_recevoir = Recevoir(id_etudiant=id_etudiant,
+                                            num_evaluation=num_evaluation,
+                                            note_finale=round(note_final, 2))
+                    db.session.add(new_recevoir)
+                    db.session.commit()
+                    flash("Note ajouté", "success") 
+            else:
+                flash("Aucune note trouvée pour ce groupe.", "danger")
+                return redirect(url_for('noter_grille_SAE_groupe', id_evaluation=num_evaluation, id_groupe=id_groupe))
+        else:
+            flash("Données insuffisantes pour calculer la note finale.", "danger")
+            return redirect(url_for('noter_grille_SAE_groupe', id_evaluation=num_evaluation, id_groupe=id_groupe))
+
+
+        if Remplir.get_one(id_etudiant, num_evaluation, id_enseignant):
+            remplir = Remplir.get_one(id_etudiant, num_evaluation, id_enseignant)
+            remplir.set_note_individuelle_choisi(final_est_inidviduel)
+            session.commit()
+        else:
+            new_remplir = Remplir(id_etudiant=id_etudiant,
+                                num_evaluation=num_evaluation,
+                                id_enseignant=id_enseignant,
+                                note_individuelle_choisi=final_est_inidviduel)
+            db.session.add(new_remplir)
+            db.session.commit()
+        
+        return redirect(url_for('noter_grille_SAE_groupe', id_evaluation=num_evaluation, id_groupe=id_groupe))
+    
+    except Exception as e:
+        db.session.rollback()
+        flash("Erreur lors de l'insertion de la note finale : " + str(e), "danger")
+        return redirect(url_for('noter_grille_SAE_groupe', id_evaluation=num_evaluation, id_groupe=id_groupe))
+
+    
 
 @app.route("/professeur/noter-sae-individuel/<int:id_evaluation>/", defaults={'id_etudiant':None}, methods=("POST","GET"))
 @app.route("/professeur/noter-sae-individuel/<int:id_evaluation>/etudiant/<int:id_etudiant>", methods=("POST","GET"))
@@ -1116,6 +1189,9 @@ def noter_grille_SAE_individuel(id_evaluation, id_etudiant):
 @enseignant_required
 def noter_grille_SAE_groupe(id_evaluation, id_groupe):
     evaluation = Evaluation.get_one(id_evaluation)
+    all_groupe = session.query(Groupe).filter_by(num_evaluation=id_evaluation).all()
+    groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
+    form_noter_groupe = ChoisirGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
 
     # from EvalO.model.grille_note import GrilleNoteEtudiantIndividuel
 
@@ -1133,15 +1209,16 @@ def noter_grille_SAE_groupe(id_evaluation, id_groupe):
     #     return render_template("grille_SAE_individuel.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les étudiants", subtitle="",
     #                            membres_groupe=membres_groupe, form=form, evaluation=evaluation, etudiant=etudiant, id_etudiant=etudiant.get_id_etudiant(),
     #                            note_critere=note_critere, ObtenirLivrable=ObtenirLivrable, ObtenirBonus=ObtenirBonus,
-    #                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir)
+    #                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir, Remplir=Remplir)
     # else:
 
-    evaluation = Evaluation.get_one(id_evaluation)
-    all_groupe = session.query(Groupe).filter_by(num_evaluation=id_evaluation).all()
-    groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
-    form_noter_groupe = ChoisirGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
-    if form_noter_groupe.validate_on_submit():
-        groupe = Groupe.get_one(form_noter_groupe.combo_box_groupe.data)
+ 
+    if form_noter_groupe.validate_on_submit() or id_groupe is not None:
+
+        if id_groupe is not None:
+            groupe = Groupe.get_one(id_groupe)
+        else:
+            groupe = Groupe.get_one(form_noter_groupe.combo_box_groupe.data)
         print("le groupe choisi est :" + str(groupe.get_id_groupe()))
 
         appartenir = session.query(Appartenir).filter_by(id_groupe=groupe.get_id_groupe()).all()
@@ -1157,7 +1234,7 @@ def noter_grille_SAE_groupe(id_evaluation, id_groupe):
         return render_template("grille_SAE_groupe.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les groupes", subtitle="",
                             membre_du_groupe=membres_groupe, form=form, evaluation=evaluation, groupe=groupe, id_groupe=groupe.get_id_groupe(),
                             ObtenirLivrable=ObtenirLivrable, ObtenirBonus=ObtenirBonus,
-                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir)
+                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir, Remplir=Remplir)
     
     return redirect(url_for('noter_etudiants_menu_SAE_groupe', id_evaluation=id_evaluation))
 

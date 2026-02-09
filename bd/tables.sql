@@ -103,8 +103,8 @@ create or replace table REMPLIR(
     num_evaluation int,
     id_etudiant int,
     id_enseignant int,
-    note_individuelle_choisi decimal(4, 2) check (note_individuelle_choisi between 0 and 20),
-    primary key(num_evaluation, id_etudiant)
+    note_individuelle_choisi boolean,
+    primary key(num_evaluation, id_etudiant, id_enseignant)
 );
 
 create or replace table OBTENIR_CRITERE(

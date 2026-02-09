@@ -179,7 +179,12 @@
                     {% for membre in membre_du_groupe %}
                     <td style="border:None;">
                         <div class="container-btn-note">
-                            <a href="" class="btn btn-lavande">note indiv</a>
+                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel=1, id_etudiant=membre.get_id_etudiant(), id_groupe=1)}}" 
+                                class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id())
+                                        and Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation()).get_note_individuelle_choisi() %}
+                                    btn-success
+                                    {% else %}
+                                    btn-lavande {% endif %}" >note indiv</a>
                             <a href="" class="btn btn-lavande">note groupe</a>
                         </div>
                     </td>
@@ -191,10 +196,6 @@
 
         <input type="submit" value="Sauvgarder les modifications", class="btn btn-primary">
     </form>
-
-    <!-- <p><strong>Mode de notation :</strong>
-        {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
-    </p> -->
 
     <a href="" class="btn btn-blanc">Appliquer la formule equitable</a>
 
@@ -312,6 +313,8 @@
         console.log(grille_rempli);
         console.log(pts_par_etudiant);
 
+        console.log("envoi du fetch");
+
 
         // -----------------------------------------
         // Code Générer avec l'aide de ChatGPT
@@ -325,7 +328,7 @@
             grille: grille_rempli,
             total_par_etudiant: pts_par_etudiant,
             num_evaluation: document.getElementById('num_evaluation').value,
-            id_groupe: document.getElementById(id_groupe).value
+            id_groupe: document.getElementById('id_groupe').value
             })
         })
         .then(response => response.json())
