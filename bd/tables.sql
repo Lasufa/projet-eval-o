@@ -6,7 +6,8 @@ create or replace table COMPETENCE(
 create or replace table APPRENTISSAGE(
     num_apprentissage varchar(10) primary key,
     desc_apprentissage varchar(100) default '',
-    num_competence int
+    num_competence int,
+    cree_par_enseignant boolean
 );
 
 create or replace table RESSOURCE(
@@ -46,6 +47,7 @@ create or replace table ENSEIGNANT(
 create or replace table GROUPE(
     id_groupe int primary key auto_increment,
     nom_groupe varchar(20),
+    note_git decimal(4, 2) default null check (note_git >= 0 and note_git <= 20),
     note_groupe decimal(4, 2) default 0 check (note_groupe >= 0 and note_groupe <= 20),
     nb_etu_max_groupe int default 2 check (nb_etu_max_groupe>=2),
     lien_git varchar(100),
@@ -60,7 +62,7 @@ create or replace table CRITERE(
     nom_critere varchar(100) default '',
     num_apprentissage varchar(10),
     bareme_critere decimal(4, 2) default 0 check (bareme_critere >= 0 and bareme_critere <= 20),
-    mode_evaluation ENUM('individuel', 'groupe', 'mixte') not null default 'mixte',
+    mode_evaluation enum('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_critere, num_evaluation)
 );
 
@@ -69,7 +71,7 @@ create or replace table BONUS(
     num_evaluation int,
     description_bonus varchar(100) default '',
     bareme_bonus decimal(4, 2) default 0 check (bareme_bonus >= 0 and bareme_bonus <= 20),
-    mode_evaluation ENUM('individuel', 'groupe', 'mixte') not null default 'mixte',
+    mode_evaluation enum('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_bonus, num_evaluation)
 );
 
@@ -78,7 +80,7 @@ create or replace table LIVRABLE(
     num_evaluation int,
     description_livrable varchar(100),
     bareme_livrable decimal(4, 2) default 0 check (bareme_livrable >= 0 and bareme_livrable <= 20),
-    mode_evaluation ENUM('individuel', 'groupe', 'mixte') not null default 'mixte',
+    mode_evaluation enum('individuel', 'groupe', 'mixte') not null default 'mixte',
     primary key(id_livrable, num_evaluation)
 );
 
@@ -112,6 +114,7 @@ create or replace table OBTENIR_CRITERE(
     num_evaluation int,
     id_etudiant int,
     note_critere_etudiant decimal(4, 2) check (note_critere_etudiant >= 0 and note_critere_etudiant <= 20),
+    feedback_critere varchar(500),
     primary key(id_critere, num_evaluation, id_etudiant)
 );
 
@@ -133,6 +136,7 @@ create or replace table OBTENIR_TOTAL(
     num_evaluation int,
     id_etudiant int,
     note_etu decimal(4, 2) check (note_etu >= 0 and note_etu <= 20),
+    note_git decimal(4, 2) check (note_git >= 0 and note_git <= 20),
     note_auto_eval decimal(4, 2) check (note_auto_eval >= 0 and note_auto_eval <= 20),
     primary key(num_evaluation, id_etudiant)
 );

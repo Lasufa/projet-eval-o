@@ -10,18 +10,23 @@ class ObtenirCritere(db.Model):
     num_evaluation = db.Column(db.Integer, ForeignKey("CRITERE.num_evaluation"), primary_key=True)
     id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere"), primary_key=True)
     note_critere_etudiant = db.Column(db.Integer)
+    feedback_critere = db.Column(db.String(500))
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_critere")
     relation_critere = relationship("Critere", back_populates="relation_obtenir_critere", foreign_keys=[id_critere])
 
-    def __init__(self, id_etudiant : int, id_critere : int, note_critere_etudiant : float, num_evaluation: int):
+    def __init__(self, id_etudiant : int, id_critere : int, note_critere_etudiant : float, num_evaluation: int, feedback_critere: str = ""):
         self.id_etudiant = id_etudiant
         self.id_critere = id_critere
         self.note_critere_etudiant = note_critere_etudiant
         self.num_evaluation = num_evaluation
+        self.feedback_critere = feedback_critere
 
     def __repr__(self) -> str:
         return "<Note Etudiant %d>" % self.id_etudiant
+
+    def set_feedback_critere(self, feedback_critere):
+        self.feedback_critere = feedback_critere
 
     def get_id_etudiant(self):
         return self.id_etudiant
