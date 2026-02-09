@@ -73,7 +73,8 @@ def loaddb(filename):
     insert('APPRENTISSAGE', lambda r: Apprentissage(
         num_apprentissage=r['numApprentissage'],
         desc_apprentissage=r['descriptionApprentissage'],
-        num_competence=r['numCompetence']
+        num_competence=r['numCompetence'],
+        cree_par_enseignant=r['creeParEnseignant']
     ))
 
     insert('CRITERE', lambda r: Critere(

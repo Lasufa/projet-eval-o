@@ -6,7 +6,8 @@ create or replace table COMPETENCE(
 create or replace table APPRENTISSAGE(
     num_apprentissage varchar(10) primary key,
     desc_apprentissage varchar(100) default '',
-    num_competence int
+    num_competence int,
+    cree_par_enseignant boolean
 );
 
 create or replace table RESSOURCE(

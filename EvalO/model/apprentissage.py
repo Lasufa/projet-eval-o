@@ -9,14 +9,19 @@ class Apprentissage(db.Model):
     num_apprentissage = db.Column(db.String(10), primary_key=True)
     desc_apprentissage = db.Column(db.String(50))
     num_competence = db.Column(db.Integer, ForeignKey('COMPETENCE.num_competence'),)
+    cree_par_enseignant = db.Column(db.Boolean, default=False)
 
     relation_competence = relationship("Competence", back_populates="relation_apprentissage")
     relation_critere = relationship("Critere", back_populates="relation_apprentissage")
 
-    def __init__(self, num_apprentissage: str, desc_apprentissage: str, num_competence : int):
+    def __init__(self, num_apprentissage: str, desc_apprentissage: str, num_competence : int, cree_par_enseignant: bool = False):
         self.num_apprentissage = num_apprentissage
         self.desc_apprentissage = desc_apprentissage
         self.num_competence = num_competence
+        self.cree_par_enseignant = cree_par_enseignant
+
+    def est_cree_par_enseignant(self):
+        return self.cree_par_enseignant
 
     def ajouter_critere(self, critere) -> None:
         self.relation_critere.append(critere)
