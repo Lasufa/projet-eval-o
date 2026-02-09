@@ -55,12 +55,12 @@ def logout():
     return redirect(url_for("main_page"))
 
 @app.route("/etudiant/")
-@etudiant_required
+@etudiant_required()
 def main_etudiant():
     return render_template("base_etudiant.html", id_etudiant=current_user.get_id_etudiant(), est_etudiant=isinstance(current_user, Etudiant))
 
 @app.route("/etudiant/sae/<int:id_etudiant>/git/<int:id_evaluation>/", methods=("POST", "GET"))
-@etudiant_required
+@etudiant_required()
 def envoi_git(id_etudiant, id_evaluation):
     """L'etudiant peut envoyer son lien git pour une sae
 
@@ -94,7 +94,7 @@ def envoi_git(id_etudiant, id_evaluation):
     return render_template("envoi_git.html", form=form_lien_git, title="Envoyer votre git", subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant, id_evaluation=id_evaluation, est_etudiant=isinstance(current_user, Etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/rejoindre-un-groupe/<int:id_evaluation>/", methods=("POST", "GET"))
-@etudiant_required
+@etudiant_required()
 def rejoindre_groupe(id_etudiant, id_evaluation):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm(id_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
@@ -143,7 +143,7 @@ def rejoindre_groupe(id_etudiant, id_evaluation):
     return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe,id_etudiant=id_etudiant,id_evaluation=id_evaluation, est_etudiant=isinstance(current_user, Etudiant), title="Rejoindre un groupe", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/cree-groupe/<int:id_evaluation>/", methods=("POST","GET"))
-@etudiant_required
+@etudiant_required()
 def creer_groupe(id_etudiant, id_evaluation):
     etudiant = Etudiant.get_one(id_etudiant)
     groupe = Groupe(etudiant.get_prenom_etudiant(), 4, id_evaluation)
@@ -169,7 +169,7 @@ def creer_groupe(id_etudiant, id_evaluation):
     return redirect(url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=id_evaluation, est_etudiant=isinstance(current_user, Etudiant)))
 
 @app.route("/etudiant/<int:id_etudiant>/eraser-groupe/<int:id_evaluation>/", methods=["POST"])
-@etudiant_required
+@etudiant_required()
 def eraser_groupe(id_etudiant, id_evaluation):
     lien = (
         db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant).filter(Groupe.num_evaluation == id_evaluation).first())
@@ -188,7 +188,7 @@ def eraser_groupe(id_etudiant, id_evaluation):
     return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation,est_etudiant=isinstance(current_user, Etudiant)))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
-@etudiant_required
+@etudiant_required()
 def notes_par_competences(id_etudiant):
     etudiant = Etudiant.get_one_or_404(id_etudiant)
     competences = Competence.all()
@@ -228,7 +228,7 @@ def notes_par_competences(id_etudiant):
                            subtitle="", id_etudiant=etudiant.get_id_etudiant())
 
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
-@etudiant_required
+@etudiant_required()
 def dernieres_notes(id_etudiant):
     les_evaluations = Evaluation.all()
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
@@ -244,7 +244,7 @@ def dernieres_notes(id_etudiant):
     return render_template("dernieres_notes.html", eval_sae=sae, eval_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:id_evaluation>/statistiques")
-@etudiant_required
+@etudiant_required()
 def pop_up_statistiques(id_etudiant, id_evaluation):
     les_evaluations = Evaluation.all()
     etudiant = Etudiant.get_one(id_etudiant)
@@ -280,7 +280,7 @@ def pop_up_statistiques(id_etudiant, id_evaluation):
                            est_etudiant=isinstance(current_user, Etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
-@etudiant_required
+@etudiant_required()
 def notes_par_ressource(id_etudiant):
     etudiant = Etudiant.get_one(id_etudiant)
     annee_but = etudiant.get_annee_but()
@@ -288,14 +288,14 @@ def notes_par_ressource(id_etudiant):
     return render_template("notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par ressources", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
-@etudiant_required
+@etudiant_required()
 def notes_par_sae(id_etudiant):
     les_sae = Ressource.all()
     etudiant = Etudiant.get_one(id_etudiant)
     return render_template("notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/<int:num_evaluation>/feedback")
-@etudiant_required
+@etudiant_required()
 def consulter_feedback(id_etudiant, num_evaluation):
     etudiant=Etudiant.get_one(id_etudiant)
     evaluation=Evaluation.get_one(num_evaluation)
@@ -306,7 +306,7 @@ def consulter_feedback(id_etudiant, num_evaluation):
     return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/bareme/<int:num_evaluation>/")
-@etudiant_required
+@etudiant_required()
 def bareme_evaluation(id_etudiant, num_evaluation, vue_associe):
 
     evaluation = Evaluation.get_one(num_evaluation)
