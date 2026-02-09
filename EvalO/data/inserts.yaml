@@ -223,7 +223,7 @@ ETUDIANT:
     anneeBUT: 1
     motDePasse: "1234"
   - nomEtudiant: "etu"
-    prenomEtudiant: "12"
+    prenomEtudiant: "toto"
     anneeBUT: 1
     motDePasse: "12"
   - nomEtudiant: "Nguyen"

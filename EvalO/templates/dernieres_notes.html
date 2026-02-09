@@ -69,7 +69,8 @@
                     <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, id_evaluation=ens.get_num_evaluation()) }}" class="btn btn-violet">Statistique</a>
                     <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=ens.get_num_evaluation(), vue_associe='dernieres_notes') }}" class="btn btn-blanc">afficher barème</a>
                     {% else %}
-                    <a href="{{ url_for('bareme_apercu', id_etudiant=id_etudiant, id_evaluation=ens.get_num_evaluation(), vue_associe='dernieres_notes') }}" class="btn btn-blanc">afficher barème</a>
+                    <a href="{{ url_for('bareme_apercu', id_etudiant=id_etudiant, num_evaluation=ens.get_num_evaluation(), vue_associe='dernieres_notes') }}" class="btn btn-blanc">afficher barème</a>
+                    <a href="{{ url_for('auto_eval', id_etudiant=id_etudiant, num_evaluation=ens.get_num_evaluation(), vue_associee='dernieres_notes') }}" class="btn btn-vert">Auto Evaluation</a>
                     {% endif %}
                 </td>
             </tr>
