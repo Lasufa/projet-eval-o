@@ -1358,11 +1358,20 @@ def submit_feedback(id_evaluation, id_etudiant):
             flash("Erreur lors de l'enregistrement du feedback : " + str(e), "danger")
     return redirect(url_for('noter_etudiant', id_evaluation=id_evaluation))
 
-@app.route("/auto-eval/")
-@enseignant_required()
-def auto_eval():
+@app.route("/auto-eval/<int:id_etudiant>/<string:vue_associee>/<int:num_evaluation>", methods=["GET"])
+@etudiant_required()
+def auto_eval(id_etudiant, num_evaluation, vue_associee):
     form = AutoEvalForm()
-    return render_template("auto_eval.html",est_enseignant=isinstance(current_user, Enseignant),  title="Auto Evaluation", form=form)
+    etudiant=Etudiant.get_one(id_etudiant)
+    evaluation=Evaluation.get_one(num_evaluation)
+
+    return render_template("auto_eval.html",est_enseignant=isinstance(current_user, Enseignant),  title="Auto Evaluation", form=form, evaluation=evaluation, etudiant=etudiant, vue_associee=vue_associee)
+
+@app.route("/auto-eval/<int:id_etudiant>/evaluations/<int:num_evaluation>", methods=["POST"])
+@etudiant_required
+def inserer_auto_eval(id_etudiant, num_evaluation):
+    return redirect(url_for("dernieres_notes", id_etudiant=id_etudiant))
+
 
 @app.route("/professeur/")
 @enseignant_required()

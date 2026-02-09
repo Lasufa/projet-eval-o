@@ -5,16 +5,16 @@
 <div class="container-etu">
     <i class="fa-solid fa-user icon"></i>
     <div>
-        <p>hello world</p>
+        <p>{{ etudiant.get_prenom_etudiant() }} {{ etudiant.get_nom_etudiant() }}</p>
         <p>2 eme annee BUT</p>
     </div>
 </div>
-<p>lors de la SAE Web</p>
+<p>lors de {{ evaluation.get_nom_evaluation() }}</p>
 {{ form.note.label }}
 {{ form.note(size =50, class_="form-control") }}
 <div class="container-btn">
-    <button>confirmer</button>
-    <button>retour</button>
+    <a href="{{ url_for('inserer_auto_eval', id_etudiant=etudiant.get_id_etudiant(), num_evaluation=evaluation.get_num_evaluation()) }}" class="btn-violet">Confirmer</a>
+    <a href="{{ url_for('dernieres_notes', id_etudiant=etudiant.get_id_etudiant()) }}" class="btn-violet">Retour</a>
 </div>
 
 {% endblock %}
