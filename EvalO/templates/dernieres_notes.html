@@ -30,7 +30,7 @@
             </td>
             <td>
                 {% if namespace_evaluation.found %}
-                <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, id_evaluation=evaluation.get_num_evaluation()) }}"
+                <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation()) }}"
                     class="btn btn-violet">Statistiques</a>
                 {% endif %}
             </td>
