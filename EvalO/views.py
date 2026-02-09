@@ -233,15 +233,15 @@ def dernieres_notes(id_etudiant):
     les_evaluations = Evaluation.all()
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     list_evals_bonne_annee = []
-    for e in les_evaluations:
-        ressource = e.get_ressource()
+    for evalution in les_evaluations:
+        ressource = evalution.get_ressource()
         if ressource.get_promo_cible() == etudiant.get_annee_but():
-            list_evals_bonne_annee.append(e)
+            list_evals_bonne_annee.append(evalution)
     date_min_evaluations = date.today() - relativedelta(years=1)
-    evaluations = [e for e in list_evals_bonne_annee if e.get_date() > date_min_evaluations]
-    non_sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == False]
-    sae = [e for e in evaluations if e.get_ressource() and e.get_ressource().ressource_est_sae() == True]
-    return render_template("dernieres_notes.html", eval_sae=sae , eval_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
+    evaluations = [evaluation for evaluation in list_evals_bonne_annee if evaluation.get_date() > date_min_evaluations]
+    non_sae = [evaluation for evaluation in evaluations if evaluation.get_ressource() and evaluation.get_ressource().ressource_est_sae() == False]
+    sae = [evaluation for evaluation in evaluations if evaluation.get_ressource() and evaluation.get_ressource().ressource_est_sae() == True]
+    return render_template("dernieres_notes.html", eval_sae=sae, eval_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:id_evaluation>/statistiques")
 @etudiant_required
