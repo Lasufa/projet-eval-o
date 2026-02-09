@@ -44,8 +44,8 @@ insert into ENSEIGNANT (id_enseignant, nom_enseignant, prenom_enseignant, mot_de
 -- --------------------
 -- GROUPE
 -- --------------------
-insert into GROUPE (id_groupe, nom_groupe, note_groupe, nb_etu_max_groupe, lien_git, num_evaluation) values
-(1, 'Groupe A', 0, 2, 'https://gitlab.com/groupeA', 1);
+insert into GROUPE (id_groupe, nom_groupe, note_git, note_groupe, nb_etu_max_groupe, lien_git, num_evaluation) values
+(1, 'Groupe A', null, 0, 2, 'https://gitlab.com/groupeA', 1);
 
 -- --------------------
 -- CRITERE
@@ -92,11 +92,11 @@ insert into REMPLIR (num_evaluation, id_etudiant, id_enseignant, note_individuel
 -- --------------------
 -- OBTENIR_CRITERE
 -- --------------------
-insert into OBTENIR_CRITERE (id_critere, num_evaluation, id_etudiant, note_critere_etudiant) values
-(1, 1, 1, 4),
-(2, 1, 1, 5),
-(1, 1, 2, 3),
-(2, 1, 2, 4);
+insert into OBTENIR_CRITERE (id_critere, num_evaluation, id_etudiant, note_critere_etudiant, feedback_critere) values
+(1, 1, 1, 4, 'assez bien'),
+(2, 1, 1, 5, 'bien'),
+(1, 1, 2, 3, 'bien'),
+(2, 1, 2, 4, 'parfait');
 
 -- --------------------
 -- OBTENIR_BONUS_GROUPE
@@ -117,9 +117,9 @@ insert into OBTENIR_BONUS (id_bonus, id_etudiant, note_bonus_etudiant) values
 -- --------------------
 -- OBTENIR_TOTAL
 -- --------------------
-insert into OBTENIR_TOTAL (num_evaluation, id_etudiant, note_etu, note_auto_eval) values
-(1, 1, 15, 14),
-(1, 2, 12, 13);
+insert into OBTENIR_TOTAL (num_evaluation, id_etudiant, note_etu, note_git, note_auto_eval) values
+(1, 1, 15, 5, 14),
+(1, 2, 12, 3, 13);
 
 -- --------------------
 -- OBTENIR_LIVRABLE_GROUPE
