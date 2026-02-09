@@ -1,62 +1,186 @@
-from ..app import db
+from __future__ import annotations
+
+from datetime import date, datetime
+
+from ..app import db, cache
 from sqlalchemy.orm import relationship
-from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
+from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
+from EvalO.model.ressource import Ressource
+from EvalO.model.competence import Competence
+from EvalO.model.posseder import Posseder
+from EvalO.model.recevoir import Recevoir
+from sqlalchemy import Date
 
 
 class Evaluation(db.Model):
+    __tablename__ = 'EVALUATION'
 
-    __tablename__ = 'evaluation'
+    num_evaluation = Column(Integer, primary_key=True, autoincrement=True)
+    nom_evaluation = Column(String(50))
+    description_evaluation = Column(String(1000))
+    date_creation = Column(Date)
+    coef_evaluation = Column(Float)
+    git_demande = Column(Boolean)
+    id_ressource = Column(Integer, ForeignKey('RESSOURCE.id_ressource'))
 
-    num_evaluation = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    nom_evaluation = db.Column(db.String(20))
-    description_evaluation = db.Column(db.String(100))
-    date_creation = db.Column(db.String(20))
-    promo_cible = db.Column(db.Integer)
-    coef_evaluation = db.Column(db.Integer)
-    git_demande = db.Column(db.Boolean)
-    ressource = db.Column(db.Integer, ForeignKey('ressource.id_ressource'))
-    
-    relation_obtenir_total = relationship("Obtenir_total", back_populates="relation_evaluation")
+    relation_obtenir_total = relationship("ObtenirTotal", back_populates="relation_evaluation")
     relation_recevoir = relationship("Recevoir", back_populates="relation_evaluation")
     relation_remplir = relationship("Remplir", back_populates="relation_evaluation")
-    relation_obtenir_total = relationship("Obtenir_total", back_populates="relation_evaluation")
     relation_bonus = relationship("Bonus", back_populates="relation_evaluation")
-    relation_critere = relationship("Critere", back_populates="relation_evaluation")
+    relation_critere = relationship("Critere", back_populates="relation_evaluation", cascade="all, delete-orphan", passive_deletes=True)
     relation_ressource = relationship("Ressource", back_populates="relation_evaluation")
     relation_groupe = relationship("Groupe", back_populates="relation_evaluation")
     relation_livrables = relationship("Livrable", back_populates="relation_evaluation")
 
-    def __init__(self, nom_evaluation, description_evaluation, date_creation, promo_cible, coef_evaluation, git_demande, ressource):
+    def __init__(self, nom_evaluation: str, description_evaluation: str, date_creation: date,
+                 coef_evaluation: float, git_demande: bool, id_ressource: int, num_evaluation: int = None):
         self.nom_evaluation = nom_evaluation
         self.description_evaluation = description_evaluation
         self.date_creation = date_creation
-        self.promo_cible = promo_cible
         self.coef_evaluation = coef_evaluation
         self.git_demande = git_demande
-        self.ressource = ressource
+        self.id_ressource = id_ressource
+        if num_evaluation is not None:
+            self.num_evaluation = num_evaluation
 
-    def __repr__(self):
-        return '<Evaluation (%d) %s>' % (self.num_evaluation, self.nom_evaluation)
+    def __repr__(self) -> str:
+        return f"<Evaluation ({self.num_evaluation}) {self.nom_evaluation}>"
 
-    def moyenne_promo(self):
-        somme_notes = 0
-        nb_notes = len(self.notes)
-        for note in self.notes:
-            somme_notes += note
-        return somme_notes / nb_notes
+    @classmethod
+    def get_one(cls, num_evaluation: int) -> Evaluation:
+        return cls.query.filter_by(num_evaluation=num_evaluation).first()
 
-    def min_promo(self):
-        return min(self.notes)
+    def get_ressource(self) -> Ressource:
+        return Ressource.get_one(self.id_ressource)
 
-    def max_promo(self):
-        return max(self.notes)
+    def est_note(self) -> bool:
+        return len(self.relation_recevoir) > 0
 
-    def est_sae(self):
-        return self.ressource.est_sae()
+    def get_notes(self) -> list[float]:
+        return [r.get_note_finale() for r in self.relation_recevoir]
 
-    def ecart_type_promo(self):
+    def min_promo(self) -> float | None:
+        if not self.est_note():
+            return None
+        return min(self.get_notes())
+
+    def max_promo(self) -> float | None:
+        if not self.est_note():
+            return None
+        return max(self.get_notes())
+
+    def est_sae(self) -> bool:
+        res = self.get_ressource()
+        return res.ressource_est_sae() if res else False
+
+    def est_en_groupe(self) -> bool:
+        res = self.get_ressource()
+        return res.ressource_est_en_groupe() if res else False
+
+    def moyenne_evaluation(self) -> float | None:
+        if not self.est_note():
+            return None
+        notes = self.get_notes()
+        return sum(notes) / len(notes)
+
+    def get_coef(self) -> float:
+        return self.coef_evaluation
+
+    def note_etudiant(self, id_etudiant: int):
+        rec = Recevoir.query.filter_by(id_etudiant=id_etudiant, num_evaluation=self.num_evaluation).first()
+        return rec.get_note_finale() if rec else None
+
+    def ecart_type_evaluation(self):
         pass
 
-    def est_en_groupe(self):
-        return self.ressource.est_en_groupe()
+    def competences_evaluation(self):
+        competences = []
+        if self.id_ressource is None:
+            return competences
+
+        liaisons = Posseder.query.filter_by(id_ressource=self.id_ressource).all()
+        for liaison in liaisons:
+            competence = db.session.get(Competence, liaison.num_competence)
+            if competence is not None:
+                competences.append(competence)
+        return competences
+
+    def get_id_ressource(self) -> int:
+        return self.id_ressource
+
+    def get_nom_evaluation(self) -> str:
+        return self.nom_evaluation
+
+    def get_num_evaluation(self):
+        return self.num_evaluation
+    
+    def get_git_demande(self) -> bool:
+        return self.git_demande
+    
+    def get_description_evaluation(self) -> str:
+        return self.description_evaluation
+
+    def get_relation_ressource(self):
+        return self.relation_ressource
+
+    def get_date(self) -> date:
+        if isinstance(self.date_creation, str):
+            return datetime.strptime(self.date_creation, "%Y-%m-%d").date()
+        return self.date_creation
+
+    def set_key_eval_in_cache(self):
+        key_evaluation = 'new_sae'
+        cache.set(key_evaluation, self, timeout=3000)
+        return key_evaluation
+
+    @classmethod
+    def sae_is_new(cls):
+        all_evals_ids = [e.get_num_evaluation() for e in Evaluation.all()]
+        return not cache.get('new_sae').num_evaluation in all_evals_ids
+
+    @classmethod
+    def all(cls):
+        return db.session.query(cls).all()
+
+    def set_nom_evaluation(self, nom_evaluation: str) -> None:
+        self.nom_evaluation = nom_evaluation
+
+    def set_coef(self, coef: float) -> None:
+        self.coef_evaluation = coef
+
+    def set_id_ressource(self, id_ressource: int) -> None:
+        self.id_ressource = id_ressource
+
+    def get_description(self):
+        return self.description_evaluation
+
+    def set_description(self, description):
+        self.description_evaluation = description
+
+    def set_git_demande(self, git_demande: bool):
+        self.git_demande = git_demande
+
+    def get_relation_critere(self):
+        return self.relation_critere
+
+    def get_relation_livrables(self):
+        return self.relation_livrables
+
+    def get_relation_bonus(self):
+        return self.relation_bonus
+
+    def get_relation_recevoir(self):
+        return self.relation_recevoir
+
+    def get_relation_obtenir_total(self):
+        return self.relation_obtenir_total
+
+    def add(self):
+        db.session.add(self)
+
+    def set_relation_recevoir(self, relation_recevoir):
+        self.relation_recevoir = relation_recevoir
+
+    @classmethod
+    def add_all(cls, evaluations):
+        db.session.add_all(evaluations)

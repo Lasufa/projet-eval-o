@@ -1,0 +1,627 @@
+COMPETENCE:
+  - nomCompetence: "Développement"
+  - nomCompetence: "Gestion de projet"
+  - nomCompetence: "Communication"
+  - nomCompetence: "Sécurité informatique"
+  - nomCompetence: "Base de données"
+
+APPRENTISSAGE:
+  - numApprentissage: "AC1.01"
+    descriptionApprentissage: "Utiliser un framework web moderne"
+    numCompetence: 1
+
+  - numApprentissage: "AC1.02"
+    descriptionApprentissage: "Collaborer sur un projet en équipe"
+    numCompetence: 1
+
+  - numApprentissage: "AC3.11"
+    descriptionApprentissage: "Présenter un projet à l’oral"
+    numCompetence: 3
+
+  - numApprentissage: "AC1.03"
+    descriptionApprentissage: "Mettre en place des tests unitaires"
+    numCompetence: 1
+
+  - numApprentissage: "AC2.03"
+    descriptionApprentissage: "Gérer un backlog produit"
+    numCompetence: 2
+
+  - numApprentissage: "AC5.02"
+    descriptionApprentissage: "Modéliser une base de données relationnelle"
+    numCompetence: 5
+
+  - numApprentissage: "AC4.05"
+    descriptionApprentissage: "Appliquer les bonnes pratiques de sécurité web"
+    numCompetence: 4
+
+
+RESSOURCE:
+  - nomRessource: "R3.01 Dev Web"
+    promoCible: 1
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 3
+  - nomRessource: "R1.01 Initiation au développement"
+    promoCible: 2
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 1
+  - nomRessource: "SAE Mobile"
+    promoCible: 3
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 4
+  - nomRessource: "SAE Web"
+    promoCible: 2
+    estSAE: true
+    estEnGroupe: false
+    semestreRessource: 3
+  - nomRessource: "R4.02 Sécurité Web"
+    promoCible: 3
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 5
+  - nomRessource: "R2.03 Bases de données"
+    promoCible: 2
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 2
+  - nomRessource: "SAE Cloud"
+    promoCible: 3
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 6
+
+EVALUATION:
+  - nomEvaluation: "Eval Flask"
+    descriptionEvaluation: "Projet web avec Flask"
+    dateCreation: "2025-05-10"
+    coefEvaluation: 1.0
+    gitDemande: false
+    idRessource: 1
+  - nomEvaluation: "Eval Agile"
+    descriptionEvaluation: "Rapport Scrum"
+    dateCreation: "2025-06-01"
+    coefEvaluation: 1.5
+    gitDemande: false
+    idRessource: 2
+  - nomEvaluation: "SAE Mobile1"
+    descriptionEvaluation: "Application complète"
+    dateCreation: "2025-07-15"
+    coefEvaluation: 2.0
+    gitDemande: true
+    idRessource: 3
+  - nomEvaluation: "SAE Mobile2"
+    descriptionEvaluation: "Décrypter des messages"
+    dateCreation: "2025-08-12"
+    coefEvaluation: 3.5
+    gitDemande: true
+    idRessource: 3
+  - nomEvaluation: "Eval Sécurité"
+    descriptionEvaluation: "Audit XSS/CSRF"
+    dateCreation: "2025-09-05"
+    coefEvaluation: 2.0
+    gitDemande: false
+    idRessource: 5
+  - nomEvaluation: "Eval BDD"
+    descriptionEvaluation: "Conception et requêtes SQL"
+    dateCreation: "2025-03-20"
+    coefEvaluation: 1.5
+    gitDemande: false
+    idRessource: 6
+  - nomEvaluation: "SAE Cloud Final"
+    descriptionEvaluation: "Déploiement sur AWS"
+    dateCreation: "2025-10-10"
+    coefEvaluation: 4.0
+    gitDemande: true
+    idRessource: 7
+  - nomEvaluation: "Projet Mobile Avancé"
+    descriptionEvaluation: "Optimisation des performances"
+    dateCreation: "2025-11-01"
+    coefEvaluation: 2.5
+    gitDemande: true
+    idRessource: 3
+  - nomEvaluation: "Projet Cloud Sécurité"
+    descriptionEvaluation: "Audit et sécurisation du déploiement"
+    dateCreation: "2025-11-20"
+    coefEvaluation: 3.0
+    gitDemande: true
+    idRessource: 7
+  - nomEvaluation: "Projet Final Innovation"
+    descriptionEvaluation: "Présentation d’un projet innovant"
+    dateCreation: "2025-12-05"
+    coefEvaluation: 3.5
+    gitDemande: true
+    idRessource: 7
+
+
+ETUDIANT:
+  - nomEtudiant: "Durand"
+    prenomEtudiant: "Alice"
+    anneeBUT: 1
+    motDePasse: "1234"
+  - nomEtudiant: "etu"
+    prenomEtudiant: "12"
+    anneeBUT: 1
+    motDePasse: "12"
+  - nomEtudiant: "Nguyen"
+    prenomEtudiant: "Vincent"
+    anneeBUT: 3
+    motDePasse: "snake"
+  - nomEtudiant: "Leroy"
+    prenomEtudiant: "Chloé"
+    anneeBUT: 2
+    motDePasse: "abcd"
+  - nomEtudiant: "Fournier"
+    prenomEtudiant: "Lucas"
+    anneeBUT: 2
+    motDePasse: "password"
+  - nomEtudiant: "Moreau"
+    prenomEtudiant: "Inès"
+    anneeBUT: 3
+    motDePasse: "motdepasse"
+  - nomEtudiant: "Bernard"
+    prenomEtudiant: "Hugo"
+    anneeBUT: 1
+    motDePasse: "lol"
+
+ENSEIGNANT:
+  - idEnseignant: 1
+    nomEnseignant: "Lefevre"
+    prenomEnseignant: "Paul"
+    motDePasse: "1234"
+  - idEnseignant: 2
+    nomEnseignant: "ens"
+    prenomEnseignant: "test"
+    motDePasse: "12"
+  - idEnseignant: 3
+    nomEnseignant: "Dubois"
+    prenomEnseignant: "Marc"
+    motDePasse: "1234"
+  - idEnseignant: 4
+    nomEnseignant: "Petit"
+    prenomEnseignant: "Sophie"
+    motDePasse: "1234"
+
+GROUPE:
+  - nomGroupe: "Groupe A"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 1
+    lienGithub: "https://github.com/groupeA/flask-project"
+    noteGroupe: 12.0
+  - nomGroupe: "Groupe B"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 1
+    lienGithub: "https://github.com/groupeB/webapp-sae"
+    noteGroupe: 13.0
+  - nomGroupe: "Cloud Team"
+    nbEtuMaxGroupe: 4
+    numEvaluation: 7
+    lienGithub: "https://github.com/cloud-team/aws-deploy"
+    noteGroupe: 16.5
+  - nomGroupe: "Mobile Elite"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 3
+    lienGithub: "https://github.com/mobile-elite/app-final"
+    noteGroupe: 17.0
+
+CRITERE:
+  - idCritere: 1
+    numEvaluation: 1
+    nomCritere: "Code fonctionnel"
+    numApprentissage: "AC1.01"
+    baremeCritere: 10.0
+    modeEvaluation: "mixte"
+
+  - idCritere: 2
+    numEvaluation: 1
+    nomCritere: "Respect du framework"
+    numApprentissage: "AC1.01"
+    baremeCritere: 12.0
+    modeEvaluation: "mixte"
+
+  - idCritere: 3
+    numEvaluation: 2
+    nomCritere: "Clarté du sprint report"
+    numApprentissage: "AC2.03"
+    baremeCritere: 15.0
+    modeEvaluation: "mixte"
+
+
+  - idCritere: 4
+    numEvaluation: 3
+    nomCritere: "Application complète et documentée"
+    numApprentissage: "AC1.01"
+    baremeCritere: 13.0
+    modeEvaluation: "mixte"
+
+
+  - idCritere: 5
+    numEvaluation: 3
+    nomCritere: "Présentation claire"
+    numApprentissage: "AC3.11"
+    baremeCritere: 5.0
+    modeEvaluation: "mixte"
+
+  - idCritere: 6
+    numEvaluation: 5
+    nomCritere: "Protection contre les injections"
+    numApprentissage: "AC4.05"
+    baremeCritere: 8.0
+    modeEvaluation: "mixte"
+
+
+  - idCritere: 7
+    numEvaluation: 6
+    nomCritere: "Schéma relationnel clair"
+    numApprentissage: "AC5.02"
+    baremeCritere: 10.0
+    modeEvaluation: "mixte"
+
+
+  - idCritere: 8
+    numEvaluation: 7
+    nomCritere: "Déploiement automatisé"
+    numApprentissage: "AC1.01"
+    baremeCritere: 12.0
+    modeEvaluation: "mixte"
+
+
+  - idCritere: 9
+    numEvaluation: 7
+    nomCritere: "Documentation technique"
+    numApprentissage: "AC3.11"
+    baremeCritere: 8.0
+    modeEvaluation: "mixte"
+
+
+BONUS:
+  - idBonus: 1
+    numEvaluation: 1
+    descriptionBonus: "Design exceptionnel"
+    baremeBonus: 2.0
+    modeEvaluation: "mixte"
+  - idBonus: 2
+    numEvaluation: 3
+    descriptionBonus: "Livraison anticipée"
+    baremeBonus: 1.0
+    modeEvaluation: "mixte"
+  - idBonus: 3
+    numEvaluation: 5
+    descriptionBonus: "Tests de pénétration fournis"
+    baremeBonus: 2.5
+    modeEvaluation: "mixte"
+  - idBonus: 4
+    numEvaluation: 7
+    descriptionBonus: "Monitoring avec Grafana"
+    baremeBonus: 2.0
+    modeEvaluation: "mixte"
+
+
+LIVRABLE:
+  - idLivrable: 1
+    numEvaluation: 1
+    descriptionLivrable: "Code source sur GitHub"
+    baremeLivrable: 10.0
+    modeEvaluation: "mixte"
+  - idLivrable: 2
+    numEvaluation: 2
+    descriptionLivrable: "Rapport PDF"
+    baremeLivrable: 10.0
+    modeEvaluation: "mixte"
+  - idLivrable: 3
+    numEvaluation: 3
+    descriptionLivrable: "Appli + Présentation orale"
+    baremeLivrable: 20.0
+    modeEvaluation: "mixte"
+  - idLivrable: 4
+    numEvaluation: 5
+    descriptionLivrable: "Rapport de sécurité + démo"
+    baremeLivrable: 15.0
+    modeEvaluation: "mixte"
+  - idLivrable: 5
+    numEvaluation: 6
+    descriptionLivrable: "Fichier .sql + documentation"
+    baremeLivrable: 15.0
+    modeEvaluation: "mixte"
+  - idLivrable: 6
+    numEvaluation: 7
+    descriptionLivrable: "Infrastructure as Code + démo vidéo"
+    baremeLivrable: 20.0
+    modeEvaluation: "mixte"
+
+
+POSSEDER:
+  - numCompetence: 1
+    idRessource: 1
+    coeffRessource: 2
+  - numCompetence: 2
+    idRessource: 2
+    coeffRessource: 1
+  - numCompetence: 3
+    idRessource: 3
+    coeffRessource: 3
+  - numCompetence: 4
+    idRessource: 5
+    coeffRessource: 2.5
+  - numCompetence: 5
+    idRessource: 6
+    coeffRessource: 2
+  - numCompetence: 1
+    idRessource: 7
+    coeffRessource: 3
+  - numCompetence: 3
+    idRessource: 7
+    coeffRessource: 1.5
+
+REMPLIR:
+  - numEvaluation: 1
+    idEtudiant: 1
+    idEnseignant: 1
+    noteIndividuelleChoisi: 15.5
+  - numEvaluation: 1
+    idEtudiant: 2
+    idEnseignant: 1
+    noteIndividuelleChoisi: 14.0
+  - numEvaluation: 3
+    idEtudiant: 3
+    idEnseignant: 2
+    noteIndividuelleChoisi: 17.0
+  - numEvaluation: 5
+    idEtudiant: 6
+    idEnseignant: 3
+    noteIndividuelleChoisi: 18.5
+  - numEvaluation: 6
+    idEtudiant: 4
+    idEnseignant: 4
+    noteIndividuelleChoisi: 16.0
+  - numEvaluation: 7
+    idEtudiant: 5
+    idEnseignant: 3
+    noteIndividuelleChoisi: 19.0
+
+OBTENIR_CRITERE:
+  - idCritere: 1
+    numEvaluation: 1
+    idEtudiant: 1
+    noteCritere: 16.0
+  - idCritere: 2
+    numEvaluation: 1
+    idEtudiant: 1
+    noteCritere: 15.0
+  - idCritere: 3
+    numEvaluation: 2
+    idEtudiant: 2
+    noteCritere: 14.0
+  - idCritere: 4
+    numEvaluation: 3
+    idEtudiant: 3
+    noteCritere: 18.0
+  - idCritere: 5
+    numEvaluation: 3
+    idEtudiant: 3
+    noteCritere: 19.0
+  - idCritere: 6
+    numEvaluation: 5
+    idEtudiant: 6
+    noteCritere: 17.5
+  - idCritere: 7
+    numEvaluation: 6
+    idEtudiant: 4
+    noteCritere: 15.0
+  - idCritere: 8
+    numEvaluation: 7
+    idEtudiant: 5
+    noteCritere: 18.0
+  - idCritere: 9
+    numEvaluation: 7
+    idEtudiant: 5
+    noteCritere: 16.5
+
+OBTENIR_CRITERE_GROUPE:
+  - idCritere: 1
+    numEvaluation: 1
+    idGroupe: 1
+    noteCritereGroupe: 15.5
+  - idCritere: 2
+    numEvaluation: 1
+    idGroupe: 1
+    noteCritereGroupe: 14.5
+  - idCritere: 3
+    numEvaluation: 2
+    idGroupe: 2
+    noteCritereGroupe: 16.0
+  - idCritere: 4
+    numEvaluation: 3
+    idGroupe: 2
+    noteCritereGroupe: 17.0
+  - idCritere: 5
+    numEvaluation: 3
+    idGroupe: 2
+    noteCritereGroupe: 18.0
+  - idCritere: 8
+    numEvaluation: 7
+    idGroupe: 3
+    noteCritereGroupe: 17.5
+  - idCritere: 9
+    numEvaluation: 7
+    idGroupe: 3
+    noteCritereGroupe: 16.0
+
+OBTENIR_BONUS:
+  - idBonus: 1
+    idEtudiant: 1
+    noteBonus: 2.0
+  - idBonus: 2
+    idEtudiant: 3
+    noteBonus: 1.0
+  - idBonus: 3
+    idEtudiant: 6
+    noteBonus: 2.5
+  - idBonus: 4
+    idEtudiant: 5
+    noteBonus: 2.0
+
+OBTENIR_BONUS_GROUPE:
+  - idBonus: 1
+    idGroupe: 1
+    noteBonusGroupe: 1.5
+  - idBonus: 2
+    idGroupe: 2
+    noteBonusGroupe: 0.5
+  - idBonus: 4
+    idGroupe: 3
+    noteBonusGroupe: 2.0
+
+OBTENIR_LIVRABLE:
+  - idLivrable: 1
+    idEtudiant: 1
+    noteLivrable: 17.0
+  - idLivrable: 2
+    idEtudiant: 2
+    noteLivrable: 13.5
+  - idLivrable: 3
+    idEtudiant: 3
+    noteLivrable: 18.5
+  - idLivrable: 4
+    idEtudiant: 6
+    noteLivrable: 19.0
+  - idLivrable: 5
+    idEtudiant: 4
+    noteLivrable: 15.5
+  - idLivrable: 6
+    idEtudiant: 5
+    noteLivrable: 22.0
+
+OBTENIR_LIVRABLE_GROUPE:
+  - idGroupe: 1
+    idLivrable: 1
+    noteLivrableGroupe: 16.0
+  - idGroupe: 2
+    idLivrable: 3
+    noteLivrableGroupe: 18.0
+  - idGroupe: 3
+    idLivrable: 6
+    noteLivrableGroupe: 23.0
+
+OBTENIR_TOTAL:
+  - numEvaluation: 1
+    idEtudiant: 1
+    noteEtu: 16.5
+    noteAutoEvaluation: 15.0
+  - numEvaluation: 1
+    idEtudiant: 2
+    noteEtu: 14.0
+    noteAutoEvaluation: 14.5
+  - numEvaluation: 3
+    idEtudiant: 3
+    noteEtu: 18.0
+    noteAutoEvaluation: 17.5
+  - numEvaluation: 5
+    idEtudiant: 6
+    noteEtu: 19.0
+    noteAutoEvaluation: 18.5
+  - numEvaluation: 6
+    idEtudiant: 4
+    noteEtu: 16.0
+    noteAutoEvaluation: 15.5
+  - numEvaluation: 7
+    idEtudiant: 5
+    noteEtu: 21.0
+    noteAutoEvaluation: 20.0
+
+APPARTENIR:
+  - idEtudiant: 1
+    idGroupe: 1
+  - idEtudiant: 2
+    idGroupe: 1
+  - idEtudiant: 3
+    idGroupe: 2
+  - idEtudiant: 5
+    idGroupe: 3
+  - idEtudiant: 6
+    idGroupe: 3
+  - idEtudiant: 4
+    idGroupe: 4
+
+RECEVOIR:
+  - numEvaluation: 2
+    idEtudiant: 1
+    noteFinale: 15.0
+    feedback: "bonne initiative"
+  - numEvaluation: 2
+    idEtudiant: 3
+    noteFinale: 17.5
+    feedback: "très clair dans les explications"
+  - numEvaluation: 3
+    idEtudiant: 3
+    noteFinale: 18
+    feedback: "tb"
+  - numEvaluation: 3
+    idEtudiant: 2
+    noteFinale: 13.5
+    feedback: "à approfondir pour la prochaine"
+  - numEvaluation: 4
+    idEtudiant: 4
+    noteFinale: 16.5
+    feedback: "bonne gestion des erreurs"
+  - numEvaluation: 4
+    idEtudiant: 5
+    noteFinale: 18.0
+    feedback: "code propre et efficace"
+  - numEvaluation: 5
+    idEtudiant: 1
+    noteFinale: 17.0
+    feedback: "bien structuré"
+  - numEvaluation: 5
+    idEtudiant: 2
+    noteFinale: 15.5
+    feedback: "progrès notables"
+  - numEvaluation: 6
+    idEtudiant: 1
+    noteFinale: 19.0
+    feedback: "excellente documentation"
+  - numEvaluation: 6
+    idEtudiant: 2
+    noteFinale: 14.5
+    feedback: "relire les consignes attentivement"
+  - numEvaluation: 6
+    idEtudiant: 5
+    noteFinale: 20.0
+    feedback: "parfait, sans faute !"
+  - numEvaluation: 1
+    idEtudiant: 1
+    noteFinale: 20.0
+    feedback: "innovation remarquable, bonus mérité"
+  - numEvaluation: 2
+    idEtudiant: 2
+    noteFinale: 18.5
+    feedback: "très bonne autonomie"
+  - numEvaluation: 4
+    idEtudiant: 6
+    noteFinale: 17.0
+    feedback: "bonne gestion du temps"
+  - numEvaluation: 5
+    idEtudiant: 4
+    noteFinale: 15.0
+    feedback: "à revoir sur les requêtes complexes"
+  - numEvaluation: 6
+    idEtudiant: 3
+    noteFinale: 20.0
+    feedback: "maîtrise totale du sujet"
+  - numEvaluation: 9
+    idEtudiant: 1
+    noteFinale: 18.0
+    feedback: "très bon raisonnement"
+  - numEvaluation: 1
+    idEtudiant: 2
+    noteFinale: 16.0
+    feedback: "solide, mais manque de créativité"
+  - numEvaluation: 2
+    idEtudiant: 5
+    noteFinale: 19.0
+    feedback: "travail soigné et complet"
+  - numEvaluation: 3
+    idEtudiant: 6
+    noteFinale: 21.0
+    feedback: "dépasse les attentes, bravo !"

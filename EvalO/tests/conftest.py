@@ -9,15 +9,14 @@ def testapp():
     with app.app_context():
         db.drop_all()
         db.create_all()
-        # Ajouter un auteur de test
         etu1 = Etudiant('Doe', 'John', 2)
-        db.session.add(etu1)
-        db.session.commit()
         ens1 = Enseignant('Cricri', 'DAL')
-        db.session.add(ens1)
+        comp1 = Competence("Prog1")
+        comp2 = Competence("Prog2")
+        db.session.add_all([etu1, ens1, comp1, comp2])
         db.session.commit()
     yield app
-    # # Cleanup après les tests
+    # Cleanup après les tests
     with app.app_context():
         db.drop_all()
 

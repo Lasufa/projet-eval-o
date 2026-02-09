@@ -3,31 +3,48 @@ COMPETENCE:
   - nomCompetence: "Gestion de projet"
   - nomCompetence: "Communication"
 
+
 APPRENTISSAGE:
   - numApprentissage: "AC1.01"
     descriptionApprentissage: "Utiliser un framework web moderne"
     numCompetence: 1
-  - numApprentissage: "AC2.03"
+  - numApprentissage: "AC1.02"
     descriptionApprentissage: "Collaborer sur un projet en équipe"
     numCompetence: 1
-  - numApprentissage: "AC3.11"
+  - numApprentissage: "AC1.03"
     descriptionApprentissage: "Présenter un projet à l’oral"
     numCompetence: 3
+  - numApprentissage: "AC1.04"
+    descriptionApprentissage: "Mettre en place des tests unitaires"
+    numCompetence: 1
+  - numApprentissage: "AC1.05"
+    descriptionApprentissage: "Gérer un backlog produit"
+    numCompetence: 2
+  - numApprentissage: "AC1.06"
+    descriptionApprentissage: "Modéliser une base de données relationnelle"
+    numCompetence: 5
+  - numApprentissage: "AC1.07"
+    descriptionApprentissage: "Appliquer les bonnes pratiques de sécurité web"
+    numCompetence: 4
 
 RESSOURCE:
   - nomRessource: "R3.01 Dev Web"
+    promoCible: 1
     estSAE: false
     estEnGroupe: false
     semestreRessource: 3
   - nomRessource: "R1.01 Initiation au développement"
+    promoCible: 2
     estSAE: false
     estEnGroupe: false
     semestreRessource: 1
   - nomRessource: "SAE Mobile"
+    promoCible: 3
     estSAE: true
     estEnGroupe: true
     semestreRessource: 4
   - nomRessource: "SAE Web"
+    promoCible: 2
     estSAE: true
     estEnGroupe: false
     semestreRessource: 3
@@ -36,28 +53,24 @@ EVALUATION:
   - nomEvaluation: "Eval Flask"
     descriptionEvaluation: "Projet web avec Flask"
     dateCreation: "2025-05-10"
-    promoCible: 1
     coefEvaluation: 1.0
     gitDemande: false
     idRessource: 1
   - nomEvaluation: "Eval Agile"
     descriptionEvaluation: "Rapport Scrum"
     dateCreation: "2025-06-01"
-    promoCible: 2
     coefEvaluation: 1.5
     gitDemande: false
     idRessource: 2
   - nomEvaluation: "SAE Mobile1"
     descriptionEvaluation: "Application complète"
     dateCreation: "2025-07-15"
-    promoCible: 3
     coefEvaluation: 2.0
     gitDemande: true
     idRessource: 3
   - nomEvaluation: "SAE Mobile2"
     descriptionEvaluation: "Décrypter des messages"
     dateCreation: "2025-08-12"
-    promoCible: 2
     coefEvaluation: 3.5
     gitDemande: true
     idRessource: 3
@@ -83,7 +96,15 @@ ENSEIGNANT:
 
 GROUPE:
   - nomGroupe: "Groupe A"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 1
+    lienGithub: "https://github.com/groupeA/flask-project"
+    noteGroupe: 12.0
   - nomGroupe: "Groupe B"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 1
+    lienGithub: "https://github.com/groupeB/webapp-sae"
+    noteGroupe: 13.0
 
 CRITERE:
   - numEvaluation: 1
@@ -141,14 +162,6 @@ POSSEDER:
   - numCompetence: 3
     idRessource: 3
     coeffRessource: 3
-
-ENVOYER:
-  - numEvaluation: 1
-    idGroupe: 1
-    lienGithub: "https://github.com/groupeA/flask-project"
-  - numEvaluation: 3
-    idGroupe: 2
-    lienGithub: "https://github.com/groupeB/webapp-sae"
 
 REMPLIR:
   - numEvaluation: 1
@@ -247,16 +260,6 @@ OBTENIR_TOTAL:
     noteEtu: 18.0
     noteAutoEvaluation: 17.5
 
-OBTENIR_TOTAL_GROUPE:
-  - numEvaluation: 4
-    idGroupe: 1
-    noteGroupe: 15.5
-    nbEtuMaxGroupe: 2
-  - numEvaluation: 3
-    idGroupe: 2
-    noteGroupe: 17.5
-    nbEtuMaxGroupe: 4
-
 APPARTENIR:
   - idEtudiant: 1
     idGroupe: 1
@@ -269,9 +272,12 @@ RECEVOIR:
   - numEvaluation: 1
     idEtudiant: 1
     noteFinale: 16.5
+    feedback: "bien"
   - numEvaluation: 1
     idEtudiant: 2
     noteFinale: 14.0
+    feedback: "peut mieux faire"
   - numEvaluation: 3
     idEtudiant: 3
     noteFinale: 18.0
+    feedback: "t'est un ouf toi"

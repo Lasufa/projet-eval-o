@@ -1,24 +1,27 @@
-from ..app import db
+from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Double
 from EvalO.model.grille_info import GrilleInfo
+from EvalO.model.appartenir import Appartenir
 
 class Groupe(db.Model):
 
-    __tablename__ = 'groupe'
+    __tablename__ = 'GROUPE'
 
     id_groupe = db.Column(db.Integer, primary_key=True, autoincrement=True)
     nom_groupe = db.Column(db.String(30))
     note_groupe = db.Column(db.Float, default=None)
     nb_etu_max_groupe = db.Column(db.Integer, default=3)
     lien_git = db.Column(db.String(100), default=None)
-    num_evaluation = db.Column(db.Integer, ForeignKey('evaluation.num_evaluation'))
+    num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'))
 
     relation_appartenir = relationship("Appartenir", back_populates="relation_groupe")
     relation_evaluation = relationship("Evaluation", back_populates="relation_groupe")
+    relation_obtenir_bonus_groupe = relationship("ObtenirBonusGroupe", back_populates="relation_groupe")
+    relation_obtenir_critere_groupe = relationship("ObtenirCritereGroupe", back_populates="relation_groupe")
+    relation_obtenir_livrable_groupe = relationship("ObtenirLivrableGroupe", back_populates="relation_groupe")
 
-    def __init__(self, nom_groupe, nb_etu_max_groupe, num_evaluation, lien_git=None, note_groupe = None):
+    def __init__(self, nom_groupe : str, nb_etu_max_groupe :int, num_evaluation :int, lien_git: str=None, note_groupe: float = None):
         self.nom_groupe = nom_groupe
         self.note_groupe = note_groupe
         self.nb_etu_max_groupe = nb_etu_max_groupe
@@ -34,5 +37,51 @@ class Groupe(db.Model):
     def get_nom_groupe(self) -> str:
         return self.nom_groupe
 
-    def get_etudiants(self) -> float:
-        pass
+    def get_id_etudiants(self) -> list[int]:
+        etudiants=Appartenir.query.filter_by(id_groupe=self.id_groupe).all()
+        id_etudiants=[]
+        for etudiant_groupe in etudiants:
+            id_etudiants.append(etudiant_groupe.get_id_etudiant())
+        return id_etudiants
+
+    def __repr__(self) -> str:
+        return '<Groupe %s %s %s %s>' % (self.nom_groupe, self.note_groupe, self.nb_etu_max_groupe, self.num_evaluation)
+
+    @classmethod
+    def liste_groupe(cls, num_evaluation: int) -> list:
+        les_groupes = session.query(cls).filter(cls.num_evaluation == num_evaluation).all()
+        liste_des_groupes = []
+        for grp in les_groupes:
+            liste_des_groupes.append((grp.get_id_groupe(), grp.get_nom_groupe()))
+        return liste_des_groupes
+
+    def set_lien_git(self, lien_git: str) -> None:
+        self.lien_git = lien_git
+
+    @classmethod
+    def get_one(cls, id_groupe):
+        return db.session.query(cls).get(id_groupe)
+
+    def get_num_evaluation(self):
+        return self.num_evaluation
+
+    def get_nb_etu_max_groupe(self):
+        return self.nb_etu_max_groupe
+
+    def add(self):
+        db.session.add(self)
+
+    def delete(self):
+        db.session.delete(self)
+
+    def get_relation_evaluation(self):
+        return self.relation_evaluation
+
+    def get_lien_git(self):
+        return self.lien_git
+
+    def get_note_groupe(self):
+        return self.note_groupe
+
+    def set_id_groupe(self, id_groupe):
+        self.id_groupe = id_groupe

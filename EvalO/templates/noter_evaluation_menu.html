@@ -1,0 +1,36 @@
+{% extends "base_professeur.html" %}
+{% block main %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
+<div class="container-btn-promo">
+    <a href="{{ url_for('noter_evaluation_menu', promo_cible=1)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
+    <a href="{{ url_for('noter_evaluation_menu', promo_cible=2)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
+    <a href="{{ url_for('noter_evaluation_menu', promo_cible=3)}}" class="btn btn-promo {% if promo_cible == 3 %} active {% endif %}">BUT-3</a>
+</div>
+
+<div class="container-ressource">
+    {% for r in ressources %}
+    {% if r.promo_cible == promo_cible %}
+    <div class="title-block">{{r.nom_ressource}}</div>
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Evaluation</th>
+                <th>action disponible</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in r.relation_evaluation %}
+            <tr>
+                <td>{{e.nom_evaluation}}</td>
+                <td><a href="{{url_for('noter_etudiant', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les élèves inscrits</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% endfor %}
+</div>
+    
+
+
+{% endblock %}

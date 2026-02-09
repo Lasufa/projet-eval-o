@@ -1,0 +1,57 @@
+{% extends "base_professeur.html" %}
+{% block main %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
+<div class="container-btn-promo">
+    <a href="{{ url_for('rechercher_evaluation', promo_cible=1)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
+    <a href="{{ url_for('rechercher_evaluation', promo_cible=2)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
+    <a href="{{ url_for('rechercher_evaluation', promo_cible=3)}}" class="btn btn-promo {% if promo_cible == 3 %} active {% endif %}">BUT-3</a>
+</div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+<div class="container-ressource">
+    {% for r in ressources %}
+    {% if r.get_promo_cible() == promo_cible %}
+    <div class="title-block">{{r.get_nom_ressource()}}</div>
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Evaluation</th>
+                <th>coeff</th>
+                <th>action disponible</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in r.get_relation_evaluation() %}
+            <tr>
+                <td>{{e.get_nom_evaluation()}}</td>
+                <td>{{e.get_coef()}}</td>
+                <td>
+                    {% if e.get_ressource().ressource_est_sae() %}
+                    <a href="{{url_for('put_in_cache_sae', promo_cible=promo_cible, num_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">editer</a>
+                    {% else %}
+                    <a href="{{url_for('update_evaluation', promo_cible=promo_cible, id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">editer</a>
+                    {% endif %}
+                    <a href="{{url_for('delete_evaluation', promo_cible=promo_cible, id_evaluation=e.get_num_evaluation())}}" class="btn btn-danger">supprimer</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% endfor %}
+    <a href="{{url_for('main_professeur')}}" class="btn btn-violet" style="text-align: right;">Retour</a>
+</div>
+{% block popup %}
+{% endblock %}
+    
+
+
+{% endblock %}

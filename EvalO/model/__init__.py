@@ -8,14 +8,16 @@ from EvalO.model.groupe import Groupe
 from EvalO.model.enseignant import Enseignant
 from EvalO.model.ressource import Ressource
 from EvalO.model.critere import Critere
-
-
 from EvalO.model.appartenir import Appartenir
 from EvalO.model.recevoir import Recevoir
 from EvalO.model.remplir import Remplir
 from EvalO.model.posseder import Posseder
-from EvalO.model.obtenir_total import Obtenir_total
-
-
-
-
+from EvalO.model.obtenir_total import ObtenirTotal
+from EvalO.model.grille_info import GrilleInfo
+from EvalO.model.grille_note import GrilleNote
+from EvalO.model.obtenir_bonus import ObtenirBonus
+from EvalO.model.obtenir_livrable import ObtenirLivrable
+from EvalO.model.obtenir_critere import ObtenirCritere
+from EvalO.model.obtenir_bonus_groupe import ObtenirBonusGroupe
+from EvalO.model.obtenir_livrable_groupe import ObtenirLivrableGroupe
+from EvalO.model.obtenir_critere_groupe import ObtenirCritereGroupe
