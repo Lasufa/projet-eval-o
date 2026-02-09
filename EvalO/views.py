@@ -1214,13 +1214,17 @@ def noter_grille_SAE_groupe(id_evaluation, id_groupe):
     #                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir, Remplir=Remplir)
     # else:
 
- 
     if form_noter_groupe.validate_on_submit() or id_groupe is not None:
+        from EvalO.model.grille_note import GrilleNoteGroupe
 
         if id_groupe is not None:
             groupe = Groupe.get_one(id_groupe)
+            note_critere = GrilleNoteGroupe(id_groupe, id_evaluation)
         else:
             groupe = Groupe.get_one(form_noter_groupe.combo_box_groupe.data)
+            note_critere = GrilleNoteGroupe(form_noter_groupe.combo_box_groupe.data, id_evaluation)
+
+        print(note_critere.get_grille_notes())
         print("le groupe choisi est :" + str(groupe.get_id_groupe()))
 
         appartenir = session.query(Appartenir).filter_by(id_groupe=groupe.get_id_groupe()).all()
@@ -1235,8 +1239,10 @@ def noter_grille_SAE_groupe(id_evaluation, id_groupe):
 
         return render_template("grille_SAE_groupe.html",est_enseignant=isinstance(current_user, Enseignant), title="Noter les groupes", subtitle="",
                             membre_du_groupe=membres_groupe, form=form, evaluation=evaluation, groupe=groupe, id_groupe=groupe.get_id_groupe(),
-                            ObtenirLivrable=ObtenirLivrable, ObtenirBonus=ObtenirBonus,
-                            ObtenirTotal=ObtenirTotal, Recevoir=Recevoir, Remplir=Remplir)
+                            note_critere=note_critere, ObtenirCritere=ObtenirCritere ,ObtenirLivrable=ObtenirLivrable, ObtenirBonus=ObtenirBonus,
+                            ObtenirTotal=ObtenirTotal, ObtenirLivrableGroupe=ObtenirLivrableGroupe,
+                             ObtenirCritereGroupe=ObtenirCritereGroupe,
+                              ObtenirBonusGroupe=ObtenirBonusGroupe, Recevoir=Recevoir, Remplir=Remplir)
     
     return redirect(url_for('noter_etudiants_menu_SAE_groupe', id_evaluation=id_evaluation))
 
