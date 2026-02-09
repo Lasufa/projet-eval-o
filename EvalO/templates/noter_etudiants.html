@@ -52,7 +52,7 @@
                     </td>
                     <td>
                         <a href="{{url_for('feedback', id_evaluation=evaluation.get_num_evaluation(), id_etudiant=recevoir.get_id_etudiant())}}" class="btn btn-violet"> {% if recevoir.get_feedback() == None%} faire un feedback {% else %} modifier feedback {% endif%}</a>
-                        <a href="{{url_for('erase_note', id_evaluation=evaluation.get_num_evaluation(), id_etudiant=recevoir.get_id_etudiant())}}" class="btn btn-danger">X</a>
+                        <a href="{{url_for('erase_note_simple', id_evaluation=evaluation.get_num_evaluation(), id_etudiant=recevoir.get_id_etudiant())}}" class="btn btn-danger">X</a>
                     </td>
                 </tr>
                 {% endfor %}

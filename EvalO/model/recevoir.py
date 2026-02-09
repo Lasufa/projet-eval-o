@@ -41,6 +41,9 @@ class Recevoir(db.Model):
     def get_relation_evaluation(self):
         return self.relation_evaluation
     
+    def set_note_finale(self, note_finale : float):
+        self.note_finale = note_finale
+    
     @classmethod
     def get_etudiant(cls, id_etudiant):
         return Etudiant.get_one(id_etudiant)

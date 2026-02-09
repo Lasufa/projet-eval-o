@@ -38,3 +38,6 @@ class ObtenirCritere(db.Model):
     @classmethod
     def get_one(cls, id_etudiant, num_evaluation, id_critere):
         return db.session.query(cls).filter_by(id_etudiant=id_etudiant, num_evaluation=num_evaluation, id_critere=id_critere).first()
+    
+    def set_note_critere(self, note_critere_etudiant : float):
+        self.note_critere_etudiant = note_critere_etudiant

@@ -38,3 +38,6 @@ class ObtenirTotal(db.Model):
 
     def get_note_etudiant(self):
         return self.note_etu
+    
+    def set_note_etudiant(self, note_final : float):
+        self.note_etu = note_final

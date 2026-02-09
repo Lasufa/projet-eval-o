@@ -24,33 +24,6 @@ class Enseignant(db.Model, UserMixin):
         self.prenom_enseignant = prenom_enseignant
         self.mot_de_passe = mot_de_passe
 
-    def get_id_enseignant(self) -> int:
-        return self.id_enseignant
-    
-    def get_nom_enseignant(self) -> str:
-        return self.nom_enseignant
-    
-    def get_prenom_enseignant(self) -> str:
-        return self.prenom_enseignant
-
-    def grille_to_bd(self, grille : GrilleNote) -> None:
-        pass
-
-    def bd_to_grille_groupe(self, evaluation: Evaluation, groupe: Groupe) -> None:
-        pass
-
-    def bd_to_grille_etu(self, evaluation: Evaluation, etudiant: Etudiant) -> None:
-        pass
-
-    def ajouter_evaluation_simple_bd(self, evaluation: Evaluation) -> None:
-        pass
-
-    def grille_note_to_bd(self) -> GrilleNote:
-        pass
-
-    def grille_info_to_bd(self) -> GrilleInfo:
-        pass
-
     def __repr__(self) -> str:
         return '<Enseignant %s %s>' % (self.nom_enseignant, self.prenom_enseignant)
 

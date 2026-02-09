@@ -148,6 +148,11 @@ RESSOURCE:
     estSAE: true
     estEnGroupe: true
     semestreRessource: 6
+  - nomRessource: "R 8.01 Chateau de bowser"
+    promoCible: 3
+    estSAE: false
+    estEnGroupe: true
+    semestreRessource: 6
 
 EVALUATION:
   - nomEvaluation: "Eval Flask"

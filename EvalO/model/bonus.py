@@ -10,7 +10,7 @@ class Bonus(db.Model):
     description_bonus = db.Column(db.String(100))
     bareme_bonus = db.Column(db.Float)
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
-    mode_evaluation = db.Column(db.Enum('critere_individuel', 'critere_groupe', 'mixte'))
+    mode_evaluation = db.Column(db.Enum('individuel', 'groupe', 'mixte'))
 
     relation_evaluation = relationship("Evaluation", back_populates="relation_bonus")
     relation_obtenir_bonus = relationship("ObtenirBonus", back_populates="relation_bonus")

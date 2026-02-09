@@ -28,3 +28,6 @@ class ObtenirLivrableGroupe(db.Model):
     @classmethod
     def get_one(cls, id_groupe, id_livrable):
         return db.session.query(cls).filter_by(id_groupe=id_groupe, id_livrable=id_livrable).first()
+    
+    def set_note_livrable(self, note_livrable_groupe : float):
+        self.note_livrable_groupe = note_livrable_groupe

@@ -22,7 +22,19 @@
             {% for e in r.relation_evaluation %}
             <tr>
                 <td>{{e.nom_evaluation}}</td>
-                <td><a href="{{url_for('noter_etudiant', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les élèves inscrits</a></td>
+                {% if e.est_sae() %}
+                    {% if not e.get_ressource().ressource_est_en_groupe() %}
+                    <td><a href="{{url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les élèves inscrits</a></td>
+                    {% else %}
+                    <td><a href="{{url_for('noter_etudiants_menu_SAE_groupe', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les groupes inscrits</a></td>
+                    {% endif %}
+                {% else %}
+                    {% if not e.get_ressource().ressource_est_en_groupe() %}
+                    <td><a href="{{url_for('noter_etudiant', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les élèves inscrits</a></td>
+                    {% else %}
+                    <td><a href="{{url_for('noter_groupe', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les groupes inscrits</a></td>
+                    {% endif %}
+                {% endif %}
             </tr>
             {% endfor %}
         </tbody>
