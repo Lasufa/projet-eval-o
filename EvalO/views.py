@@ -271,6 +271,7 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
     note_max=evaluation.max_promo()
     etudiant=Etudiant.get_one(id_etudiant)
     evolutions_competences=etudiant.evolution_moyenne_competence(evaluation)
+    next_url = request.args.get("next")
     return render_template("pop_up_statistiques.html",
                            id_etudiant=id_etudiant,
                            evaluation=evaluation,
@@ -282,19 +283,23 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
                            eval_non_sae=non_sae,
                            eval_sae=sae,
                            evolutions_competences=evolutions_competences,
-                           est_etudiant=isinstance(current_user, Etudiant))
+                           next_url=next_url,
+                           est_etudiant=isinstance(current_user, Etudiant),
+                           title="Statistiques", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/git")
-@etudiant_required
+@etudiant_required()
 def pop_up_afficher_git(id_etudiant, num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
     lien_git = evaluation.get_lien_git_etudiant(id_etudiant)
+    next_url = request.args.get("next")
     return render_template("pop_up_afficher_git.html",
                            id_etudiant=id_etudiant,
                            evaluation=evaluation,
                            lien_git=lien_git,
+                           next_url=next_url,
                            est_etudiant=isinstance(current_user, Etudiant),
-                           title="Lien Git")
+                           title="Lien Git", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 @etudiant_required()
