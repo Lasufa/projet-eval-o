@@ -32,6 +32,16 @@ class CreerEvaluationForm(FlaskForm):
     coef_evaluation = FloatField('Coefficient de l\'évaluation', validators=[DataRequired()])
 
 
+
+class NoterGroupeForm(FlaskForm):
+    def __init__(self, num_evaluation, groupe_a_retirer , *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_groupe.choices = Groupe.liste_groupe_ameliore(num_evaluation, groupe_a_retirer)
+
+    combo_box_groupe = SelectField('Groupe associé associée' ,validators=[DataRequired()], coerce=int)
+    note = FloatField('Note', validators=[DataRequired()])
+
+# ! refactor this form to avoid code duplication (merci a copilot pour ce commentaire)
 class NoterEtudiantForm(FlaskForm):
     def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -40,6 +50,22 @@ class NoterEtudiantForm(FlaskForm):
     combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
     note = FloatField('Note', validators=[DataRequired()])
     
+
+class ChoisirEtudiantForm(FlaskForm):
+    def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_etudiant.choices = Etudiant.liste_etudiant(promo_cible, etudiants_a_retirer)
+
+    combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
+
+class ChoisirGroupeForm(FlaskForm):
+    def __init__(self, num_evaluation, groupe_a_retirer , *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_groupe.choices = Groupe.liste_groupe_ameliore(num_evaluation, groupe_a_retirer)
+
+    combo_box_groupe = SelectField('Groupe associé associée' ,validators=[DataRequired()], coerce=int)
+
+
 
 class CreerSaeForm(FlaskForm):
 
@@ -50,7 +76,7 @@ class CreerSaeForm(FlaskForm):
     nom_sae = StringField('Nom de la SAE', validators=[DataRequired()])
     combo_box_ressource = SelectField('Ressource associée' ,validators=[DataRequired()])
     coef_sae = FloatField('Coefficient de la SAE', validators=[DataRequired()])
-    checkbox_demander_git = RadioField('Demander un dépôt Git ?', choices=[('O','Oui'), ('N','Non')], default='N', validators=[DataRequired()])
+    checkbox_demander_git = RadioField('Demander un dépôt Git ?', choices=[('O','Oui'), ('N','Non')], validators=[DataRequired()])
 
     # nombre_max_eleves_par_groupe = IntegerField('Nombre maximum d\'élèves par groupe :')
 
@@ -72,43 +98,42 @@ class AjouterCritereForm(FlaskForm):
         super().__init__(*args, **kwargs)
         self.acs_associe.choices = Apprentissage.liste_acs()
         if engroupe:
-            self.checkbox_en_groupe.choices = [('individuel'), ('groupe'), ('mixte')]
+            self.mode_eval.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
         else:
-            self.checkbox_en_groupe.choices = [('individuel')]
+            self.mode_eval.choices = [('individuel')]
 
 
     nom_critere = StringField('Nom du critère', validators=[DataRequired()])
     nbr_points_critere = FloatField('Nombre de points du critère', validators=[DataRequired()])
     acs_associe = SelectField('ACS associé' ,validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
+    mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 class AjouterLivrableForm(FlaskForm):
 
     def __init__(self, engroupe=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if engroupe:
-            self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
+            self.mode_eval.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
         else:
-            self.checkbox_en_groupe.choices = [('O','Individuel')]
-    
+            self.mode_eval.choices = [('individuel')]
 
     nom_livrable = StringField('Nom du livrable', validators=[DataRequired()])
     nbr_points_livrable = FloatField('Nombre de points du livrable', validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
+    mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 class AjouterBonusForm(FlaskForm):
 
     def __init__(self, engroupe=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if engroupe:
-            self.checkbox_en_groupe.choices = [('O','Individuel'), ('N','En groupe')]
+            self.mode_eval.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
         else:
-            self.checkbox_en_groupe.choices = [('O','Individuel')]
+            self.mode_eval.choices = [('individuel')]
 
 
     nom_bonus = StringField('Nom du bonus', validators=[DataRequired()])
     nbr_points_bonus = FloatField('Nombre de points du bonus', validators=[DataRequired()])
-    checkbox_en_groupe = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
+    mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 
 class RejoindreUnGroupeForm(FlaskForm):
@@ -160,6 +185,7 @@ class LoginEtudiantForm(FlaskForm):
         if passwd == un_etudiant.mot_de_passe:
             return un_etudiant
         return None
+    
 class BaremeForm(FlaskForm):
     """
     Formulaire READ-ONLY :
@@ -171,6 +197,7 @@ class BaremeForm(FlaskForm):
     def __init__(self, evaluation):
         super().__init__()
         self.evaluation = evaluation
+        self.github = evaluation.get_git_demande()
 
         self.criteres = evaluation.get_relation_critere()
         self.livrables = evaluation.get_relation_livrables()
@@ -178,8 +205,8 @@ class BaremeForm(FlaskForm):
 
         self.criteres_par_competence = self._organiser_criteres()
 
-        self.total_groupe = self._total('groupe')
-        self.total_individuel = self._total('individuel')
+        self.total_groupe = self._total(('groupe', 'mixte'))
+        self.total_individuel = self._total(('individuel', 'mixte'))
 
     def _organiser_criteres(self):
         organisation = {}
@@ -206,21 +233,17 @@ class BaremeForm(FlaskForm):
 
         return organisation
 
-    def _total(self, individuel: bool):
+    def _total(self, individuel: tuple):
         total = 0
 
         for c in self.criteres:
-            if c.get_mode_evaluation() == individuel:
+            if c.get_mode_evaluation() == individuel[0] or c.get_mode_evaluation() == individuel[1]:
                 total += c.get_bareme_critere()
 
         for l in self.livrables:
-            if l.get_mode_evaluation() == individuel:
+            if l.get_mode_evaluation() == individuel[0] or l.get_mode_evaluation() == individuel[1]:
                 total += l.get_bareme_livrable()
-
-        for b in self.bonus:
-            if b.get_mode_evaluation() == individuel:
-                total += b.get_bareme_bonus()
-
+                
         return total
 
     def livrables_groupes(self):

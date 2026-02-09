@@ -10,7 +10,7 @@ class Critere(db.Model):
     id_critere = db.Column(db.Integer, primary_key=True)
     nom_critere = db.Column(db.String(100))
     bareme_critere = db.Column(db.Double)
-    mode_evaluation = db.Column(db.Enum('critere_individuel', 'critere_groupe', 'mixte'))
+    mode_evaluation = db.Column(db.Enum('individuel', 'groupe', 'mixte'))
     num_apprentissage = db.Column(db.String(10), ForeignKey('APPRENTISSAGE.num_apprentissage'))
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
 

@@ -49,7 +49,8 @@ class Ressource(db.Model):
         les_ressources = session.query(cls).filter(and_(cls.promo_cible == promo_cible, cls.est_sae == False)).all()
         liste_des_ressources = []
         for res in les_ressources:
-            liste_des_ressources.append((res.get_id_ressource(), res.get_nom_ressource()))
+            liste_des_ressources.append((res.get_id_ressource(),
+                                         res.get_nom_ressource() + " (en groupe)" if res.ressource_est_en_groupe() else res.get_nom_ressource() + " (individuel)"))
         return liste_des_ressources
 
     @classmethod

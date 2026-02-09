@@ -34,3 +34,6 @@ class ObtenirBonus(db.Model):
     @classmethod
     def get_one(cls, id_etudiant, id_bonus):
         return db.session.query(cls).filter_by(id_etudiant=id_etudiant, id_bonus=id_bonus).first()
+    
+    def set_note_bonus(self, note_bonus_etudiant : float):
+        self.note_bonus_etudiant = note_bonus_etudiant

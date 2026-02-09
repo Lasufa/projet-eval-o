@@ -7,11 +7,11 @@ from EvalO.model.competence import Competence
 class Grille(ABC):
     @classmethod
     def put_commons(cls, grille, competence: Competence, apprentissage: Apprentissage, default_value):
-        if competence.get_num_competence() not in grille:
-            grille[competence.get_num_competence()]={}
+        if competence.get_nom_competence() not in grille:
+            grille[competence.get_nom_competence()]={}
 
         if apprentissage.get_num_apprentissage() not in grille:
-            grille[apprentissage.get_num_competence()][apprentissage.get_num_apprentissage()] = default_value
+            grille[competence.get_nom_competence()][apprentissage.get_num_apprentissage()] = default_value
 
     @abstractmethod
     def put_critere(self, critere: Critere) -> None:

@@ -46,3 +46,6 @@ class ObtenirCritereGroupe(db.Model):
 
     def get_num_evaluation(self):
         return self.num_evaluation
+    
+    def set_note_critere(self, note_critere_groupe : float):
+        self.note_critere_groupe = note_critere_groupe

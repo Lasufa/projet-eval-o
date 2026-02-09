@@ -33,3 +33,6 @@ class ObtenirBonusGroupe(db.Model):
     @classmethod
     def get_one(cls, id_groupe, id_bonus):
         return db.session.query(cls).filter_by(id_groupe=id_groupe, id_bonus=id_bonus).first()
+    
+    def set_note_bonus(self, note_bonus_groupe : float):
+        self.note_bonus_groupe = note_bonus_groupe

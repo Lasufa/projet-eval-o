@@ -3,6 +3,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from EvalO.model.grille_info import GrilleInfo
 from EvalO.model.appartenir import Appartenir
+from EvalO.model.etudiant import Etudiant
 
 class Groupe(db.Model):
 
@@ -54,6 +55,16 @@ class Groupe(db.Model):
         for grp in les_groupes:
             liste_des_groupes.append((grp.get_id_groupe(), grp.get_nom_groupe()))
         return liste_des_groupes
+    
+    @classmethod
+    def liste_groupe_ameliore(cls, num_evaluation: int, groupe_a_retirer) -> list:
+        les_groupes = session.query(cls).filter(cls.num_evaluation == num_evaluation).all()
+        liste_des_groupes = []
+        for grp in les_groupes:
+            if grp.get_id_groupe() not in groupe_a_retirer:
+                liste_des_groupes.append((grp.get_id_groupe(), grp.get_nom_groupe()))
+        print(liste_des_groupes)
+        return liste_des_groupes
 
     def set_lien_git(self, lien_git: str) -> None:
         self.lien_git = lien_git
@@ -61,6 +72,17 @@ class Groupe(db.Model):
     @classmethod
     def get_one(cls, id_groupe):
         return db.session.query(cls).get(id_groupe)
+    
+    @classmethod
+    def all(cls):
+        return db.session.query(cls).all()
+    
+    def membres_du_groupe(self) -> list[Etudiant]:
+        membres = []
+        relations = Appartenir.query.filter_by(id_groupe=self.id_groupe).all()
+        for relation in relations:
+            membres.append(Etudiant.get_one(relation.get_id_etudiant()))
+        return membres
 
     def get_num_evaluation(self):
         return self.num_evaluation
@@ -85,3 +107,6 @@ class Groupe(db.Model):
 
     def set_id_groupe(self, id_groupe):
         self.id_groupe = id_groupe
+
+    def set_note_groupe(self, note_groupe):
+        self.note_groupe = note_groupe
