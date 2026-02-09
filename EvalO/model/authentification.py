@@ -19,12 +19,17 @@ def etudiant_required(id_param="id_etudiant"):
         return login_etudiant
     return decorator
 
-def enseignant_required(f):
-    @wraps(f)
-    def login_enseignant(*args, **kwargs):
-        if not current_user.is_authenticated:
-            return redirect(url_for('login_enseignant'))
-        if not isinstance(current_user, Enseignant):
-            return redirect(url_for('login_enseignant'))
-        return f(*args, **kwargs)
-    return login_enseignant
+def enseignant_required(id_param="id_enseignant"):
+    def decorator(f):
+        @wraps(f)
+        def login_enseignant(*args, **kwargs):
+            if not current_user.is_authenticated:
+                return redirect(url_for('login_enseignant'))
+            if not isinstance(current_user, Enseignant):
+                return redirect(url_for('login_enseignant'))
+            route_id = kwargs.get(id_param)
+            if route_id is not None and int(route_id) != int(current_user.get_id_enseignant()):
+                return abort(403)
+            return f(*args, **kwargs)
+        return login_enseignant
+    return decorator
