@@ -145,7 +145,8 @@ def rejoindre_groupe(id_etudiant, id_evaluation):
                 db.session.rollback()
                 flash("Erreur lors de l'insertion du groupe : " + str(e), "danger")
         return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
-    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe,id_etudiant=id_etudiant,id_evaluation=id_evaluation, est_etudiant=isinstance(current_user, Etudiant), title="Rejoindre un groupe", subtitle="")
+    next_url = request.args.get("next")
+    return render_template("rejoindre_un_groupe.html", etudiant=etudiant, form=form_rejoindre_un_groupe,id_etudiant=id_etudiant,id_evaluation=id_evaluation, next_url=next_url, est_etudiant=isinstance(current_user, Etudiant), title="Rejoindre un groupe", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/cree-groupe/<int:id_evaluation>/", methods=("POST","GET"))
 @etudiant_required()
@@ -271,6 +272,7 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
     note_max=evaluation.max_promo()
     etudiant=Etudiant.get_one(id_etudiant)
     evolutions_competences=etudiant.evolution_moyenne_competence(evaluation)
+    next_url = request.args.get("next")
     return render_template("pop_up_statistiques.html",
                            id_etudiant=id_etudiant,
                            evaluation=evaluation,
@@ -282,19 +284,23 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
                            eval_non_sae=non_sae,
                            eval_sae=sae,
                            evolutions_competences=evolutions_competences,
-                           est_etudiant=isinstance(current_user, Etudiant))
+                           next_url=next_url,
+                           est_etudiant=isinstance(current_user, Etudiant),
+                           title="Statistiques", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/git")
 @etudiant_required()
 def pop_up_afficher_git(id_etudiant, num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
     lien_git = evaluation.get_lien_git_etudiant(id_etudiant)
+    next_url = request.args.get("next")
     return render_template("pop_up_afficher_git.html",
                            id_etudiant=id_etudiant,
                            evaluation=evaluation,
                            lien_git=lien_git,
+                           next_url=next_url,
                            est_etudiant=isinstance(current_user, Etudiant),
-                           title="Lien Git")
+                           title="Lien Git", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
 @etudiant_required()
