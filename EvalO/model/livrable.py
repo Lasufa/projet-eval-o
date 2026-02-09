@@ -9,7 +9,7 @@ class Livrable(db.Model):
     id_livrable = db.Column(db.Integer, primary_key=True)
     description_livrable = db.Column(db.String(100))
     bareme_livrable = db.Column(db.Float)
-    mode_evaluation = db.Column(db.Enum('critere_individuel', 'critere_groupe', 'mixte'))
+    mode_evaluation = db.Column(db.Enum('individuel', 'groupe', 'mixte'))
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     
     relation_evaluation = relationship("Evaluation", back_populates="relation_livrables")

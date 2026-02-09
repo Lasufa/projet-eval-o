@@ -32,6 +32,9 @@
             </td>
             <td></td>
             <td>
+                {% if e.get_ressource().ressource_est_en_groupe() %}
+                <a href="{{ url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=e.get_num_evaluation()) }}" class="btn btn-vert">Gérer le groupe</a>
+                {% endif %}
                 {% if ns.found == True %}
                 <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=e.get_num_evaluation(), vue_associe='notes_par_ressource') }}" class="btn-blanc">Afficher le bareme</a>
                 {% endif %}
