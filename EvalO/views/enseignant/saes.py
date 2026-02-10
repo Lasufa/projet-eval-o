@@ -247,11 +247,14 @@ def inserer_sae(promo_cible, key_evaluation):
             existing_eval.set_id_ressource(cached_evaluation.get_id_ressource())
             existing_eval.set_git_demande(cached_evaluation.get_git_demande())
 
-            for crit_to_delete in existing_eval.get_relation_critere():
+            set_critere_old = set(existing_eval.get_relation_critere())
+            set_critere_new = set(cached_evaluation.get_relation_critere())
+
+            for crit_to_delete in set_critere_old - set_critere_new:
                 db.session.delete(crit_to_delete)
                 db.session.flush()
 
-            for critere in cached_evaluation.get_relation_critere():
+            for critere in set_critere_new - set_critere_old:
                 critere.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_critere = Critere(
                     id_critere=critere.get_id_critere(),
