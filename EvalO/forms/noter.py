@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import FloatField, SelectField, TextAreaField
-from wtforms.validators import DataRequired
+from wtforms.validators import DataRequired, InputRequired, NumberRange
 from EvalO.model import Etudiant, Groupe
 
 class NoterGroupeForm(FlaskForm):
@@ -9,7 +9,7 @@ class NoterGroupeForm(FlaskForm):
         self.combo_box_groupe.choices = Groupe.liste_groupe_ameliore(num_evaluation, groupe_a_retirer)
 
     combo_box_groupe = SelectField('Groupe associé associée' ,validators=[DataRequired()], coerce=int)
-    note = FloatField('Note', validators=[DataRequired()])
+    note = FloatField('Note', validators=[InputRequired(), NumberRange(min=0, max=20)])
 
 class NoterEtudiantForm(FlaskForm):
     def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):
