@@ -69,7 +69,7 @@
             </td>
             <td>
                 {% if namespace_evaluation.found %}
-                <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation()) }}"
+                <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path) }}"
                     class="btn btn-violet">Statistiques</a>
                 <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), vue_associe='dernieres_notes') }}"
                     class="btn btn-blanc">Afficher barème</a>
@@ -77,7 +77,7 @@
                 <a href="{{ url_for('bareme_apercu', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), vue_associe='dernieres_notes') }}"
                     class="btn btn-blanc">Afficher barème</a>
                 {% endif %}
-                <a href="{{ url_for('pop_up_afficher_git', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation()) }}"
+                <a href="{{ url_for('pop_up_afficher_git', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path) }}"
                     class="btn btn-vert">Afficher Git</a>
             </td>
         </tr>

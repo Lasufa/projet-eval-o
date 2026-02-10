@@ -5,16 +5,29 @@
 <div class="container-etu">
     <i class="fa-solid fa-user icon"></i>
     <div>
-        <p>hello world</p>
+        <p>{{ etudiant.get_prenom_etudiant() }} {{ etudiant.get_nom_etudiant() }}</p>
         <p>2 eme annee BUT</p>
     </div>
 </div>
-<p>lors de la SAE Web</p>
-{{ form.note.label }}
-{{ form.note(size =50, class_="form-control") }}
-<div class="container-btn">
-    <button>confirmer</button>
-    <button>retour</button>
-</div>
+<p>lors de {{ evaluation.get_nom_evaluation() }}</p>
+<form method="post" action="{{ url_for('inserer_auto_eval', id_etudiant=etudiant.get_id_etudiant(), num_evaluation=evaluation.get_num_evaluation()) }}">
+    {{ form.hidden_tag() }}
+    {{ form.note.label }}
+    {{ form.note(size =50, class_="form-control") }}
+    <div class="container-btn">
+        <input class ="btn btn-violet" type="submit" value ="Confirmer">
+        <a href="{{ url_for('notes_par_sae', id_etudiant=etudiant.get_id_etudiant()) }}" class="btn-violet">Retour</a>
+    </div>
+</form>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, msg in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ msg }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
 
 {% endblock %}
