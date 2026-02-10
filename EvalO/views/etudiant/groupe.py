@@ -51,8 +51,8 @@ def rejoindre_groupe(id_etudiant, num_evaluation):
         
         else:
             try:
-                lien = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.get_id_groupe())
-                lien.add()
+                relation_appartenir = Appartenir(id_etudiant=id_etudiant, id_groupe=groupe.get_id_groupe())
+                relation_appartenir.add()
                 db.session.commit()
                 flash("Vous avez rejoint le groupe avec succès !", "success")
             except Exception as e:
@@ -98,15 +98,14 @@ def creer_groupe(id_etudiant, num_evaluation):
 @app.route("/etudiant/<int:id_etudiant>/eraser-groupe/<int:num_evaluation>", methods=["POST"])
 @etudiant_required()
 def eraser_groupe(id_etudiant, num_evaluation):
-    lien = (
-        db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant).filter(Groupe.num_evaluation == num_evaluation).first())
+    relation_appartenir = db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant).filter(Groupe.num_evaluation == num_evaluation).first()
 
-    if lien is None:
+    if relation_appartenir is None:
         flash("Vous n'appartenez à aucun groupe pour cette évaluation.", "warning")
         return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, num_evaluation=num_evaluation))
 
-    groupe = lien.get_relation_groupe()
-    lien.delete()
+    groupe = relation_appartenir.get_relation_groupe()
+    relation_appartenir.delete()
     db.session.flush()
     nb_membres = db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count()
     if nb_membres == 0:

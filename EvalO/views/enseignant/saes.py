@@ -21,20 +21,17 @@ def creer_sae_menu(promo_cible, key_evaluation):
         cache.set(key_evaluation, evaluation, timeout=3000)
     else:
         evaluation = cache.get(key_evaluation)
-    print(evaluation)
-    is_new = Evaluation.sae_is_new()
+    sae_is_new = Evaluation.sae_is_new()
     checkbox_git_demande = 'O' if evaluation.get_git_demande() else 'N'
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
                                   coef_sae=evaluation.get_coef(),
                                   combo_box_ressource=evaluation.get_ressource(),
                                   description=evaluation.get_description()
                                   , checkbox_demander_git=checkbox_git_demande)
-    engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
-    form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
-    form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
-    form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
-    print(evaluation.relation_critere)
-    print(evaluation.get_relation_critere())
+    en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
+    form_ajouter_critere = AjouterCritereForm(engroupe=en_groupe)
+    form_ajouter_livrable = AjouterLivrableForm(engroupe=en_groupe)
+    form_ajouter_bonus = AjouterBonusForm(engroupe=en_groupe)
     return render_template("enseignant/evaluations/creer_sae.html",
                            title="Gérer les évaluations",
                            subtitle="Créer une SAE",
@@ -45,7 +42,7 @@ def creer_sae_menu(promo_cible, key_evaluation):
                            promo_cible=promo_cible,
                            key_evaluation=key_evaluation,
                            evaluation=evaluation,
-                           sae_is_new=is_new,
+                           sae_is_new=sae_is_new,
                            est_enseignant=isinstance(current_user, Enseignant))
 
 
@@ -81,16 +78,15 @@ def modif_info_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
     form_creer_sae = CreerSaeForm(promo_cible)
     if form_creer_sae.validate_on_submit():
-        print(form_creer_sae.checkbox_demander_git.data)
-        all_eval_name = session.query(Evaluation.nom_evaluation).all()
-        if evaluation.get_nom_evaluation() in all_eval_name:
+        evaluations = session.query(Evaluation.nom_evaluation).all()
+        if evaluation.get_nom_evaluation() in evaluations:
             flash("Le nom de l'évaluation existe déjà. Veuillez en choisir un autre.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         evaluation.set_nom_evaluation(form_creer_sae.nom_sae.data)
         evaluation.set_coef(form_creer_sae.coef_sae.data)
         evaluation.set_id_ressource(form_creer_sae.combo_box_ressource.data)
         evaluation.set_description(form_creer_sae.description.data)
-        evaluation.set_git_demande(True if form_creer_sae.checkbox_demander_git.data == 'O' else False)
+        evaluation.set_git_demande(form_creer_sae.checkbox_demander_git.data == 'O')
         session.commit()
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash("Informations mises à jour avec succès.", "success")
@@ -101,13 +97,11 @@ def modif_info_sae(promo_cible, key_evaluation):
 @enseignant_required()
 def ajouter_critere_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
-    engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
-    form_ajouter_critere = AjouterCritereForm(engroupe=engroupe)
+    en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
+    form_ajouter_critere = AjouterCritereForm(engroupe=en_groupe)
     if form_ajouter_critere.validate_on_submit():
 
-        engroupe = form_ajouter_critere.mode_eval.data
-
-        print(form_ajouter_critere.mode_eval.data)
+        en_groupe = form_ajouter_critere.mode_eval.data
 
         if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
             flash("Le barème du critere doit être supérieur à 0 et inferieur à 1000.", "danger")
@@ -116,7 +110,7 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
         critere = Critere(id_critere=Critere.get_available_id(), num_evaluation=evaluation.get_num_evaluation(),
                           nom_critere=form_ajouter_critere.nom_critere.data,
                           bareme_critere=form_ajouter_critere.nbr_points_critere.data,
-                          mode_evaluation=engroupe,
+                          mode_evaluation=en_groupe,
                           num_apprentissage=form_ajouter_critere.acs_associe.data)
 
         evaluation.get_relation_critere().append(critere)
@@ -146,17 +140,17 @@ def supprimer_critere_sae(key_evaluation, promo_cible, id_critere):
 @enseignant_required()
 def ajouter_livrable_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
-    engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
-    form_ajouter_livrable = AjouterLivrableForm(engroupe=engroupe)
+    en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
+    form_ajouter_livrable = AjouterLivrableForm(engroupe=en_groupe)
     if form_ajouter_livrable.validate_on_submit():
-        engroupe = form_ajouter_livrable.mode_eval.data
+        en_groupe = form_ajouter_livrable.mode_eval.data
         if form_ajouter_livrable.nbr_points_livrable.data <= 0 or form_ajouter_livrable.nbr_points_livrable.data >= 1000:
             flash("Le barème du livrable doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         livrable = Livrable(id_livrable=Livrable.get_available_id(), num_evaluation=evaluation.get_num_evaluation(),
                             description_livrable=form_ajouter_livrable.nom_livrable.data,
                             bareme_livrable=form_ajouter_livrable.nbr_points_livrable.data,
-                            mode_evaluation=engroupe)
+                            mode_evaluation=en_groupe)
 
         evaluation.get_relation_livrables().append(livrable)
         cache.set(key_evaluation, evaluation, timeout=3000)
@@ -184,17 +178,17 @@ def supprimer_livrable_sae(key_evaluation, promo_cible, id_livrable):
 @enseignant_required()
 def ajouter_bonus_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
-    engroupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
-    form_ajouter_bonus = AjouterBonusForm(engroupe=engroupe)
+    en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
+    form_ajouter_bonus = AjouterBonusForm(engroupe=en_groupe)
     if form_ajouter_bonus.validate_on_submit():
-        engroupe = form_ajouter_bonus.mode_eval.data
+        en_groupe = form_ajouter_bonus.mode_eval.data
         if form_ajouter_bonus.nbr_points_bonus.data <= 0 or form_ajouter_bonus.nbr_points_bonus.data >= 1000:
             flash("Le barème du bonus doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         bonus = Bonus(id_bonus=Bonus.get_available_id(), num_evaluation=evaluation.get_num_evaluation(),
                       description_bonus=form_ajouter_bonus.nom_bonus.data,
                       bareme_bonus=form_ajouter_bonus.nbr_points_bonus.data,
-                      mode_evaluation=engroupe)
+                      mode_evaluation=en_groupe)
 
         evaluation.get_relation_bonus().append(bonus)
         cache.set(key_evaluation, evaluation, timeout=3000)
@@ -230,9 +224,9 @@ def inserer_sae(promo_cible, key_evaluation):
         flash("Une SAE doit contenir au moins un critère ou un livrable ou bonus.", "danger")
         return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
-    allevalnum = [evaluation.get_num_evaluation() for evaluation in session.query(Evaluation).all()]
+    num_evaluations = [evaluation.get_num_evaluation() for evaluation in session.query(Evaluation).all()]
 
-    if cached_evaluation.get_num_evaluation() in allevalnum:
+    if cached_evaluation.get_num_evaluation() in num_evaluations:
         try:
 
             existing_eval = session.query(Evaluation).filter_by(
@@ -247,8 +241,8 @@ def inserer_sae(promo_cible, key_evaluation):
             existing_eval.set_id_ressource(cached_evaluation.get_id_ressource())
             existing_eval.set_git_demande(cached_evaluation.get_git_demande())
 
-            for crit_to_delete in existing_eval.get_relation_critere():
-                db.session.delete(crit_to_delete)
+            for critere_to_delete in existing_eval.get_relation_critere():
+                db.session.delete(critere_to_delete)
                 db.session.flush()
 
             for critere in cached_evaluation.get_relation_critere():
