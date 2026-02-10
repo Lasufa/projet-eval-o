@@ -27,9 +27,9 @@
     </p>
 </section>
 
-{% for c in competences %}
-<p><strong>{{ c.competence }}</strong></p>
-<p>Moyenne : {{ "%.2f"|format(c.moyenne) if c.moyenne else '~' }}<br />Rang : {{ c.rang if c.rang else '~' }}</p>
+{% for data_competence in competences %}
+<p><strong>{{ data_competence.competence }}</strong></p>
+<p>Moyenne : {{ "%.2f"|format(data_competence.moyenne) if data_competence.moyenne else '~' }}<br />Rang : {{ data_competence.rang if data_competence.rang else '~' }}</p>
 
 <table class="table table-striped table-bordered table-hover">
     <thead>
@@ -40,11 +40,11 @@
         </tr>
     </thead>
     <tbody>
-        {% for r in c.ressources %}
+        {% for data_ressource in data_competence.ressources %}
         <tr>
-            <td>{{ r.nom_ressource }}</td>
-            <td>{{ ("%.2f"|format(r.note) ~ '/20') if r.note is not none else '~' }}</td>
-            <td>{{ r.coeff }}</td>
+            <td>{{ data_ressource.nom_ressource }}</td>
+            <td>{{ ("%.2f"|format(data_ressource.note) ~ '/20') if data_ressource.note is not none else '~' }}</td>
+            <td>{{ data_ressource.coeff }}</td>
         </tr>
         {% endfor %}
     </tbody>

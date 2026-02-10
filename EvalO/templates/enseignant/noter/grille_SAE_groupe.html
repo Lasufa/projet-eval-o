@@ -1,11 +1,12 @@
 {% extends "etudiant/base_etudiant.html" %}
 {% block main %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/grille_SAE_groupe.css') }}">
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      {% for category, msg in messages %}
+      {% for category, message in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-          {{ msg }}
+          {{ message }}
           <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
@@ -18,7 +19,7 @@
     </section>
     <section class="infos-profil">
         <p>{{ groupe.get_nom_groupe() }}</p>
-        <p>BUT{{ membre_du_groupe[0].get_annee_but() }}</p>
+        <p>BUT{{ membres_groupe[0].get_annee_but() }}</p>
     </section>
 </div>
 
@@ -41,7 +42,7 @@
                     <th>ACS</th>
                     <th>Critères</th>
                     <th> Groupe</th>
-                    {% for membre in membre_du_groupe %}
+                    {% for membre in membres_groupe %}
                     <th class="text-center">{{ membre.get_nom_etudiant()[0] }}. {{ membre.get_prenom_etudiant() }}</th>
                     {% endfor %}
                 </tr>
@@ -50,21 +51,21 @@
 
 
                 {# ───── CRITÈRES ───── #}
-                {% for comp, acs_dict in form.criteres_par_competence.items() %}
+                {% for competence, acs_dict in form.criteres_par_competence.items() %}
                 {% for acs, data in acs_dict.items() %}
                 {% for critere in data.criteres %}
                 <tr class="critere-row">
-                    <td>{{ comp }}</td>
+                    <td>{{ competence }}</td>
                     <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
                     <td>{{ critere.get_nom_critere() }} ( {{ critere.get_bareme_critere() }} pts ) </td>
 
-                    {% set mode_eval_crit = critere.get_mode_evaluation() %}
+                    {% set mode_evaluation_critere = critere.get_mode_evaluation() %}
 
                     <td class="text-center">
-                        {% if mode_eval_crit == 'groupe' or mode_eval_crit == 'mixte' %}
-                        {% set note_c_groupe = ObtenirCritereGroupe.get_one(groupe.get_id_groupe(), evaluation.get_num_evaluation() ,critere.get_id_critere()) %}
+                        {% if mode_evaluation_critere == 'groupe' or mode_evaluation_critere == 'mixte' %}
+                        {% set note_critere_groupe = ObtenirCritereGroupe.get_one(groupe.get_id_groupe(), evaluation.get_num_evaluation() ,critere.get_id_critere()) %}
                         <input data-id-critere="{{critere.get_id_critere()}}" data-id-etu="0" type="number" min="0" max="{{ critere.get_bareme_critere() }}" step="0.05"
-                        value="{% if note_c_groupe %}{{ note_c_groupe.get_note_critere_groupe() }}{% else %}0{% endif %}">
+                        value="{% if note_critere_groupe %}{{ note_critere_groupe.get_note_critere_groupe() }}{% else %}0{% endif %}">
                          <a href="" class="btn btn-blanc">
                             <?xml version="1.0" encoding="utf-8"?><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
                             <svg class="svg" width="800px" height="800px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -79,12 +80,12 @@
                         {% endif %}
                     </td>
 
-                    {% for membre in membre_du_groupe %}
+                    {% for membre in membres_groupe %}
                     <td class="text-center">
-                        {% if mode_eval_crit == 'individuel' or mode_eval_crit == 'mixte' %}
-                        {% set note_c = ObtenirCritere.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation() ,critere.get_id_critere()) %}
+                        {% if mode_evaluation_critere == 'individuel' or mode_evaluation_critere == 'mixte' %}
+                        {% set note_critere = ObtenirCritere.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation() ,critere.get_id_critere()) %}
                         <input data-id-critere="{{critere.get_id_critere()}}" data-id-etu="{{membre.get_id_etudiant()}}" type="number" min="0" max="{{ critere.get_bareme_critere() }}" step="0.05"
-                        value="{% if note_c %}{{ note_c.get_note_critere_etudiant() }}{% else %}0{% endif %}">
+                        value="{% if note_critere %}{{ note_critere.get_note_critere_etudiant() }}{% else %}0{% endif %}">
                         <a href="" class="btn btn-blanc">
                             <?xml version="1.0" encoding="utf-8"?><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
                             <svg class="svg" width="800px" height="800px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -106,29 +107,29 @@
 
                 {# ───── LIVRABLES ───── #}
                 {% if form.livrables %}
-                    {% for l in form.livrables %}
+                    {% for livrable in form.livrables %}
                     <tr class="table-warning livrable-row">
                         <td colspan="2">Livrables</td>
                     
-                        <td>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</td>
+                        <td>{{ livrable.get_description_livrable() }} ({{ livrable.get_bareme_livrable() }})</td>
 
-                        {% set mode_eval_livr = l.get_mode_evaluation() %}
+                        {% set mode_evaluation_livrable = livrable.get_mode_evaluation() %}
                          
 
                         <td class="text-center">
-                            {% if mode_eval_livr == 'groupe' or mode_eval_livr == 'mixte' %}
-                            {% set note_l_groupe = ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), l.get_id_livrable()) %}
-                            <input data-id-livrable="{{l.get_id_livrable()}}" data-id-etu="0" type="number" min="0" max="{{ l.get_bareme_livrable() }}" step="0.05"
-                            value="{% if note_l_groupe %}{{ note_l_groupe.get_note_livrable_groupe() }}{% else %}0{% endif %}">
+                            {% if mode_evaluation_livrable == 'groupe' or mode_evaluation_livrable == 'mixte' %}
+                            {% set note_livrable_groupe = ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), livrable.get_id_livrable()) %}
+                            <input data-id-livrable="{{livrable.get_id_livrable()}}" data-id-etu="0" type="number" min="0" max="{{ livrable.get_bareme_livrable() }}" step="0.05"
+                            value="{% if note_livrable_groupe %}{{ note_livrable_groupe.get_note_livrable_groupe() }}{% else %}0{% endif %}">
                             {% endif %}
                         </td>
 
-                        {% for membre in membre_du_groupe %}
+                        {% for membre in membres_groupe %}
                         <td class="text-center">
-                            {% if mode_eval_livr == 'individuel' or mode_eval_livr == 'mixte' %}
-                            {% set note_l = ObtenirLivrable.get_one(membre.get_id_etudiant(), l.get_id_livrable()) %}
-                            <input data-id-livrable="{{l.get_id_livrable()}}" data-id-etu="{{membre.get_id_etudiant()}}" type="number" min="0" max="{{ l.get_bareme_livrable() }}" step="0.05"
-                            value="{% if note_l %}{{ note_l.get_note_livrable_etudiant() }}{% else %}0{% endif %}">
+                            {% if mode_evaluation_livrable == 'individuel' or mode_evaluation_livrable == 'mixte' %}
+                            {% set note_livrable = ObtenirLivrable.get_one(membre.get_id_etudiant(), livrable.get_id_livrable()) %}
+                            <input data-id-livrable="{{livrable.get_id_livrable()}}" data-id-etu="{{membre.get_id_etudiant()}}" type="number" min="0" max="{{ livrable.get_bareme_livrable() }}" step="0.05"
+                            value="{% if note_livrable %}{{ note_livrable.get_note_livrable_etudiant() }}{% else %}0{% endif %}">
                             {% endif %}
                         </td>
                         {% endfor %}
@@ -138,27 +139,27 @@
                 {% endif %}
                 {# ───── BONUS ───── #}
                 {% if form.bonus %}
-                {% for b in form.bonus %}
+                {% for bonus in form.bonus %}
                 <tr class="table-success bonus-row">
                     <td colspan="2">Bonus</td>
-                    <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }})</td>
+                    <td>{{ bonus.get_description_bonus() }} ({{ bonus.get_bareme_bonus() }})</td>
 
-                    {% set mode_eval_bonus = b.get_mode_evaluation() %}
+                    {% set mode_evaluation_bonus = bonus.get_mode_evaluation() %}
 
                     <td class="text-center">
-                        {% if mode_eval_bonus == 'groupe' or mode_eval_bonus == 'mixte' %}
-                        {% set note_b_groupe = ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus()) %}
-                        <input data-id-bonus="{{b.get_id_bonus()}}" data-id-etu="0" type="number" min="0" max="{{ b.get_bareme_bonus() }}" step="0.05"
-                        value="{% if note_b_groupe %}{{ note_b_groupe.get_note_bonus_groupe() }}{% else %}0{% endif %}">
+                        {% if mode_evaluation_bonus == 'groupe' or mode_evaluation_bonus == 'mixte' %}
+                        {% set note_bonus_groupe = ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), bonus.get_id_bonus()) %}
+                        <input data-id-bonus="{{bonus.get_id_bonus()}}" data-id-etu="0" type="number" min="0" max="{{ bonus.get_bareme_bonus() }}" step="0.05"
+                        value="{% if note_bonus_groupe %}{{ note_bonus_groupe.get_note_bonus_groupe() }}{% else %}0{% endif %}">
                         {% endif %}
                     </td>
 
-                    {% for membre in membre_du_groupe %}
+                    {% for membre in membres_groupe %}
                     <td class="text-center">
-                        {% if mode_eval_livr == 'individuel' or mode_eval_livr == 'mixte' %}
-                        {% set note_b = ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()) %}
-                        <input data-id-livrable="{{b.get_id_bonus()}}" data-id-etu="{{membre.get_id_etudiant()}}" type="number" min="0" max="{{ b.get_bareme_bonus() }}" step="0.05"
-                        value="{% if note_b %}{{ note_l.get_note_bonus_etudiant() }}{% else %}0{% endif %}">
+                        {% if mode_evaluation_livrable == 'individuel' or mode_evaluation_livrable == 'mixte' %}
+                        {% set note_bonus = ObtenirBonus.get_one(membre.get_id_etudiant(), bonus.get_id_bonus()) %}
+                        <input data-id-livrable="{{bonus.get_id_bonus()}}" data-id-etu="{{membre.get_id_etudiant()}}" type="number" min="0" max="{{ bonus.get_bareme_bonus() }}" step="0.05"
+                        value="{% if note_bonus %}{{ note_livrable.get_note_bonus_etudiant() }}{% else %}0{% endif %}">
                         {% endif %}
                     </td>
                     {% endfor %}
@@ -176,7 +177,7 @@
                         <input class="git" data-id-etu="0" type="number" min="-5" max="5" step="0.05">
                     </td>
 
-                    {% for membre in membre_du_groupe %}
+                    {% for membre in membres_groupe %}
                     <td class="text-center">
                         <input class="git" data-id-etu="{{membre.get_id_etudiant()}}" type="number" min="-5" max="5" step="0.05">
                     </td>
@@ -192,7 +193,7 @@
                         {% if groupe.get_note_groupe() %} {{ groupe.get_note_groupe() }} {% else %} ~ {% endif%} / {{ form.total_groupe }} 
                     </td>
 
-                    {% for membre in membre_du_groupe %}
+                    {% for membre in membres_groupe %}
                     {% set obtenir_total = ObtenirTotal.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation()) %}
                     <td data-id-etu="{{membre.get_id_etudiant()}}" class="text-center total">
                         {% if obtenir_total %} {{ obtenir_total.get_note_etudiant() }} {% else %} ~ {% endif%} / {{ form.total_individuel }} 
@@ -209,7 +210,7 @@
                         {% if groupe.get_note_groupe() is not none %} {{ ((groupe.get_note_groupe() / form.total_groupe) * 20) | round(2)}} {% else %} ~ {% endif %} / 20
                     </td>
 
-                    {% for membre in membre_du_groupe %}
+                    {% for membre in membres_groupe %}
                     {% set recevoir = Recevoir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation()) %}
                     <td data-id-etu="{{membre.get_id_etudiant()}}" class="text-center final-grade">
                         {% if recevoir %} {{ recevoir.get_note_finale() | round(2)}} {% else %} ~ {% endif%}  / 20 
@@ -219,7 +220,7 @@
 
                 <tr style="border:None;">
                     <td colspan="4"></td>
-                    {% for membre in membre_du_groupe %}
+                    {% for membre in membres_groupe %}
                     <td style="border:None;">
                         <div class="container-btn-note">
                             <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), type_notation='individuelle', id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}" 
@@ -264,17 +265,9 @@
     <input type="hidden" value="{{evaluation.get_num_evaluation()}}" id="num_evaluation">
     <input type="hidden" value="{{ groupe.get_id_groupe() }}" id="id_groupe">
 </div>
-<style>
-    .container-btn-note {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-</style>
 <script>
     document.addEventListener('submit', function(e) {
         e.preventDefault();
-        console.log("mon premier code js");
         // Récupérer toutes les entrées de notes
         const grille_rempli = {
             'criteres': [],
@@ -285,15 +278,14 @@
         const pts_par_etudiant = {};
 
         // querySelectorAll => selecteur comme en css
-        const crit_row = document.querySelectorAll('.critere-row');
-        if (crit_row){
-        crit_row.forEach(element => {
-            console.log("hello");
-            const input = element.querySelectorAll('input');
-            input.forEach(inp => {
-                const id_critere = inp.getAttribute('data-id-critere');
-                const id_etu = inp.getAttribute('data-id-etu');
-                const note = Number(inp.value);
+        const critere_row = document.querySelectorAll('.critere-row');
+        if (critere_row){
+        critere_row.forEach(element => {
+            const inputs = element.querySelectorAll('input');
+            inputs.forEach(input => {
+                const id_critere = input.getAttribute('data-id-critere');
+                const id_etu = input.getAttribute('data-id-etu');
+                const note = Number(input.value);
                 grille_rempli['criteres'].push({
                     'id_critere': id_critere,
                     'id_etu': id_etu,
@@ -307,11 +299,11 @@
         const livrable_row = document.querySelectorAll('.livrable-row')
         if (livrable_row){
         livrable_row.forEach(element => {
-            const input = element.querySelectorAll('input');
-            input.forEach(inp => {
-                const id_livrable = inp.getAttribute('data-id-livrable');
-                const id_etu = inp.getAttribute('data-id-etu');
-                const note = Number(inp.value);
+            const inputs = element.querySelectorAll('input');
+            inputs.forEach(input => {
+                const id_livrable = input.getAttribute('data-id-livrable');
+                const id_etu = input.getAttribute('data-id-etu');
+                const note = Number(input.value);
                 grille_rempli['livrables'].push({
                     'id_livrable': id_livrable,
                     'id_etu': id_etu,
@@ -326,11 +318,11 @@
         const bonus_row = document.querySelectorAll('.bonus-row');
         if (bonus_row){
         bonus_row.forEach(element => {
-            const input = element.querySelectorAll('input');
-            input.forEach(inp => {
-                const id_bonus = inp.getAttribute('data-id-bonus');
-                const id_etu = inp.getAttribute('data-id-etu');
-                const note = Number(inp.value);
+            const inputs = element.querySelectorAll('input');
+            inputs.forEach(input => {
+                const id_bonus = input.getAttribute('data-id-bonus');
+                const id_etu = input.getAttribute('data-id-etu');
+                const note = Number(input.value);
                 grille_rempli['bonus'].push({
                     'id_bonus': id_bonus,
                     'id_etu': id_etu,
@@ -353,7 +345,6 @@
 
         // object entries permet un parcour des objet comme en python (enfin je crois...)
         Object.entries(pts_par_etudiant).forEach(([id_etu, nbpts]) => {
-            console.log(id_etu);
             // permet de selectionner un element avec data-... = 
             const total = document.querySelector(`.total[data-id-etu='${id_etu}']`);
             const note_finale = document.querySelector(`.final-grade[data-id-etu='${id_etu}']`);
@@ -365,12 +356,7 @@
             // toFixed(2) pour arrondir à 2 décimales
             note_finale.textContent = total_sur_20(nbpts, max_pts).toFixed(2) + " / 20";
             pts_par_etudiant[id_etu] = nbpts.toFixed(2);
-        }); 
-
-        console.log(grille_rempli);
-        console.log(pts_par_etudiant);
-
-        console.log("envoi du fetch");
+        });
 
 
         // -----------------------------------------

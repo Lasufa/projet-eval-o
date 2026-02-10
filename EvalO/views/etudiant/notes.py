@@ -100,7 +100,7 @@ def dernieres_notes(id_etudiant):
     evaluations = [evaluation for evaluation in list_evals_bonne_annee if evaluation.get_date() > date_min_evaluations]
     non_sae = [evaluation_non_sae for evaluation_non_sae in evaluations if evaluation_non_sae.get_ressource() and evaluation_non_sae.get_ressource().ressource_est_sae() == False]
     sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
-    return render_template("etudiant/notes/dernieres_notes.html", eval_sae=sae, eval_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
+    return render_template("etudiant/notes/dernieres_notes.html", evaluations_sae=sae, evaluations_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/statistiques")
 @etudiant_required()
@@ -168,7 +168,7 @@ def notes_par_ressource(id_etudiant):
 def notes_par_sae(id_etudiant):
     les_sae = Ressource.all()
     etudiant = Etudiant.get_one(id_etudiant)
-    return render_template("etudiant/notes/notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
+    return render_template("etudiant/notes/notes_par_sae.html", ressources=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/<int:num_evaluation>/feedback")
 @etudiant_required()

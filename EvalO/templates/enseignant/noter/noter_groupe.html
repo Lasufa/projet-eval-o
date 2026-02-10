@@ -3,7 +3,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
 
-<p>nombre d'étudiants notés : {{groupe_note | length}}</p>
+<p>nombre d'étudiants notés : {{groupes_note | length}}</p>
 
 
 <div class="container-etudiant">
@@ -23,9 +23,9 @@
             </form>
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                {% for category, msg in messages %}
+                {% for category, message in messages %}
                     <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                    {{ msg }}
+                    {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                     {% endfor %}
@@ -44,7 +44,7 @@
                 </tr>
             </thead>
             <tbody>
-                {% for groupe in groupe_note %}
+                {% for groupe in groupes_note %}
                 <tr>
                     <td>{{groupe.get_nom_groupe()}}</td>
                     <td>

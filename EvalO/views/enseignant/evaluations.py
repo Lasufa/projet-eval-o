@@ -44,7 +44,7 @@ def delete_evaluation(num_evaluation, promo_cible):
     evaluation = Evaluation.get_one(num_evaluation)
     return render_template("enseignant/evaluations/popup/pop_up_supprimer_eval_simple.html",est_enseignant=isinstance(current_user, Enseignant),
                            title="Gérer les évaluations",ressources=les_ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible,
-                           eval=evaluation)
+                           evaluation=evaluation)
 
 @app.route("/erase-evaluation/<int:num_evaluation>/promo/<int:promo_cible>", methods=["POST","GET"])
 @enseignant_required()

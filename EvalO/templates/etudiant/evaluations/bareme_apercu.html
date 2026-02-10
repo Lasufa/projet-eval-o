@@ -27,11 +27,11 @@
         <tbody>
 
             {# ───── CRITÈRES ───── #}
-            {% for comp, acs_dict in form.criteres_par_competence.items() %}
+            {% for competence, acs_dict in form.criteres_par_competence.items() %}
             {% for acs, data in acs_dict.items() %}
             {% for critere in data.criteres %}
             <tr>
-                <td>{{ comp }}</td>
+                <td>{{ competence }}</td>
                 <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
                 <td>{{ critere.get_nom_critere() }}</td>
 
@@ -56,11 +56,11 @@
             <tr class="table-warning">
                 <td colspan="2">Livrables</td>
                 <td>
-                    {% for l in form.livrables_groupes() %}
-                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
+                    {% for livrable in form.livrables_groupes() %}
+                    {{ livrable.get_description_livrable() }} ({{ livrable.get_bareme_livrable() }})<br>
                     {% endfor %}
-                    {% for l in form.livrables_individuels() %}
-                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
+                    {% for livrable in form.livrables_individuels() %}
+                    {{ livrable.get_description_livrable() }} ({{ livrable.get_bareme_livrable() }})<br>
                     {% endfor %}
                 </td>
                 <td>

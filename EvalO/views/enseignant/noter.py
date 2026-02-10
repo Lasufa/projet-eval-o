@@ -29,12 +29,11 @@ def noter_groupe(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
     all_groupe = session.query(Groupe).filter_by(num_evaluation=num_evaluation).all()
     groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
-    groupe_note = [groupe for groupe in all_groupe if groupe.get_note_groupe() is not None]
-    print(groupe_note)
+    groupes_note = [groupe for groupe in all_groupe if groupe.get_note_groupe() is not None]
     form_noter_groupe = NoterGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
     return render_template("enseignant/noter/noter_groupe.html",
                            form=form_noter_groupe,
-                           groupe_note=groupe_note,
+                           groupes_note=groupes_note,
                            evaluation=evaluation,
                            est_enseignant=isinstance(current_user, Enseignant),
                            title="Noter les groupes",
@@ -393,7 +392,7 @@ def noter_grille_SAE_groupe(num_evaluation, id_groupe):
         return render_template("enseignant/noter/grille_SAE_groupe.html",
                                est_enseignant=isinstance(current_user, Enseignant),
                                title="Noter les groupes", subtitle="",
-                               membre_du_groupe=membres_groupe,
+                               membres_groupe=membres_groupe,
                                form=form,
                                evaluation=evaluation, groupe=groupe,
                                id_groupe=groupe.get_id_groupe(),
