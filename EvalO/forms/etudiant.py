@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from wtforms import SelectField, StringField, FloatField
-from wtforms.validators import DataRequired
+from wtforms.validators import DataRequired, InputRequired, NumberRange
 from EvalO.model import Etudiant
 
 class FormLienGit(FlaskForm):
@@ -10,7 +10,7 @@ class FormLienGit(FlaskForm):
     lien_git=StringField("Lien Github", validators=[DataRequired()])
 
 class AutoEvalForm(FlaskForm):
-    note = FloatField('Predire la note', validators=[DataRequired()])
+    note = FloatField('Predire la note', validators=[InputRequired(), NumberRange(min=0, max=20)])
 
 class ChoisirEtudiantForm(FlaskForm):
     def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):

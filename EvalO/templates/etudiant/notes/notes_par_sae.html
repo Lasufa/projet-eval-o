@@ -54,7 +54,7 @@
                         class="btn btn-violet-blanc">Afficher le barème</a>
                     {% endif %}
                     <a href="" class="btn btn-violet">Statistiques</a>
-                    <a href="{{url_for('auto_eval',id_etudiant = id_etudiant, num_evaluation= e.get_num_evaluation(), vue_associee='notes_par_sae')}}"class="btn btn-violet">Auto eval</a>
+                    <a href="{{url_for('auto_eval',id_etudiant = id_etudiant, num_evaluation= evaluation.get_num_evaluation(), vue_associee='notes_par_sae')}}"class="btn btn-violet">Auto eval</a>
                 </td>
             </tr>
             {% endfor %}

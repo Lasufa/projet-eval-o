@@ -176,8 +176,35 @@ def consulter_feedback(id_etudiant, num_evaluation):
         return render_template("etudiant/evaluations/consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="")
     return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
 
-@app.route("/auto-eval/")
+@app.route("/auto-eval/<int:id_etudiant>/<string:vue_associee>/<int:num_evaluation>", methods=["GET"])
 @etudiant_required()
-def auto_eval():
+def auto_eval(id_etudiant, num_evaluation, vue_associee):
     form = AutoEvalForm()
-    return render_template("etudiant/notes/auto_eval.html",est_enseignant=isinstance(current_user, Enseignant),  title="Auto Evaluation", form=form)
+    etudiant=Etudiant.get_one(id_etudiant)
+    evaluation=Evaluation.get_one(num_evaluation)
+
+    return render_template("etudiant/notes/auto_eval.html", title="Auto Evaluation",est_etudiant=isinstance(current_user, Etudiant), form=form, evaluation=evaluation, etudiant=etudiant, vue_associee=vue_associee)
+
+@app.route("/auto-eval/<int:id_etudiant>/evaluations/<int:num_evaluation>", methods=["POST"])
+@etudiant_required()
+def inserer_auto_eval(id_etudiant, num_evaluation):
+    form = AutoEvalForm()
+    if form.note.data < 0 or form.note.data > 20:
+        flash("La note doit être comprise entre 0 et 20.", "warning")
+        return redirect(url_for("auto_eval", id_etudiant=id_etudiant, num_evaluation=num_evaluation, vue_associee="inserer_auto_eval"))
+    if form.validate_on_submit():
+        try:
+            auto_eval = ObtenirTotal.get_one(id_etudiant, num_evaluation)
+            if auto_eval:
+                auto_eval.note_auto_eval = form.note.data
+            else:
+                auto_eval = ObtenirTotal(id_etudiant=id_etudiant,
+                                            id_evaluation=num_evaluation,
+                                            note_auto_eval=form.note.data)
+                db.session.add(auto_eval)
+            db.session.commit()
+            flash(f"Votre note pour l'auto-eval est {form.note.data}/20", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'envoi de l'auto-évaluation : " + str(e), "danger")
+    return redirect(url_for("inserer_auto_eval", id_etudiant=id_etudiant, num_evaluation = num_evaluation))
