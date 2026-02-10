@@ -204,10 +204,16 @@
                 <tr class="table-success fw-bold">
                     <td colspan="3">Note finale</td>
 
-                    <td data-id-etu="0" class="text-center final-grade"> ~ </td>
+
+                    <td data-id-etu="0" class="text-center final-grade">
+                        {% if groupe.get_note_groupe() is not none %} {{ ((groupe.get_note_groupe() / form.total_groupe) * 20) | round(2)}} {% else %} ~ {% endif %} / 20
+                    </td>
 
                     {% for membre in membre_du_groupe %}
-                    <td data-id-etu="{{membre.get_id_etudiant()}}" class="text-center final-grade"> ~ </td>
+                    {% set recevoir = Recevoir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation()) %}
+                    <td data-id-etu="{{membre.get_id_etudiant()}}" class="text-center final-grade">
+                        {% if recevoir %} {{ recevoir.get_note_finale() | round(2)}} {% else %} ~ {% endif%}  / 20 
+                    </td>
                     {% endfor %}
                 </tr>
 
@@ -216,19 +222,21 @@
                     {% for membre in membre_du_groupe %}
                     <td style="border:None;">
                         <div class="container-btn-note">
-                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel=1, id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}" 
+                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel='individuelle', id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}" 
                                 class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id_enseignant())
                                         and Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() %}
                                     btn-success
                                     {% else %}
                                     btn-lavande {% endif %}" >note indiv</a>
-                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel=0, id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}"
+                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel=groupe, id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}"
                             
                             class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id_enseignant())
                                         and not Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() %} 
                                         btn-success
                                     {% else %}
                                     btn-lavande {% endif %}">note groupe</a>
+                                
+                            <a href="" class="btn btn-lavande"><strong>*</strong>note équitable</a>
                         </div>
                     </td>
                     {% endfor %}
@@ -238,8 +246,9 @@
         </table>
 
         <input type="submit" value="Sauvgarder les modifications", class="btn btn-primary">
-        <a href="" class="btn btn-blanc">Appliquer la formule equitable</a>
     </form>
+
+    <p><strong>*Note équitable :</strong> fait la moyenne entre la note de groupe et la note de l'étudiant</p> 
 
     
 

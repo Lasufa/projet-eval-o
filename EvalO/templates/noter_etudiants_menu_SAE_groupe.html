@@ -47,7 +47,7 @@
                         <strong> {{groupe.get_note_groupe()}}</strong>
                     </td>
                     <td>
-                        <a href="" class="btn btn-primary">modifier</a>
+                        <a href="{{url_for('noter_grille_SAE_groupe', id_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-primary">modifier</a>
                         <a href="{{url_for('erase_note_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-danger">X</a>
                     </td>
                 </tr>

@@ -103,7 +103,7 @@ create or replace table REMPLIR(
     num_evaluation int,
     id_etudiant int,
     id_enseignant int,
-    note_individuelle_choisi boolean,
+    note_individuelle_choisi enum('groupe', 'individuelle', 'equitable') not null default 'individuelle',
     primary key(num_evaluation, id_etudiant, id_enseignant)
 );
 

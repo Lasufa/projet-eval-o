@@ -11,7 +11,7 @@ class Remplir(db.Model):
     num_evaluation = db.Column(db.Integer, ForeignKey('EVALUATION.num_evaluation'), primary_key=True)
     id_enseignant = db.Column(db.Integer, ForeignKey('ENSEIGNANT.id_enseignant'), primary_key=True)
 
-    note_individuelle_choisi = db.Column(db.Boolean, default=None)
+    note_individuelle_choisi = db.Column(db.Enum('individuelle', 'groupe', 'equitable'), default=None)
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_remplir")
     relation_evaluation = relationship("Evaluation", back_populates="relation_remplir")
