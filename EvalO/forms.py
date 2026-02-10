@@ -13,7 +13,7 @@ class FormLienGit(FlaskForm):
 
 
 class AutoEvalForm(FlaskForm):
-    note = FloatField('Predire la note', validators=[DataRequired()])
+    note = FloatField('Predire la note', validators=[InputRequired(), NumberRange(min=0, max=20)])
 
 
 class FeedbackForm(FlaskForm):
