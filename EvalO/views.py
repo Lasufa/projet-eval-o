@@ -1071,65 +1071,70 @@ def donner_note_final_individuel(num_evaluation, id_etudiant):
         flash("Erreur lors de l'insertion de la note finale : " + str(e), "danger")
     return redirect(url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=num_evaluation))
 
-@app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/groupe/<int:id_groupe>/etudiant/<int:id_etudiant>/est-individuel/<int:final_est_inidviduel>", methods=("POST","GET"))
-def donner_note_final_SAE_groupe(num_evaluation, final_est_inidviduel :bool , id_etudiant,  id_groupe):
+@app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/groupe/<int:id_groupe>/etudiant/<int:id_etudiant>/type-notation/<string:type_notation>", methods=("POST","GET"))
+def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  id_groupe):
     id_enseignant = current_user.get_id_enseignant()
 
     print("prof est " + str(id_enseignant))
     form_brareme = BaremeForm(evaluation=Evaluation.get_one(num_evaluation))    
-    final_est_inidviduel = bool(final_est_inidviduel)
     try :
-        if final_est_inidviduel:
+        if type_notation == 'individuelle':
             if ObtenirTotal.get_one(id_etudiant, num_evaluation):
                 totalpts = form_brareme.total_individuel
                 note = ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_etudiant()  
                 note_final = (note / totalpts) * 20 
-                if Recevoir.get_one(id_etudiant, num_evaluation):
-                    recevoir = Recevoir.get_one(id_etudiant, num_evaluation)
-                    recevoir.set_note_finale(note_final)
-                    db.session.commit()
-                else:
-                    new_recevoir = Recevoir(id_etudiant=id_etudiant,
-                                            num_evaluation=num_evaluation,
-                                            note_finale=round(note_final, 2))
-                    db.session.add(new_recevoir)
-                    db.session.commit()
-                    flash("Note ajouté", "success") 
             else:
                 flash("Aucune note trouvée pour cet étudiant.", "danger")
-        elif not final_est_inidviduel and id_groupe is not None:
+                return redirect(url_for('noter_grille_SAE_groupe', id_evaluation=num_evaluation, id_groupe=id_groupe))
+
+        elif type_notation == 'groupe' and id_groupe is not None:
             if Groupe.get_one(id_groupe).get_note_groupe() is not None:
                 totalpts = form_brareme.total_groupe
                 note = Groupe.get_one(id_groupe).get_note_groupe()
                 note_final = (note / totalpts) * 20
-                if Recevoir.get_one(id_etudiant, num_evaluation):
-                    recevoir = Recevoir.get_one(id_etudiant, num_evaluation)
-                    recevoir.set_note_finale(note_final)
-                    db.session.commit()
-                else:
-                    new_recevoir = Recevoir(id_etudiant=id_etudiant,
-                                            num_evaluation=num_evaluation,
-                                            note_finale=round(note_final, 2))
-                    db.session.add(new_recevoir)
-                    db.session.commit()
-                    flash("Note ajouté", "success") 
             else:
                 flash("Aucune note trouvée pour ce groupe.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe', id_evaluation=num_evaluation, id_groupe=id_groupe))
+            
+        elif type_notation == 'equitable' and id_groupe is not None:
+            note_groupe = Groupe.get_one(id_groupe).get_note_groupe()
+            note_individuelle = ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_etudiant()
+            if note_groupe and note_individuelle:
+                totalpts_groupe = form_brareme.total_groupe
+                totalpts_individuel = form_brareme.total_individuel
+                note_final_groupe = (note_groupe / totalpts_groupe) * 20
+                note_final_individuel = (note_individuelle / totalpts_individuel) * 20
+                note_final = (note_final_individuel + note_final_groupe) / 2
+
+        
         else:
             flash("Données insuffisantes pour calculer la note finale.", "danger")
             return redirect(url_for('noter_grille_SAE_groupe', id_evaluation=num_evaluation, id_groupe=id_groupe))
 
 
+        recevoir = Recevoir.get_one(id_etudiant, num_evaluation)
+
+        if recevoir:
+            recevoir.set_note_finale(note_final)
+            db.session.commit()
+        else:
+            new_recevoir = Recevoir(id_etudiant=id_etudiant,
+                                    num_evaluation=num_evaluation,
+                                    note_finale=round(note_final, 2))
+            db.session.add(new_recevoir)
+            db.session.commit()
+            
+        flash("Note ajouté", "success") 
+
         if Remplir.get_one(id_etudiant, num_evaluation, id_enseignant):
             remplir = Remplir.get_one(id_etudiant, num_evaluation, id_enseignant)
-            remplir.set_note_individuelle_choisi(final_est_inidviduel)
+            remplir.set_note_individuelle_choisi(type_notation)
             session.commit()
         else:
             new_remplir = Remplir(id_etudiant=id_etudiant,
                                 num_evaluation=num_evaluation,
                                 id_enseignant=id_enseignant,
-                                note_individuelle_choisi=final_est_inidviduel)
+                                note_individuelle_choisi=type_notation)
             db.session.add(new_remplir)
             db.session.commit()
         

@@ -222,21 +222,25 @@
                     {% for membre in membre_du_groupe %}
                     <td style="border:None;">
                         <div class="container-btn-note">
-                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel='individuelle', id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}" 
+                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), type_notation='individuelle', id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}" 
                                 class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id_enseignant())
-                                        and Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() %}
+                                        and Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() == 'individuelle' %}
                                     btn-success
                                     {% else %}
                                     btn-lavande {% endif %}" >note indiv</a>
-                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), final_est_inidviduel=groupe, id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}"
+                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), type_notation='groupe', id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}"
                             
                             class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id_enseignant())
-                                        and not Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() %} 
+                                        and Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() == 'groupe' %} 
                                         btn-success
                                     {% else %}
                                     btn-lavande {% endif %}">note groupe</a>
                                 
-                            <a href="" class="btn btn-lavande"><strong>*</strong>note équitable</a>
+                            <a href="{{url_for('donner_note_final_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), type_notation='equitable', id_etudiant=membre.get_id_etudiant(), id_groupe=groupe.get_id_groupe())}}" class="btn {% if Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), id_enseignant=current_user.get_id_enseignant())
+                                        and Remplir.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation(), current_user.get_id_enseignant()).get_note_individuelle_choisi() == 'equitable' %} 
+                                        btn-success
+                                    {% else %}
+                                    btn-lavande {% endif %}"><strong>*</strong>note équitable</a>
                         </div>
                     </td>
                     {% endfor %}
