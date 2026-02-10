@@ -1365,7 +1365,7 @@ def auto_eval(id_etudiant, num_evaluation, vue_associee):
     etudiant=Etudiant.get_one(id_etudiant)
     evaluation=Evaluation.get_one(num_evaluation)
 
-    return render_template("auto_eval.html",est_enseignant=isinstance(current_user, Enseignant),  title="Auto Evaluation", form=form, evaluation=evaluation, etudiant=etudiant, vue_associee=vue_associee)
+    return render_template("auto_eval.html", title="Auto Evaluation",est_etudiant=isinstance(current_user, Etudiant), form=form, evaluation=evaluation, etudiant=etudiant, vue_associee=vue_associee)
 
 @app.route("/auto-eval/<int:id_etudiant>/evaluations/<int:num_evaluation>", methods=["POST"])
 @etudiant_required()
@@ -1385,7 +1385,7 @@ def inserer_auto_eval(id_etudiant, num_evaluation):
                                             note_auto_eval=form.note.data)
                 db.session.add(auto_eval)
             db.session.commit()
-            flash("Auto-évaluation envoyée.", "success")
+            flash(f"Votre note pour l'auto-eval est {form.note.data}/20", "success")
         except Exception as e:
             db.session.rollback()
             flash("Erreur lors de l'envoi de l'auto-évaluation : " + str(e), "danger")

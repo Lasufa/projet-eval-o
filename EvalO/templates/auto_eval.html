@@ -15,8 +15,8 @@
     {{ form.note.label }}
     {{ form.note(size =50, class_="form-control") }}
     <div class="container-btn">
-        <button type="submit" class="btn-violet">Confirmer</button>
-        <a href="{{ url_for('dernieres_notes', id_etudiant=etudiant.get_id_etudiant()) }}" class="btn-violet">Retour</a>
+        <input class ="btn btn-violet" type="submit" value ="Confirmer">
+        <a href="{{ url_for('notes_par_sae', id_etudiant=etudiant.get_id_etudiant()) }}" class="btn-violet">Retour</a>
     </div>
 </form>
 {% with messages = get_flashed_messages(with_categories=true) %}
