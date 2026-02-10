@@ -47,10 +47,10 @@
                     <a href="{{ url_for('consulter_feedback', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation()) }}"
                         class="btn btn-lavande">Feedback</a>
                     {% if not namespace_evaluation.found %}
-                    <a href="{{url_for('bareme_apercu', vue_associe='notes_par_sae', num_evaluation=evaluation.get_num_evaluation(), id_etudiant=id_etudiant)}}"
+                    <a href="{{url_for('bareme_apercu', vue_associee='notes_par_sae', num_evaluation=evaluation.get_num_evaluation(), id_etudiant=id_etudiant)}}"
                         class="btn btn-violet-blanc">Afficher le barème</a>
                     {% else %}
-                    <a href="{{ url_for('bareme_evaluation', vue_associe='notes_par_sae', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation()) }}"
+                    <a href="{{ url_for('bareme_evaluation', vue_associee='notes_par_sae', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation()) }}"
                         class="btn btn-violet-blanc">Afficher le barème</a>
                     {% endif %}
                     <a href="{{url_for('pop_up_statistiques', id_etudiant = id_etudiant, num_evaluation=evaluation.get_num_evaluation(), vue_associee='notes_par_sae') }}" class="btn btn-violet">Statistiques</a>

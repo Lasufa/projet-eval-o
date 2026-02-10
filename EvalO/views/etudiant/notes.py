@@ -209,7 +209,7 @@ def inserer_auto_eval(id_etudiant, num_evaluation):
                 auto_eval.note_auto_eval = form.note.data
             else:
                 auto_eval = ObtenirTotal(id_etudiant=id_etudiant,
-                                            id_evaluation=num_evaluation,
+                                            num_evaluation=num_evaluation,
                                             note_auto_eval=form.note.data)
                 db.session.add(auto_eval)
             db.session.commit()
