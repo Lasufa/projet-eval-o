@@ -235,6 +235,10 @@ def inserer_sae(promo_cible, key_evaluation):
     if cached_evaluation.get_num_evaluation() in allevalnum:
         try:
 
+            from sqlalchemy import delete
+
+            print("bonjour")
+
             existing_eval = session.query(Evaluation).filter_by(
                 num_evaluation=cached_evaluation.get_num_evaluation()
             ).first()
@@ -250,8 +254,31 @@ def inserer_sae(promo_cible, key_evaluation):
             set_critere_old = set(existing_eval.get_relation_critere())
             set_critere_new = set(cached_evaluation.get_relation_critere())
 
+            print(set_critere_old - set_critere_new)
+
 
             for crit_to_delete in set_critere_old - set_critere_new:
+
+                print(crit_to_delete.get_relation_obtenir_critere_etudiant())
+
+                # Supression moderne avec SQLAlchemy 2.0
+                # par se que ça marche pour je ne sait quelle raison avec celui là
+                db.session.execute(
+                    delete(ObtenirCritere).where(
+                        ObtenirCritere.id_critere == crit_to_delete.id_critere
+                    )
+                )
+
+                db.session.execute(
+                    delete(ObtenirCritereGroupe).where(
+                        ObtenirCritereGroupe.id_critere == crit_to_delete.id_critere
+                    )
+                )
+
+                db.session.commit()
+
+                print(crit_to_delete.get_relation_obtenir_critere_etudiant())
+
                 db.session.delete(crit_to_delete)
                 db.session.flush()
 
@@ -272,6 +299,20 @@ def inserer_sae(promo_cible, key_evaluation):
             set_livrable_new = set(cached_evaluation.get_relation_livrables())
 
             for livrable_to_delete in set_livrable_old - set_livrable_new:
+                db.session.execute(
+                    delete(ObtenirLivrable).where(
+                        ObtenirLivrable.id_livrable == livrable_to_delete.id_livrable
+                    )
+                )
+
+                db.session.execute(
+                    delete(ObtenirLivrableGroupe).where(
+                        ObtenirLivrableGroupe.id_livrable == livrable_to_delete.id_livrable
+                    )
+                )
+
+                db.session.commit()
+
                 db.session.delete(livrable_to_delete)
                 db.session.flush()
 
@@ -291,6 +332,20 @@ def inserer_sae(promo_cible, key_evaluation):
             set_bonus_new = set(cached_evaluation.get_relation_bonus())
 
             for bonus_to_delete in set_bonus_old - set_bonus_new:
+
+                db.session.execute(
+                    delete(ObtenirBonus).where(
+                        ObtenirBonus.id_bonus == bonus_to_delete.id_bonus
+                    )
+                )
+
+                db.session.execute(
+                    delete(ObtenirBonusGroupe).where(
+                        ObtenirBonusGroupe.id_bonus == bonus_to_delete.id_bonus
+                    )
+                )
+
+                db.session.commit()
                 db.session.delete(bonus_to_delete)
                 db.session.flush()
 
