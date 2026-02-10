@@ -29,12 +29,12 @@ def login_enseignant():
 
     return render_template("enseignant/login_enseignant.html", title="Connexion enseignant", form=un_form)
 
-@app.route("/professeur/")
+@app.route("/professeur")
 @enseignant_required()
 def main_professeur():
     return render_template("enseignant/evaluations/gerer_evaluations.html",est_enseignant=isinstance(current_user, Enseignant), professeur="Cricri", title="Gérer les évaluations", subtitle="")
 
-@app.route("/login-etudiant/", methods=("GET","POST" ,))
+@app.route("/login-etudiant", methods=["GET","POST"])
 def login_etudiant():
     un_form=LoginEtudiantForm()
     if not un_form.is_submitted():
@@ -49,12 +49,12 @@ def login_etudiant():
 
     return render_template("etudiant/login_etudiant.html", title="Connexion étudiant", form=un_form)
 
-@app.route("/etudiant/")
+@app.route("/etudiant")
 @etudiant_required()
 def main_etudiant():
     return render_template("etudiant/base_etudiant.html", id_etudiant=current_user.get_id_etudiant(), est_etudiant=isinstance(current_user, Etudiant))
 
-@app.route("/logout/")
+@app.route("/logout")
 @login_required
 def logout():
     logout_user()

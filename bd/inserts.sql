@@ -86,8 +86,8 @@ insert into OBTENIR_CRITERE_GROUPE (id_critere, num_evaluation, id_groupe, note_
 -- REMPLIR
 -- --------------------
 insert into REMPLIR (num_evaluation, id_etudiant, id_enseignant, note_individuelle_choisi) values
-(1, 1, 1, 9),
-(1, 2, 1, 8);
+(1, 1, 1, 'individuelle'),
+(1, 2, 1, 'groupe');
 
 -- --------------------
 -- OBTENIR_CRITERE

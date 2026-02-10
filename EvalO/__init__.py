@@ -1,6 +1,5 @@
 from EvalO.model import *
 from .app import app, login_manager
-#from EvalO.model.utilisateur import load_user
 
 from EvalO.views import *
 
@@ -12,7 +11,6 @@ from EvalO.model.etudiant import Etudiant
 
 @login_manager.user_loader
 def load_user(user_id):
-    # user_id = "enseignant:3" ou "etudiant:12"
     try:
         user_type, real_id = user_id.split(":")
         real_id = int(real_id)

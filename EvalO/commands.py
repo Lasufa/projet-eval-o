@@ -10,7 +10,6 @@ from EvalO.model import *
 def loaddb(filename):
     """Creates the tables and populates them with data."""
     import yaml
-    m=sha256()
 
     db.drop_all()
     db.create_all()
@@ -129,7 +128,7 @@ def loaddb(filename):
 
     insert('OBTENIR_TOTAL', lambda r: ObtenirTotal(
         id_etudiant=r['idEtudiant'],
-        id_evaluation=r['numEvaluation'],
+        num_evaluation=r['numEvaluation'],
         note_etu=r['noteEtu'],
         note_git=r['noteGit'],
         note_auto_eval=r['noteAutoEvaluation']

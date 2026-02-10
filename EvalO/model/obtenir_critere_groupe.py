@@ -10,7 +10,7 @@ class ObtenirCritereGroupe(db.Model):
     id_groupe = db.Column(db.Integer, ForeignKey("GROUPE.id_groupe"), primary_key=True)
     num_evaluation = db.Column(db.Integer, ForeignKey("CRITERE.num_evaluation"), primary_key=True)
     id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere"), primary_key=True)
-    note_critere_groupe = db.Column(db.Integer)
+    note_critere_groupe = db.Column(db.Float)
 
     relation_groupe = relationship("Groupe", back_populates="relation_obtenir_critere_groupe")
     relation_critere = relationship("Critere", back_populates="relation_obtenir_critere_groupe", foreign_keys=[id_critere])

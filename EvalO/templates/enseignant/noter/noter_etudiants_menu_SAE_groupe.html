@@ -9,7 +9,7 @@
 <div class="container-etudiant">
     <div>
         <div>
-            <form method="post" action="{{url_for('noter_grille_SAE_groupe', id_evaluation=evaluation.get_num_evaluation())}}" class="container-form">
+            <form method="post" action="{{url_for('noter_grille_SAE_groupe', num_evaluation=evaluation.get_num_evaluation())}}" class="container-form">
                     {{form.hidden_tag()}}
                 <div>
                     {{ form.combo_box_groupe.label }}
@@ -35,7 +35,7 @@
             <thead>
                 <tr>
                     <th>Groupe</th>
-                    <th>Note</th>
+                    <th>Note du groupe</th>
                     <th>action disponible</th>
                 </tr>
             </thead>
@@ -47,7 +47,8 @@
                         <strong> {{groupe.get_note_groupe()}}</strong>
                     </td>
                     <td>
-                        <a href="{{url_for('erase_note_groupe', id_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-danger">X</a>
+                        <a href="{{url_for('noter_grille_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-primary">modifier</a>
+                        <a href="{{url_for('erase_note_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-danger">X</a>
                     </td>
                 </tr>
                 {% endfor %}

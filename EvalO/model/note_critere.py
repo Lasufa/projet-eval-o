@@ -8,7 +8,7 @@ class NoteCritere:
         self.notes_etudiants[id_etudiant] = note_critere_etudiant
 
     def get_note_etudiant(self, id_etudiant: int) -> float:
-        return self.notes_etudiants[id_etudiant]
+        return self.notes_etudiants.get(id_etudiant, 0)
 
     def get_note_groupe(self):
         return self.note_groupe
