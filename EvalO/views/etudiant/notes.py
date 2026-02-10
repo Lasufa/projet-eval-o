@@ -2,31 +2,31 @@ from EvalO.app import app, session, db
 from EvalO.model import *
 from EvalO.forms import *
 
-from flask import render_template, redirect, url_for, flash
+from flask import render_template, redirect, request, url_for, flash
 
 from flask_login import current_user
 from datetime import date, datetime
 from dateutil.relativedelta import relativedelta
 from EvalO.model.authentification import etudiant_required
 
-@app.route("/etudiant/sae/<int:id_etudiant>/git/<int:id_evaluation>/", methods=("POST", "GET"))
+@app.route("/etudiant/sae/<int:id_etudiant>/git/<int:num_evaluation>", methods=["POST", "GET"])
 @etudiant_required()
-def envoi_git(id_etudiant, id_evaluation):
+def envoi_git(id_etudiant, num_evaluation):
     """L'etudiant peut envoyer son lien git pour une sae
 
     Args:
         id_etudiant (int): L'id de l'etudiant
-        id_evaluation (int): L'id de l'evaluation
+        num_evaluation (int): L'identifiant de l'evaluation
 
     Returns:
         render_template: la page d'envoi du lien git une fois le bouton confirmer cliqué
         si l'operation a reussi ou non
     """
-    form_lien_git = FormLienGit(id_evaluation)
+    form_lien_git = FormLienGit(num_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
     groupes = etudiant.get_relation_appartenir()
     appartenances = (db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant,
-                                                                      Groupe.num_evaluation == id_evaluation).first())
+                                                                      Groupe.num_evaluation == num_evaluation).first())
     if form_lien_git.validate_on_submit():
         try:
             if appartenances:
@@ -40,13 +40,13 @@ def envoi_git(id_etudiant, id_evaluation):
             db.session.rollback()
             flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
 
-        return redirect(url_for("envoi_git", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+        return redirect(url_for("envoi_git", id_etudiant=id_etudiant, num_evaluation=num_evaluation))
 
     return render_template("etudiant/evaluations/envoi_git.html", form=form_lien_git, title="Envoyer votre git",
                            subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant,
-                           id_evaluation=id_evaluation, est_etudiant=isinstance(current_user, Etudiant))
+                           num_evaluation=num_evaluation, est_etudiant=isinstance(current_user, Etudiant))
 
-@app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
+@app.route("/etudiant/<int:id_etudiant>/notes-par-competences")
 @etudiant_required()
 def notes_par_competences(id_etudiant):
     etudiant = Etudiant.get_one_or_404(id_etudiant)
@@ -86,7 +86,7 @@ def notes_par_competences(id_etudiant):
                            moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, est_etudiant=isinstance(current_user, Etudiant), title="Notes par compétences",
                            subtitle="", id_etudiant=etudiant.get_id_etudiant())
 
-@app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
+@app.route("/etudiant/<int:id_etudiant>/dernieres-notes")
 @etudiant_required()
 def dernieres_notes(id_etudiant):
     les_evaluations = Evaluation.all()
@@ -125,6 +125,7 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
     note_max=evaluation.max_promo()
     etudiant=Etudiant.get_one(id_etudiant)
     evolutions_competences=etudiant.evolution_moyenne_competence(evaluation)
+    next_url = request.args.get("next")
     return render_template("etudiant/notes/popup/pop_up_statistiques.html",
                            id_etudiant=id_etudiant,
                            evaluation=evaluation,
@@ -136,21 +137,25 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
                            eval_non_sae=non_sae,
                            eval_sae=sae,
                            evolutions_competences=evolutions_competences,
-                           est_etudiant=isinstance(current_user, Etudiant))
+                           next_url=next_url,
+                           est_etudiant=isinstance(current_user, Etudiant),
+                           title="Statistiques", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/git")
 @etudiant_required()
 def pop_up_afficher_git(id_etudiant, num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
     lien_git = evaluation.get_lien_git_etudiant(id_etudiant)
+    next_url = request.args.get("next")
     return render_template("etudiant/notes/popup/pop_up_afficher_git.html",
                            id_etudiant=id_etudiant,
                            evaluation=evaluation,
                            lien_git=lien_git,
+                           next_url=next_url,
                            est_etudiant=isinstance(current_user, Etudiant),
-                           title="Lien Git")
+                           title="Lien Git", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
+@app.route("/etudiant/<int:id_etudiant>/notes-par-ressources")
 @etudiant_required()
 def notes_par_ressource(id_etudiant):
     etudiant = Etudiant.get_one(id_etudiant)
@@ -183,7 +188,12 @@ def auto_eval(id_etudiant, num_evaluation, vue_associee):
     etudiant=Etudiant.get_one(id_etudiant)
     evaluation=Evaluation.get_one(num_evaluation)
 
-    return render_template("etudiant/notes/auto_eval.html", title="Auto Evaluation",est_etudiant=isinstance(current_user, Etudiant), form=form, evaluation=evaluation, etudiant=etudiant, vue_associee=vue_associee)
+    return render_template("etudiant/notes/auto_eval.html",
+                           title="Auto Evaluation",
+                           est_etudiant=isinstance(current_user, Etudiant),
+                           form=form, evaluation=evaluation,
+                           etudiant=etudiant,
+                           vue_associee=vue_associee)
 
 @app.route("/auto-eval/<int:id_etudiant>/evaluations/<int:num_evaluation>", methods=["POST"])
 @etudiant_required()

@@ -10,7 +10,6 @@ from EvalO.model import *
 def loaddb(filename):
     """Creates the tables and populates them with data."""
     import yaml
-    m=sha256()
 
     db.drop_all()
     db.create_all()

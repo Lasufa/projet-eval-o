@@ -39,7 +39,7 @@
                     class="btn btn-violet">Statistiques</a>
                 {% endif %}
                 {% if namespace_evaluation.found %}
-                <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), vue_associe='notes_par_ressource') }}"
+                <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), vue_associee='notes_par_ressource') }}"
                     class="btn-blanc">Afficher le bareme</a>
                 {% endif %}
             </td>

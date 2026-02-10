@@ -46,7 +46,7 @@
     </div>
     {% if not eleve_en_groupe %}
     <div>
-        <a href="{{ url_for('rejoindre_groupe', id_etudiant=id_etudiant, id_evaluation=id_evaluation) }}"
+        <a href="{{ url_for('rejoindre_groupe', id_etudiant=id_etudiant, num_evaluation=num_evaluation) }}"
             class="btn btn-primary">Veuillez rejoindre un groupe</a>
     </div>
     {% endif %}
