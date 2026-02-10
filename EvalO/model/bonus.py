@@ -75,3 +75,10 @@ class Bonus(db.Model):
             else:
                 break
         return min_id_disponible
+
+    def __eq__(self, value):
+        super().__eq__(value)
+        return isinstance(value, Bonus) and self.id_bonus == value.id_bonus and self.num_evaluation == value.num_evaluation
+
+    def __hash__(self):
+        return hash((self.id_bonus, self.num_evaluation))

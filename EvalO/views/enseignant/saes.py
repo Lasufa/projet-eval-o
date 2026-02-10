@@ -250,6 +250,7 @@ def inserer_sae(promo_cible, key_evaluation):
             set_critere_old = set(existing_eval.get_relation_critere())
             set_critere_new = set(cached_evaluation.get_relation_critere())
 
+
             for crit_to_delete in set_critere_old - set_critere_new:
                 db.session.delete(crit_to_delete)
                 db.session.flush()
@@ -267,11 +268,14 @@ def inserer_sae(promo_cible, key_evaluation):
                 db.session.add(new_critere)
                 db.session.flush()
 
-            for livrable_to_delete in existing_eval.get_relation_livrables():
+            set_livrable_old = set(existing_eval.get_relation_livrables())
+            set_livrable_new = set(cached_evaluation.get_relation_livrables())
+
+            for livrable_to_delete in set_livrable_old - set_livrable_new:
                 db.session.delete(livrable_to_delete)
                 db.session.flush()
 
-            for livrable in cached_evaluation.get_relation_livrables():
+            for livrable in set_livrable_new - set_livrable_old:
                 livrable.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_livrable = Livrable(
                     id_livrable=livrable.get_id_livrable(),
@@ -283,11 +287,14 @@ def inserer_sae(promo_cible, key_evaluation):
                 db.session.add(new_livrable)
                 db.session.flush()
 
-            for bonus_to_delete in existing_eval.get_relation_bonus():
+            set_bonus_old = set(existing_eval.get_relation_bonus())
+            set_bonus_new = set(cached_evaluation.get_relation_bonus())
+
+            for bonus_to_delete in set_bonus_old - set_bonus_new:
                 db.session.delete(bonus_to_delete)
                 db.session.flush()
 
-            for bonus in cached_evaluation.get_relation_bonus():
+            for bonus in set_bonus_new - set_bonus_old:
                 bonus.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_bonus = Bonus(
                     id_bonus=bonus.get_id_bonus(),

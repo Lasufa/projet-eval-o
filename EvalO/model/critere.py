@@ -103,3 +103,10 @@ class Critere(db.Model):
             else:
                 break
         return min_id_disponible
+
+    def __eq__(self, value):
+        super().__eq__(value)
+        return isinstance(value, Critere) and self.id_critere == value.id_critere and self.num_evaluation == value.num_evaluation
+
+    def __hash__(self):
+        return hash((self.id_critere, self.num_evaluation))
