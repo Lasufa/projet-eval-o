@@ -38,8 +38,6 @@
                 <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path) }}"
                     class="btn btn-violet">Statistiques</a>
                 {% endif %}
-                <a href="{{ url_for('pop_up_afficher_git', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path) }}"
-                    class="btn btn-vert">Afficher Git</a>
                 {% if namespace_evaluation.found %}
                 <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), vue_associe='notes_par_ressource') }}"
                     class="btn-blanc">Afficher le bareme</a>
