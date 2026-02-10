@@ -206,7 +206,7 @@
 
 
                     <td data-id-etu="0" class="text-center final-grade">
-                        {% if groupe.get_note_groupe() is not none %} {{ ((groupe.get_note_groupe() / form.total_groupe) * 20) | round(2)}} {% else %} ~ {% endif %} / 20
+                        {% if groupe.get_note_groupe() is not none and form.total_groupe != 0 %} {{ ((groupe.get_note_groupe() / form.total_groupe) * 20) | round(2)}} {% else %} ~ {% endif %} / 20
                     </td>
 
                     {% for membre in membre_du_groupe %}
@@ -339,14 +339,16 @@
                 pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
             });
         });
-        const git = document.querySelector('.git');
+        const git = document.querySelectorAll('.git');
         if (git) {
-            const id_etu = git.getAttribute('data-id-etu');
-            const note = Number(git.value);
-            grille_rempli['github'] = {
-                id_etu : note
-            };
-            pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
+            git.forEach(element => {
+                const id_etu = String(element.getAttribute('data-id-etu'));
+                const note = Number(element.value);
+                grille_rempli['github'][id_etu] = note;
+                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
+            })
+            
+            
         }
         }
 

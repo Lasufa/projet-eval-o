@@ -46,3 +46,6 @@ class ObtenirTotal(db.Model):
 
     def get_note_git_etudiant(self):
         return self.note_git
+    
+    def set_note_git_etudiant(self, note_git):
+        self.note_git = note_git

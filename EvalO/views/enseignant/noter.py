@@ -62,8 +62,6 @@ def update_grille():
     print('Grille:', grille)
     print('Total par étudiant:', total_par_etudiant)
 
-
-
     try:
 
         for critere in grille['criteres']:
@@ -155,9 +153,6 @@ def update_grille():
                     db.session.add(new_obtenir_bonus_groupe)
                     db.session.commit()
 
-        # TODO prendre en compte les points git
-
-
         for id_etu, note_final in total_par_etudiant.items():
             if id_etu != "0":
                 obtenir_total = ObtenirTotal.get_one(id_etu, num_evaluation)
@@ -171,11 +166,26 @@ def update_grille():
                                         note_auto_eval=0)
                     db.session.add(obtenir_total)
                     db.session.commit()
-                print("obtenir_total mise a jour")
             else:
                 groupe = Groupe.get_one(id_groupe)
                 groupe.set_note_groupe(note_final)
                 db.session.commit()
+
+            print("obtenir_total mise a jour")
+
+        if grille.get('github'):
+            for id_etu, note in grille['github'].items():
+                if id_etu == "0":
+                    groupe = Groupe.get_one(id_groupe)
+                    groupe.set_note_git(note)
+                    db.session.commit()
+                else:
+                    obtenir_total = ObtenirTotal.get_one(id_etu, num_evaluation)
+                    obtenir_total.set_note_git_etudiant(note)
+                    db.session.commit()
+            print("note git mis a jour")
+
+                    
 
     except Exception as e:
         db.session.rollback()
@@ -222,7 +232,7 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
             if ObtenirTotal.get_one(id_etudiant, num_evaluation):
                 totalpts = form_brareme.total_individuel
                 note = ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_etudiant()  
-                note_final = (note / totalpts) * 20 
+                note_final = (note / totalpts) * 20 if totalpts != 0 else 0
             else:
                 flash("Aucune note trouvée pour cet étudiant.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
@@ -231,7 +241,7 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
             if Groupe.get_one(id_groupe).get_note_groupe() is not None:
                 totalpts = form_brareme.total_groupe
                 note = Groupe.get_one(id_groupe).get_note_groupe()
-                note_final = (note / totalpts) * 20
+                note_final = (note / totalpts) * 20 if totalpts != 0 else 0
             else:
                 flash("Aucune note trouvée pour ce groupe.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
@@ -247,8 +257,8 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
                 if note_groupe and note_individuelle:
                     totalpts_groupe = form_brareme.total_groupe
                     totalpts_individuel = form_brareme.total_individuel
-                    note_final_groupe = (note_groupe / totalpts_groupe) * 20
-                    note_final_individuel = (note_individuelle / totalpts_individuel) * 20
+                    note_final_groupe = (note_groupe / totalpts_groupe) * 20 if totalpts_groupe != 0 else 0
+                    note_final_individuel = (note_individuelle / totalpts_individuel) * 20 if totalpts_individuel != 0 else 0
                     note_final = (note_final_individuel + note_final_groupe) / 2
             else:
                 flash("Données insuffisantes pour calculer la note finale.", "danger")
@@ -304,11 +314,9 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
 
     note_critere = GrilleNoteEtudiantIndividuel(id_etudiant, num_evaluation)
 
-    print("here")
 
     if id_etudiant is not None:
 
-        print("there")
         etudiant = Etudiant.get_one(id_etudiant)
 
         membres_groupe = [etudiant]

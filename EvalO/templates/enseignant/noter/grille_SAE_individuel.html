@@ -171,7 +171,7 @@
             'criteres': [],
             'livrables': [],
             'bonus': [],
-            'github': {}
+            'github': []
         };
         const pts_par_etudiant = {};
 
@@ -231,14 +231,18 @@
                 pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
             });
         });
-        const git = document.querySelector('.git');
+        const git = document.querySelectorAll('.git');
         if (git) {
-            const id_etu = git.getAttribute('data-id-etu');
-            const note = Number(git.value);
-            grille_rempli['github'] = {
-                id_etu : note
-            };
-            pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
+            git.forEach(element => {
+                const id_etu = element.getAttribute('data-id-etu');
+                const note = Number(element.value);
+                grille_rempli['github'].push({
+                    id_etu : note
+                });
+                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
+            })
+            
+            
         }
         }
 
