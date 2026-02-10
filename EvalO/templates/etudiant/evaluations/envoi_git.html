@@ -14,7 +14,7 @@
     {% set eleve_en_groupe = False %}
     {% for groupe in groupes %}
     <div class="container-envoi-git">
-        {% if groupe.get_relation_groupe().get_relation_evaluation().get_num_evaluation() == id_evaluation %}
+        {% if groupe.get_relation_groupe().get_relation_evaluation().get_num_evaluation() == num_evaluation %}
         <p>{{ groupe.get_relation_groupe().get_relation_evaluation().get_nom_evaluation() }}</p>
         <form method="POST">
             {{ form.hidden_tag() }}

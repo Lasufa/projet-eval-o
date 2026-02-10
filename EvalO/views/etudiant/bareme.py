@@ -6,9 +6,9 @@ from flask import render_template, redirect, url_for, flash
 
 from EvalO.model.authentification import etudiant_required
 
-@app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/bareme/<int:num_evaluation>")
+@app.route("/etudiant/<int:id_etudiant>/<string:vue_associee>/bareme/<int:num_evaluation>")
 @etudiant_required()
-def bareme_evaluation(id_etudiant, num_evaluation, vue_associe):
+def bareme_evaluation(id_etudiant, num_evaluation, vue_associee):
 
     evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:
@@ -44,12 +44,12 @@ def bareme_evaluation(id_etudiant, num_evaluation, vue_associe):
     return render_template("etudiant/evaluations/bareme_evaluation.html",form=form, evaluation=evaluation,
                            etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
                            id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation(),
-                           vue_associe=vue_associe, ObtenirCritere=ObtenirCritere, ObtenirCritereGroupe=ObtenirCritereGroupe,
+                           vue_associee=vue_associee, ObtenirCritere=ObtenirCritere, ObtenirCritereGroupe=ObtenirCritereGroupe,
                            ObtenirLivrable=ObtenirLivrable, ObtenirLivrableGroupe=ObtenirLivrableGroupe,
                            ObtenirBonus=ObtenirBonus, ObtenirBonusGroupe=ObtenirBonusGroupe)
 
-@app.route("/etudiant/<int:id_etudiant>/<string:vue_associe>/bareme-apercu/<int:num_evaluation>")
-def bareme_apercu(num_evaluation, id_etudiant, vue_associe):
+@app.route("/etudiant/<int:id_etudiant>/<string:vue_associee>/bareme-apercu/<int:num_evaluation>")
+def bareme_apercu(num_evaluation, id_etudiant, vue_associee):
     evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:
         flash("Évaluation introuvable", "error")
@@ -82,4 +82,4 @@ def bareme_apercu(num_evaluation, id_etudiant, vue_associe):
     return render_template("etudiant/evaluations/bareme_apercu.html",form=form, evaluation=evaluation,
                            etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
                            id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation(),
-                           vue_associe=vue_associe)
+                           vue_associee=vue_associee)
