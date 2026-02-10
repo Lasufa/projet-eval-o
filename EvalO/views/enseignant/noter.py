@@ -54,8 +54,6 @@ def update_grille():
     num_evaluation = data.get('num_evaluation', None)
     id_groupe = data.get('id_groupe', None)
 
-    print(id_groupe + " id groupe dans update grille ")
-
     if num_evaluation is None:
         flash("Aucun ID d'évaluation fourni.", "danger")
         return jsonify({'success': False, 'error': str(e)})
@@ -187,9 +185,10 @@ def update_grille():
     return jsonify({'success': True})
 
 
-@app.route("/professeur/noter-sae-individuel/<int:num_evaluation>/etudiant/<int:id_etudiant>", methods=["POST","GET"])
+@app.route("/professeur/noter-sae-individuel/<int:num_evaluation>/etudiant/<int:id_etudiant>/note-final", methods=["POST","GET"])
 @enseignant_required()
 def donner_note_final_individuel(num_evaluation, id_etudiant):
+    print("je passe ici")
     note = ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_etudiant() if ObtenirTotal.get_one(id_etudiant, num_evaluation) else 0
     from_brareme = BaremeForm(evaluation=Evaluation.get_one(num_evaluation))
     total_pts = from_brareme.total_individuel
@@ -305,9 +304,11 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
 
     note_critere = GrilleNoteEtudiantIndividuel(id_etudiant, num_evaluation)
 
-    print(note_critere.get_grille_notes())
+    print("here")
 
     if id_etudiant is not None:
+
+        print("there")
         etudiant = Etudiant.get_one(id_etudiant)
 
         membres_groupe = [etudiant]
@@ -409,7 +410,7 @@ def noter_grille_SAE_groupe(num_evaluation, id_groupe):
     return redirect(url_for('noter_etudiants_menu_SAE_groupe', num_evaluation=num_evaluation))
 
 
-@app.route("/professeur/noter-etudiant/menu/<int:num_evaluation>")
+@app.route("/professeur/noter-etudiant-SAE/menu/<int:num_evaluation>")
 def noter_etudiant_menu_SAE_individuel(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
     all_recevoir = session.query(Recevoir).filter_by(num_evaluation=num_evaluation).all()
@@ -421,9 +422,10 @@ def noter_etudiant_menu_SAE_individuel(num_evaluation):
                            subtitle="",
                            form=form_noter_etudiant,
                            evaluation=evaluation,
-                           etudiants_note=all_recevoir)
+                           etudiants_note=all_recevoir,
+                           Recevoir=Recevoir)
 
-@app.route("/professeur/noter-groupe/menu/<int:num_evaluation>/")
+@app.route("/professeur/noter-groupe-SAE/menu/<int:num_evaluation>/")
 @enseignant_required()
 def noter_etudiants_menu_SAE_groupe(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -523,7 +525,7 @@ def erase_note_groupe(num_evaluation, id_groupe):
     return redirect(url_for('noter_groupe', num_evaluation=num_evaluation))
 
 
-@app.route("/noter-etudiant/supprimer/<int:num_evaluation>/etudiant/<int:id_etudiant>", methods=["POST","GET"])
+@app.route("/noter-etudiant-SAE/supprimer/<int:num_evaluation>/etudiant/<int:id_etudiant>", methods=["POST","GET"])
 @enseignant_required()
 def erase_note_SAE_individuel(num_evaluation, id_etudiant):
     try:
@@ -557,7 +559,7 @@ def erase_note_SAE_individuel(num_evaluation, id_etudiant):
         flash("Erreur lors de la suppression de la note : " + str(e), "danger")
     return redirect(url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=num_evaluation))
 
-@app.route("/noter-etudiant/supprimer-SAE-groupe/<int:num_evaluation>/groupe/<int:id_groupe>", methods=["POST","GET"])
+@app.route("/noter-etudiants/supprimer-SAE-groupe/<int:num_evaluation>/groupe/<int:id_groupe>", methods=["POST","GET"])
 def erase_note_SAE_groupe(num_evaluation, id_groupe):
 
     groupe = Groupe.get_one(id_groupe)
