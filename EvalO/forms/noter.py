@@ -1,0 +1,24 @@
+from flask_wtf import FlaskForm
+from wtforms import FloatField, SelectField, TextAreaField
+from wtforms.validators import DataRequired
+from EvalO.model import Etudiant, Groupe
+
+class NoterGroupeForm(FlaskForm):
+    def __init__(self, num_evaluation, groupe_a_retirer , *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_groupe.choices = Groupe.liste_groupe_ameliore(num_evaluation, groupe_a_retirer)
+
+    combo_box_groupe = SelectField('Groupe associé associée' ,validators=[DataRequired()], coerce=int)
+    note = FloatField('Note', validators=[DataRequired()])
+
+class NoterEtudiantForm(FlaskForm):
+    def __init__(self, promo_cible, etudiants_a_retirer , *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.combo_box_etudiant.choices = Etudiant.liste_etudiant(promo_cible, etudiants_a_retirer)
+
+    combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
+    note = FloatField('Note', validators=[DataRequired()])
+
+class FeedbackForm(FlaskForm):
+    feedback = TextAreaField('Votre feedback', validators=[DataRequired()],
+                             render_kw={"class": "form-control", "rows": 6, "placeholder": "Écrivez votre feedback..."})

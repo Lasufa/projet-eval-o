@@ -1,0 +1,45 @@
+{% extends "etudiant/base_etudiant.html" %}
+{% block main %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/envoi_git.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+
+    <div class="container-profil">
+        <section class="icon-profil">
+            <i class="fa-solid fa-user"></i>
+        </section>
+        <section class="infos-profil">
+            <p>{{ etudiant.get_prenom_etudiant() }} {{ etudiant.get_nom_etudiant() }}</p>
+            <p>BUT {{ etudiant.get_annee_but() }}</p>
+        </section>
+    {% for g in groupes %}
+    <div class="container-envoi-git">
+    {% if g.get_relation_groupe().get_relation_evaluation().get_num_evaluation() == id_evaluation %}
+    <p>{{ g.get_relation_groupe().get_relation_evaluation().get_nom_evaluation() }}</p>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="form-lien-git">
+            <section class="groupe">
+                <p>Groupe Actuel : {{ g.get_relation_groupe().get_nom_groupe() }}</p>
+            </section>
+            {{ form.lien_git.label }}
+            {{ form.lien_git(size=50, class_="form-control") }}
+        </div>
+        <button type="submit" class="btn btn-primary">Confirmer</button>
+    </form>
+    {% endif %}
+    {% endfor %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ msg }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+    </div>
+    <div>
+        <a href="{{ url_for('notes_par_sae', id_etudiant=id_etudiant) }}" class="btn btn-primary">Note par Sae</a>
+    </div>
+{% endblock %}

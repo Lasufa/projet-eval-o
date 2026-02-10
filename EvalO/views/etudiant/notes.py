@@ -1,0 +1,183 @@
+from EvalO.app import app, session, db
+from EvalO.model import *
+from EvalO.forms import *
+
+from flask import render_template, redirect, url_for, flash
+
+from flask_login import current_user
+from datetime import date, datetime
+from dateutil.relativedelta import relativedelta
+from EvalO.model.authentification import etudiant_required
+
+@app.route("/etudiant/sae/<int:id_etudiant>/git/<int:id_evaluation>/", methods=("POST", "GET"))
+@etudiant_required()
+def envoi_git(id_etudiant, id_evaluation):
+    """L'etudiant peut envoyer son lien git pour une sae
+
+    Args:
+        id_etudiant (int): L'id de l'etudiant
+        id_evaluation (int): L'id de l'evaluation
+
+    Returns:
+        render_template: la page d'envoi du lien git une fois le bouton confirmer cliqué
+        si l'operation a reussi ou non
+    """
+    form_lien_git = FormLienGit(id_evaluation)
+    etudiant = Etudiant.get_one(id_etudiant)
+    groupes = etudiant.get_relation_appartenir()
+    appartenances = (db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant,
+                                                                      Groupe.num_evaluation == id_evaluation).first())
+    if form_lien_git.validate_on_submit():
+        try:
+            if appartenances:
+                groupe = appartenances.get_relation_groupe()
+                groupe.set_lien_git(form_lien_git.lien_git.data)
+                db.session.commit()
+                flash("Opération réussie.", "success")
+            else:
+                flash("Vous n'avez pas de groupe pour cette évaluation.", "warning")
+        except Exception as e:
+            db.session.rollback()
+            flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
+
+        return redirect(url_for("envoi_git", id_etudiant=id_etudiant, id_evaluation=id_evaluation))
+
+    return render_template("etudiant/evaluations/envoi_git.html", form=form_lien_git, title="Envoyer votre git",
+                           subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant,
+                           id_evaluation=id_evaluation, est_etudiant=isinstance(current_user, Etudiant))
+
+@app.route("/etudiant/<int:id_etudiant>/notes-par-competences/")
+@etudiant_required()
+def notes_par_competences(id_etudiant):
+    etudiant = Etudiant.get_one_or_404(id_etudiant)
+    competences = Competence.all()
+
+
+    moyenne_generale = etudiant.moyenne_generale()
+
+    promo_etudiants = Etudiant.query.filter_by(annee_but=etudiant.annee_but).all()
+
+    moyennes_promo = [
+        e.moyenne_generale() for e in promo_etudiants
+        if e.moyenne_generale() is not None
+    ]
+
+    if moyennes_promo:
+        moyenne_promo_generale = sum(moyennes_promo) / len(moyennes_promo)
+        max_promo = max(moyennes_promo)
+        min_promo = min(moyennes_promo)
+    else:
+        moyenne_promo_generale = max_promo = min_promo = None
+
+    data = []
+    for competence in competences:
+        moyenne_c = etudiant.moyenne_competence(competence)
+        rang = etudiant.rang_competence(competence)
+
+        ressources_data = []
+        for ressource in competence.get_ressources():
+            note = etudiant.moyenne_ressource(ressource)
+            coeff = ressource.get_coef_ressource(competence.get_num_competence())
+            ressources_data.append({"nom_ressource": ressource.get_nom_ressource(), "note": note, "coeff": coeff})
+
+        data.append({"competence": competence.get_nom_competence(), "moyenne": moyenne_c, "rang": rang, "ressources": ressources_data})
+
+    return render_template("etudiant/notes/notes_par_competences.html", etudiant=etudiant, competences=data, moyenne_generale=moyenne_generale,
+                           moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, est_etudiant=isinstance(current_user, Etudiant), title="Notes par compétences",
+                           subtitle="", id_etudiant=etudiant.get_id_etudiant())
+
+@app.route("/etudiant/<int:id_etudiant>/dernieres-notes/")
+@etudiant_required()
+def dernieres_notes(id_etudiant):
+    les_evaluations = Evaluation.all()
+    etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
+    list_evals_bonne_annee = []
+    for evaluation in les_evaluations:
+        ressource = evaluation.get_ressource()
+        if ressource.get_promo_cible() == etudiant.get_annee_but():
+            list_evals_bonne_annee.append(evaluation)
+    date_min_evaluations = date.today() - relativedelta(years=1)
+    evaluations = [evaluation for evaluation in list_evals_bonne_annee if evaluation.get_date() > date_min_evaluations]
+    non_sae = [evaluation_non_sae for evaluation_non_sae in evaluations if evaluation_non_sae.get_ressource() and evaluation_non_sae.get_ressource().ressource_est_sae() == False]
+    sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
+    return render_template("etudiant/notes/dernieres_notes.html", eval_sae=sae, eval_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/statistiques")
+@etudiant_required()
+def pop_up_statistiques(id_etudiant, num_evaluation):
+    les_evaluations = Evaluation.all()
+    etudiant = Etudiant.get_one(id_etudiant)
+    list_evals_bonne_annee = []
+    for evaluation in les_evaluations:
+        ressource = evaluation.get_ressource()
+        if ressource.get_promo_cible() == etudiant.get_annee_but():
+            list_evals_bonne_annee.append(evaluation)
+    evaluations = [evaluation for evaluation in list_evals_bonne_annee if
+                   evaluation.get_date() > datetime.now().date() - relativedelta(year=1)]
+    non_sae = [evaluation_non_sae for evaluation_non_sae in evaluations if evaluation_non_sae.get_ressource() and evaluation_non_sae.get_ressource().ressource_est_sae() == False]
+    sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
+
+    note_eleve=Recevoir.get_one(id_etudiant, num_evaluation).get_note_finale()
+    note_auto_eval=ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_auto_eval()
+    evaluation=Evaluation.get_one(num_evaluation)
+    moyenne_eval=evaluation.moyenne_evaluation()
+    note_min=evaluation.min_promo()
+    note_max=evaluation.max_promo()
+    etudiant=Etudiant.get_one(id_etudiant)
+    evolutions_competences=etudiant.evolution_moyenne_competence(evaluation)
+    return render_template("etudiant/notes/popup/pop_up_statistiques.html",
+                           id_etudiant=id_etudiant,
+                           evaluation=evaluation,
+                           note_eleve=note_eleve,
+                           auto_evaluation=note_auto_eval,
+                           note_moyenne=moyenne_eval,
+                           note_maximum=note_max,
+                           note_minimum=note_min,
+                           eval_non_sae=non_sae,
+                           eval_sae=sae,
+                           evolutions_competences=evolutions_competences,
+                           est_etudiant=isinstance(current_user, Etudiant))
+
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/git")
+@etudiant_required()
+def pop_up_afficher_git(id_etudiant, num_evaluation):
+    evaluation = Evaluation.get_one(num_evaluation)
+    lien_git = evaluation.get_lien_git_etudiant(id_etudiant)
+    return render_template("etudiant/notes/popup/pop_up_afficher_git.html",
+                           id_etudiant=id_etudiant,
+                           evaluation=evaluation,
+                           lien_git=lien_git,
+                           est_etudiant=isinstance(current_user, Etudiant),
+                           title="Lien Git")
+
+@app.route("/etudiant/<int:id_etudiant>/notes-par-ressources/")
+@etudiant_required()
+def notes_par_ressource(id_etudiant):
+    etudiant = Etudiant.get_one(id_etudiant)
+    annee_but = etudiant.get_annee_but()
+    les_ressources = session.query(Ressource).filter_by(promo_cible = annee_but).all()
+    return render_template("etudiant/notes/notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par ressources", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
+@etudiant_required()
+def notes_par_sae(id_etudiant):
+    les_sae = Ressource.all()
+    etudiant = Etudiant.get_one(id_etudiant)
+    return render_template("etudiant/notes/notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
+
+@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/<int:num_evaluation>/feedback")
+@etudiant_required()
+def consulter_feedback(id_etudiant, num_evaluation):
+    etudiant=Etudiant.get_one(id_etudiant)
+    evaluation=Evaluation.get_one(num_evaluation)
+    recevoir=Recevoir.get_one(id_etudiant, num_evaluation)
+    if recevoir is not None:
+        feedback=recevoir.get_feedback()
+        return render_template("etudiant/evaluations/consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="")
+    return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
+
+@app.route("/auto-eval/")
+@etudiant_required()
+def auto_eval():
+    form = AutoEvalForm()
+    return render_template("etudiant/notes/auto_eval.html",est_enseignant=isinstance(current_user, Enseignant),  title="Auto Evaluation", form=form)

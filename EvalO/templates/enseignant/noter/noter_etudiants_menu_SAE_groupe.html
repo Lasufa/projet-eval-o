@@ -1,0 +1,67 @@
+{% extends "enseignant/base_professeur.html" %}
+{% block main %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
+
+<p>nombre d'étudiants notés : {{groupe_note | length}}</p>
+
+
+<div class="container-etudiant">
+    <div>
+        <div>
+            <form method="post" action="{{url_for('noter_grille_SAE_groupe', id_evaluation=evaluation.get_num_evaluation())}}" class="container-form">
+                    {{form.hidden_tag()}}
+                <div>
+                    {{ form.combo_box_groupe.label }}
+                    {{ form.combo_box_groupe(size=8, class_="form-control") }}
+                </div>
+                <input class ="btn" type="submit" value ="noter ce groupe">
+            </form>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    <div>
+        <div class="title-block">{{evaluation.get_nom_evaluation()}}</div>
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Groupe</th>
+                    <th>Note</th>
+                    <th>action disponible</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for groupe in groupe_note %}
+                <tr>
+                    <td>{{groupe.get_nom_groupe()}}</td>
+                    <td>
+                        <strong> {{groupe.get_note_groupe()}}</strong>
+                    </td>
+                    <td>
+                        <a href="{{url_for('erase_note_groupe', id_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-danger">X</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+
+
+<div class="container-retour">
+    <a href="{{url_for('noter_evaluation_menu', promo_cible=evaluation.get_ressource().get_promo_cible())}}" class="btn">Retour</a>
+</div>
+
+{% endblock %}

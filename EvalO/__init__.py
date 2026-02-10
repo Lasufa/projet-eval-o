@@ -2,6 +2,8 @@ from EvalO.model import *
 from .app import app, login_manager
 #from EvalO.model.utilisateur import load_user
 
+from EvalO.views import *
+
 from EvalO import views
 import EvalO.commands
 

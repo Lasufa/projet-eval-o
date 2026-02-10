@@ -1,0 +1,68 @@
+{% extends "enseignant/base_professeur.html" %}
+{% block main %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
+
+<p>nombre d'étudiants notés : {{etudiants_note | length}}</p>
+
+
+<div class="container-etudiant">
+    <div>
+        <div>
+            <form method="post" action="{{url_for('noter_grille_SAE_individuel', id_evaluation=evaluation.get_num_evaluation())}}" class="container-form">      
+                <div>
+                    {{ form.csrf_token }}
+                    {{ form.combo_box_etudiant.label }}
+                    {{ form.combo_box_etudiant(size=8, class_="form-control") }}
+                </div>
+                <input class ="btn" type="submit" value ="noter cet étudiant">
+            </form> 
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ msg }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    <div>
+        <div class="title-block">{{evaluation.get_nom_evaluation()}}</div>
+        <table class="table table-striped table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>Etudiant</th>
+                    <th>Note</th>
+                    <th>action disponible</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for recevoir in etudiants_note %}
+                <tr>
+                    <td>{{recevoir.get_etudiant(recevoir.get_id_etudiant()).get_nom_etudiant()}} {{recevoir.get_etudiant(recevoir.get_id_etudiant()).get_prenom_etudiant()}}</td>
+                    <td>
+                        <strong> {{recevoir.get_note_finale()}}</strong>
+                    </td>
+                    <td>
+                        <a href="{{url_for('noter_grille_SAE_individuel', id_evaluation=evaluation.get_num_evaluation(), id_etudiant=recevoir.get_id_etudiant())}}" class="btn btn-primary" >modifier</a>
+                        <a href="{{url_for('erase_note_SAE_individuel', id_evaluation=evaluation.get_num_evaluation(), id_etudiant=recevoir.get_id_etudiant())}}" class="btn btn-danger">X</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+
+
+
+<div class="container-retour">
+    <a href="{{url_for('noter_evaluation_menu', promo_cible=evaluation.get_ressource().get_promo_cible())}}" class="btn">Retour</a>
+</div>
+
+{% endblock %}
