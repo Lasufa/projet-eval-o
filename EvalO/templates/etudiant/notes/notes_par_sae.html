@@ -38,8 +38,10 @@
                 <td><strong>{{ namespace_evaluation.note if namespace_evaluation.found else "~" }}</strong></td>
                 <td><strong>{{ namespace_evaluation.moyenne if namespace_evaluation.found else "~" }}</strong></td>
                 <td class="test">
+                    {% if evaluation.get_git_demande() %}
                     <a href="{{ url_for('envoi_git', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation()) }}"
                         class="btn btn-vert">Envoyer le git</a>
+                    {% endif %}
                     {% if evaluation.get_ressource().est_en_groupe %}
                     <a href="{{ url_for('rejoindre_groupe', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path) }}"
                         class="btn btn-vert">Gérer le groupe</a>
