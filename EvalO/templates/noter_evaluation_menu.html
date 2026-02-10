@@ -24,15 +24,15 @@
                 <td>{{e.nom_evaluation}}</td>
                 {% if e.est_sae() %}
                     {% if not e.get_ressource().ressource_est_en_groupe() %}
-                    <td><a href="{{url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les élèves inscrits</a></td>
+                    <td><a href="{{url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les élèves inscrits</a></td>
                     {% else %}
-                    <td><a href="{{url_for('noter_etudiants_menu_SAE_groupe', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les groupes inscrits</a></td>
+                    <td><a href="{{url_for('noter_etudiants_menu_SAE_groupe', num_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les groupes inscrits</a></td>
                     {% endif %}
                 {% else %}
                     {% if not e.get_ressource().ressource_est_en_groupe() %}
-                    <td><a href="{{url_for('noter_etudiant', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les élèves inscrits</a></td>
+                    <td><a href="{{url_for('noter_etudiant', num_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les élèves inscrits</a></td>
                     {% else %}
-                    <td><a href="{{url_for('noter_groupe', id_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les groupes inscrits</a></td>
+                    <td><a href="{{url_for('noter_groupe', num_evaluation=e.get_num_evaluation())}}" class="btn btn-violet">voir les groupes inscrits</a></td>
                     {% endif %}
                 {% endif %}
             </tr>

@@ -13,7 +13,7 @@
         </section>
     {% for g in groupes %}
     <div class="container-envoi-git">
-    {% if g.get_relation_groupe().get_relation_evaluation().get_num_evaluation() == id_evaluation %}
+    {% if g.get_relation_groupe().get_relation_evaluation().get_num_evaluation() == num_evaluation %}
     <p>{{ g.get_relation_groupe().get_relation_evaluation().get_nom_evaluation() }}</p>
     <form method="POST">
         {{ form.hidden_tag() }}

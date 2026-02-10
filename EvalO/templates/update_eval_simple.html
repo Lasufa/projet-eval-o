@@ -2,12 +2,12 @@
 {% block main%}
 
 <div class="container-btn-promo">
-    <a href="{{ url_for('update_evaluation', promo_cible=1, id_evaluation=id_evaluation)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
-    <a href="{{ url_for('update_evaluation', promo_cible=2, id_evaluation=id_evaluation)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
-    <a href="{{ url_for('update_evaluation', promo_cible=3, id_evaluation=id_evaluation)}}" class="btn btn-promo {% if promo_cible == 3 %} active {% endif %}">BUT-3</a>
+    <a href="{{ url_for('update_evaluation', promo_cible=1, num_evaluation=num_evaluation)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
+    <a href="{{ url_for('update_evaluation', promo_cible=2, num_evaluation=num_evaluation)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
+    <a href="{{ url_for('update_evaluation', promo_cible=3, num_evaluation=num_evaluation)}}" class="btn btn-promo {% if promo_cible == 3 %} active {% endif %}">BUT-3</a>
 </div>
 
-<form role="form" method="POST" action="{{ url_for('save_eval_simple', promo_cible=promo_cible, id_evaluation=id_evaluation) }}">
+<form role="form" method="POST" action="{{ url_for('save_eval_simple', promo_cible=promo_cible, num_evaluation=num_evaluation) }}">
 {{ form.hidden_tag() }}
 
 {{ form.nom_evaluation.label }}

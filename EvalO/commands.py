@@ -127,7 +127,7 @@ def loaddb(filename):
 
     insert('OBTENIR_TOTAL', lambda r: ObtenirTotal(
         id_etudiant=r['idEtudiant'],
-        id_evaluation=r['numEvaluation'],
+        num_evaluation=r['numEvaluation'],
         note_etu=r['noteEtu'],
         note_auto_eval=r['noteAutoEvaluation']
     ))
