@@ -9,7 +9,7 @@ class ObtenirCritere(db.Model):
     id_etudiant = db.Column(db.Integer, ForeignKey("ETUDIANT.id_etudiant"), primary_key=True)
     num_evaluation = db.Column(db.Integer, ForeignKey("CRITERE.num_evaluation"), primary_key=True)
     id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere"), primary_key=True)
-    note_critere_etudiant = db.Column(db.Integer)
+    note_critere_etudiant = db.Column(db.Float)
     feedback_critere = db.Column(db.String(500))
 
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_critere")

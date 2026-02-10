@@ -115,3 +115,6 @@ class Groupe(db.Model):
 
     def set_note_groupe(self, note_groupe):
         self.note_groupe = note_groupe
+
+    def get_relation_appartenir(self):
+        return self.relation_appartenir

@@ -65,6 +65,12 @@ class GrilleNoteEtudiantIndividuel(GrilleNote):
             self.put_in_grille_notes_etudiant(id_etudiant, critere)
 
 
+class GrilleNoteGroupe(GrilleNote):
+    def __init__(self, id_groupe: int, num_evaluation: int):
+        super().__init__()
+        evaluations = Evaluation.get_one(num_evaluation=num_evaluation)
+        for critere in evaluations.get_relation_critere():
+            self.put_in_grille_notes_groupe(id_groupe, critere)
 
 
 

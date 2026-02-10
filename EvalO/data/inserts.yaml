@@ -446,27 +446,27 @@ REMPLIR:
   - numEvaluation: 1
     idEtudiant: 1
     idEnseignant: 1
-    noteIndividuelleChoisi: 15.5
+    noteIndividuelleChoisi: individuelle
   - numEvaluation: 1
     idEtudiant: 2
     idEnseignant: 1
-    noteIndividuelleChoisi: 14.0
+    noteIndividuelleChoisi: individuelle
   - numEvaluation: 3
     idEtudiant: 3
     idEnseignant: 2
-    noteIndividuelleChoisi: 17.0
+    noteIndividuelleChoisi: individuelle
   - numEvaluation: 5
     idEtudiant: 6
     idEnseignant: 3
-    noteIndividuelleChoisi: 18.5
+    noteIndividuelleChoisi: individuelle
   - numEvaluation: 6
     idEtudiant: 4
     idEnseignant: 4
-    noteIndividuelleChoisi: 16.0
+    noteIndividuelleChoisi: individuelle
   - numEvaluation: 7
     idEtudiant: 5
     idEnseignant: 3
-    noteIndividuelleChoisi: 19.0
+    noteIndividuelleChoisi: individuelle
 
 OBTENIR_CRITERE:
   - idCritere: 1

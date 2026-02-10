@@ -162,7 +162,7 @@
 
     <a href="" class="btn btn-blanc">Appliquer la formule equitable</a>
 
-    <a href="{{url_for('noter_etudiant_menu_SAE_individuel', id_evaluation=evaluation.get_num_evaluation())}}" class="btn btn-primary">Retour</a>
+    <a href="{{url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=evaluation.get_num_evaluation())}}" class="btn btn-primary">Retour</a>
 
     
     <input type="hidden" value="{{form.total_individuel}}" id="total_individuel">
