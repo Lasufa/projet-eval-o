@@ -1,3 +1,4 @@
+from EvalO.model.obtenir_bonus import ObtenirBonus
 from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
@@ -75,6 +76,21 @@ class Bonus(db.Model):
             else:
                 break
         return min_id_disponible
+    
+    @classmethod
+    def get_points_individuel(cls, evaluation, etudiant):
+        total_etudiant = 0.0
+        total = 0.0
+
+        all_bonus = evaluation.get_relation_bonus()
+        
+        for bonus in all_bonus:
+            obtenir_bonus = ObtenirBonus.get_one(etudiant.get_id_etudiant(), bonus.get_id_bonus())
+            if obtenir_bonus is not None:
+                total_etudiant += obtenir_bonus.get_note_bonus_etudiant()
+            total += bonus.get_bareme_bonus()
+
+        return total_etudiant, total
 
     def __eq__(self, value):
         super().__eq__(value)

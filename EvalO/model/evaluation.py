@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
+from EvalO.model.obtenir_total import ObtenirTotal
+
 from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
@@ -9,6 +11,7 @@ from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
 from EvalO.model.posseder import Posseder
 from EvalO.model.recevoir import Recevoir
+from EvalO.model.recevoir import Etudiant
 from sqlalchemy import Date
 
 
@@ -195,3 +198,26 @@ class Evaluation(db.Model):
     @classmethod
     def add_all(cls, evaluations):
         db.session.add_all(evaluations)
+
+
+    def update_note_inidviduel(self):
+        all_recevoir = Recevoir.query.filter_by(num_evaluation=self.num_evaluation).all()
+        all_id_etudiant = [recevoir.get_id_etudiant() for recevoir in all_recevoir]
+        all_etudiant_note = [Etudiant.get_one(id_etudiant) for id_etudiant in all_id_etudiant] 
+        for etudiant in all_etudiant_note:
+            total_etudiant,total = etudiant.get_pts_individuel(self)
+            obtenir_total = ObtenirTotal.get_one(self.num_evaluation, etudiant.id_etudiant)
+            if obtenir_total is not None:
+                obtenir_total.set_note_etudiant(total_etudiant)
+                db.session.commit()
+
+            note_finale = round((total_etudiant / total) * 20) if total > 0 else 0.0   
+
+            recevoir = Recevoir.get_one(self.num_evaluation, etudiant.id_etudiant)
+            if recevoir is not None:
+                recevoir.set_note_finale(note_finale)
+                db.session.commit()
+    
+    def update_note_groupe(self):
+        pass
+

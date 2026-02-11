@@ -363,6 +363,11 @@ def inserer_sae(promo_cible, key_evaluation):
 
             session.commit()
 
+            if not cached_evaluation.get_ressource().ressource_est_en_groupe():
+                cached_evaluation.update_note_inidviduel()
+            else:
+                cached_evaluation.update_note_groupe()
+
             flash("modifiction effective.", "success")
         except Exception as e:
             db.session.rollback()

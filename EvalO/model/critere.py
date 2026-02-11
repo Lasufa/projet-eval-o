@@ -1,3 +1,4 @@
+from EvalO.model.obtenir_critere import ObtenirCritere
 from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
@@ -109,6 +110,25 @@ class Critere(db.Model):
             else:
                 break
         return min_id_disponible
+    
+
+    @classmethod
+    def get_points_individuel(cls, evaluation, etudiant):
+        total_etudiant = 0.0
+        total = 0.0
+
+        all_critere = evaluation.get_relation_critere()
+        
+        for critere in all_critere:
+            obtenir_critere = ObtenirCritere.get_one(etudiant.get_id_etudiant(), critere.get_id_critere(), evaluation.get_num_evaluation())
+            if obtenir_critere is not None:
+                total_etudiant += obtenir_critere.get_note_critere_etudiant()
+            total += critere.get_bareme_critere()
+
+        return total_etudiant, total
+        
+
+
 
     def __eq__(self, value):
         super().__eq__(value)
