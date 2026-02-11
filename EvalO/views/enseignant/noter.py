@@ -149,7 +149,7 @@ def update_grille():
                     db.session.add(new_obtenir_bonus_groupe)
                     db.session.commit()
 
-        for id_etu, note_final in total_par_etudiant.items():
+        for id_etu, note_finale in total_par_etudiant.items():
             if id_etu != "0":
                 obtenir_total = ObtenirTotal.get_one(id_etu, num_evaluation)
                 if obtenir_total:
@@ -227,7 +227,7 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
             if ObtenirTotal.get_one(id_etudiant, num_evaluation):
                 total_pts = form_bareme.total_individuel
                 note = ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_etudiant()  
-                note_final = (note / totalpts) * 20 if totalpts != 0 else 0
+                note_final = (note / total_pts) * 20 if total_pts != 0 else 0
             else:
                 flash("Aucune note trouvée pour cet étudiant.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
@@ -236,7 +236,7 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
             if Groupe.get_one(id_groupe).get_note_groupe() is not None:
                 total_pts = form_bareme.total_groupe
                 note = Groupe.get_one(id_groupe).get_note_groupe()
-                note_final = (note / totalpts) * 20 if totalpts != 0 else 0
+                note_final = (note / total_pts) * 20 if total_pts != 0 else 0
             else:
                 flash("Aucune note trouvée pour ce groupe.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
@@ -416,7 +416,7 @@ def noter_etudiant_menu_SAE_individuel(num_evaluation):
                            subtitle="",
                            form=form_noter_etudiant,
                            evaluation=evaluation,
-                           etudiants_note=etudiants_notes)
+                           etudiants_note=etudiants_notes,
                            Recevoir=Recevoir)
 
 @app.route("/professeur/noter-groupe-SAE/menu/<int:num_evaluation>/")
