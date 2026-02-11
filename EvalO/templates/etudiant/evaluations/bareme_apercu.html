@@ -27,11 +27,11 @@
         <tbody>
 
             {# ───── CRITÈRES ───── #}
-            {% for comp, acs_dict in form.criteres_par_competence.items() %}
-            {% for acs, data in acs_dict.items() %}
+            {% for competence, dictionnaire_acs in form.criteres_par_competence.items() %}
+            {% for acs, data in dictionnaire_acs.items() %}
             {% for critere in data.criteres %}
             <tr>
-                <td>{{ comp }}</td>
+                <td>{{ competence }}</td>
                 <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
                 <td>{{ critere.get_nom_critere() }}</td>
 
@@ -52,40 +52,44 @@
             {% endfor %}
 
             {# ───── LIVRABLES ───── #}
-            {% if form.livrables %}
+            {% for livrable in form.livrables %}
             <tr class="table-warning">
-                <td colspan="2">Livrables</td>
-                <td>
-                    {% for l in form.livrables_groupes() %}
-                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
-                    {% endfor %}
-                    {% for l in form.livrables_individuels() %}
-                    {{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})<br>
-                    {% endfor %}
+                <td colspan="2"><strong>Livrable :</strong> {{ livrable.get_nom_livrable() if livrable.get_nom_livrable
+                    else "Livrable" }}</td>
+                <td>{{ livrable.get_description_livrable() }}</td>
+                {# Colonne Groupe #}
+                <td class="text-center">
+                    {% if livrable.get_mode_evaluation() in ['groupe', 'mixte'] %}
+                    {{ livrable.get_bareme_livrable() }}
                 </td>
-                <td>
-
+                {% else %}-{% endif %}
                 </td>
-                <td class="text-center"></td>
-            </tr>
-            {% endif %}
-
-            {# ───── BONUS ───── #}
-            {% for bonus in form.bonus_groupes() %}
-            <tr class="table-success">
-                <td colspan="2">Bonus</td>
-                <td>{{ bonus.get_description_bonus() }}</td>
-                <td class="text-center">{{ bonus.get_bareme_bonus() }}</td>
-                <td class="text-center">-</td>
+                {# Colonne Individuel #}
+                <td class="text-center">
+                    {% if livrable.get_mode_evaluation() in ['individuel', 'mixte'] %}
+                    {{ livrable.get_bareme_livrable() }}
+                    {% else %}-{% endif %}
+                </td>
             </tr>
             {% endfor %}
 
-            {% for bonus in form.bonus_individuels() %}
+            {# ───── BONUS ───── #}
+            {% for b in form.bonus %}
             <tr class="table-success">
                 <td colspan="2">Bonus</td>
-                <td>{{ bonus.get_description_bonus() }}</td>
-                <td>-</td>
-                <td class="text-center"></td>
+                <td>{{ b.get_description_bonus() }}</td>
+                {# Colonne Groupe #}
+                <td class="text-center">
+                    {% if b.get_mode_evaluation() in ['groupe', 'mixte'] %}
+                    {{ b.get_bareme_bonus() }}
+                    {% else %}-{% endif %}
+                </td>
+                {# Colonne Individuel #}
+                <td class="text-center">
+                    {% if b.get_mode_evaluation() in ['individuel', 'mixte'] %}
+                    {{ b.get_bareme_bonus() }}
+                    {% else %}-{% endif %}
+                </td>
             </tr>
             {% endfor %}
 
@@ -96,7 +100,7 @@
         {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
     </p>
 
-    <a href="{{url_for('retour_vue_associe', id_etudiant=id_etudiant, vue_associee=vue_associee)}}"
+    <a href="{{url_for('retour_vue_associee', id_etudiant=id_etudiant, vue_associee=vue_associee)}}"
         class="btn btn-primary">Retour</a>
 </div>
 {% endblock %}
