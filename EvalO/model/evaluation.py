@@ -62,12 +62,12 @@ class Evaluation(db.Model):
     def min_promo(self) -> float | None:
         if not self.est_note():
             return None
-        return min(self.get_notes())
+        return round(min(self.get_notes()), 2)
 
     def max_promo(self) -> float | None:
         if not self.est_note():
             return None
-        return max(self.get_notes())
+        return round(max(self.get_notes()), 2)
 
     def est_sae(self) -> bool:
         res = self.get_ressource()
@@ -81,7 +81,7 @@ class Evaluation(db.Model):
         if not self.est_note():
             return None
         notes = self.get_notes()
-        return sum(notes) / len(notes)
+        return round(sum(notes) / len(notes), 2)
 
     def get_coef(self) -> float:
         return self.coef_evaluation
