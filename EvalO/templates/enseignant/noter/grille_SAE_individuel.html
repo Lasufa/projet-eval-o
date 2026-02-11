@@ -121,7 +121,9 @@
                     <td colspan="2">total github</td>
                     <td> entre 5 et -5 points</td>
                     <td class="text-center">
-                        <input class="git" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="-5" max="5" step="0.05">
+                        {% set obtenir_total = ObtenirTotal.get_one(etudiant.get_id_etudiant(), evaluation.get_num_evaluation()) %}
+                        <input class="git" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="-5" max="5" step="0.05"
+                        value="{% if obtenir_total and obtenir_total.get_note_git_etudiant() is not none %}{{ obtenir_total.get_note_git_etudiant() }}{% else %}0{% endif %}">
                     </td>
                 </tr>
                 {% endif %}
@@ -171,7 +173,7 @@
             'criteres': [],
             'livrables': [],
             'bonus': [],
-            'github': []
+            'github': {}
         };
         const pts_par_etudiant = {};
 
@@ -236,9 +238,7 @@
             git.forEach(element => {
                 const id_etu = element.getAttribute('data-id-etu');
                 const note = Number(element.value);
-                grille_rempli['github'].push({
-                    id_etu : note
-                });
+                grille_rempli['github'][id_etu] = note;
                 pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
             })
             
