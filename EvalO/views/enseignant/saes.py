@@ -9,8 +9,8 @@ from sqlalchemy.orm import joinedload
 from datetime import datetime
 from EvalO.model.authentification import enseignant_required
 
-@app.route("/professeur/creer-sae/<int:promo_cible>", defaults={'key_evaluation': None})
-@app.route("/professeur/creer-sae/<int:promo_cible>/<string:key_evaluation>")
+@app.route("/professeur/promotions/<int:promo_cible>", defaults={'key_evaluation': None}, methods=["GET"])
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>", methods=["GET"])
 @enseignant_required()
 def creer_sae_menu(promo_cible, key_evaluation):
     if key_evaluation is None:
@@ -46,7 +46,7 @@ def creer_sae_menu(promo_cible, key_evaluation):
                            est_enseignant=isinstance(current_user, Enseignant))
 
 
-@app.route("/professeur/creer-sae/redirect/retour/<int:promo_cible>")
+@app.route("/professeur/promotions/<int:promo_cible>/saes/navigation",methods=["GET"])
 @enseignant_required()
 def retour_creer_sae(promo_cible):
     if Evaluation.sae_is_new():
@@ -56,7 +56,7 @@ def retour_creer_sae(promo_cible):
         return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
 
 
-@app.route("/professeur/creer-sae/put_in_cache/<int:promo_cible>/eval/<int:num_evaluation>")
+@app.route("/professeur/promotions/<int:promo_cible>/evaluations/saes/<int:num_evaluation>/cache", methods=["GET"])
 @enseignant_required()
 def put_in_cache_sae(promo_cible, num_evaluation):
     evaluation = db.session.query(Evaluation).options(
@@ -72,7 +72,7 @@ def put_in_cache_sae(promo_cible, num_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-@app.route("/professeur/creer-sae/modif-info/<int:promo_cible>/<string:key_evaluation>", methods=["POST",])
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>/infos", methods=["POST",])
 @enseignant_required()
 def modif_info_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
@@ -93,7 +93,7 @@ def modif_info_sae(promo_cible, key_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-@app.route("/professeur/creer-sae/ajouter-critere/<int:promo_cible>/<string:key_evaluation>", methods=["POST",])
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>/criteres", methods=["POST",])
 @enseignant_required()
 def ajouter_critere_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
@@ -120,7 +120,7 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-@app.route("/professeur/creer-sae/supprimer-cirtere/<int:promo_cible>/<string:key_evaluation>/<int:id_critere>")
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>/criteres/<int:id_critere>/suppression", methods=["GET"])
 @enseignant_required()
 def supprimer_critere_sae(key_evaluation, promo_cible, id_critere):
     evaluation = cache.get(key_evaluation)
@@ -136,7 +136,7 @@ def supprimer_critere_sae(key_evaluation, promo_cible, id_critere):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-@app.route("/professeur/creer-sae/ajouter-livrable/<int:promo_cible>/<string:key_evaluation>", methods=["POST",])
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>/livrables", methods=["POST",])
 @enseignant_required()
 def ajouter_livrable_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
@@ -158,7 +158,7 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-@app.route("/professeur/creer-sae/supprimer-livrable/<int:promo_cible>/<string:key_evaluation>/<int:id_livrable>")
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>/livrables/<int:id_livrable>/suppression", methods=["GET"])
 @enseignant_required()
 def supprimer_livrable_sae(key_evaluation, promo_cible, id_livrable):
     evaluation = cache.get(key_evaluation)
@@ -174,7 +174,7 @@ def supprimer_livrable_sae(key_evaluation, promo_cible, id_livrable):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-@app.route("/professeur/creer-sae/ajouter-bonus/<int:promo_cible>/<string:key_evaluation>", methods=["POST",])
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>/bonus", methods=["POST",])
 @enseignant_required()
 def ajouter_bonus_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
@@ -196,7 +196,7 @@ def ajouter_bonus_sae(promo_cible, key_evaluation):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-@app.route("/professeur/creer-sae/supprimer-bonus/<int:promo_cible>/<string:key_evaluation>/<int:id_bonus>")
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>/bonus/<int:id_bonus>/suppression", methods=["GET"])
 @enseignant_required()
 def supprimer_bonus_sae(key_evaluation, promo_cible, id_bonus):
     evaluation = cache.get(key_evaluation)
@@ -212,7 +212,7 @@ def supprimer_bonus_sae(key_evaluation, promo_cible, id_bonus):
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 
-@app.route("/professeur/creer-sae/ajouter-sae/<int:promo_cible>/<string:key_evaluation>", methods=["POST", "GET"])
+@app.route("/professeur/promotions/<int:promo_cible>/saes/<string:key_evaluation>", methods=["POST", "GET"])
 @enseignant_required()
 def inserer_sae(promo_cible, key_evaluation):
     cached_evaluation = cache.get(key_evaluation)

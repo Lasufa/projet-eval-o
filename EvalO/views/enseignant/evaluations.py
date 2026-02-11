@@ -8,7 +8,7 @@ from flask_login import current_user
 from datetime import datetime
 from EvalO.model.authentification import enseignant_required
 
-@app.route("/professeur/update-evaluation/<int:num_evaluation>/promo/<int:promo_cible>")
+@app.route("/professeur/evaluations/<int:num_evaluation>/promotions/<int:promo_cible>/edition", methods=["GET"])
 @enseignant_required()
 def update_evaluation(promo_cible, num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -18,7 +18,7 @@ def update_evaluation(promo_cible, num_evaluation):
     return render_template("enseignant/evaluations/update_eval_simple.html",est_enseignant=isinstance(current_user, Enseignant), title="Gérer les évaluations", subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible, num_evaluation=num_evaluation)
 
 
-@app.route("/update-evaluation/<int:num_evaluation>/promo/<int:promo_cible>", methods=["POST",])
+@app.route("/professeur/promotions/<int:promo_cible>/evaluations/<int:num_evaluation>/edition", methods=["POST",])
 @enseignant_required()
 def save_eval_simple(num_evaluation, promo_cible):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -37,7 +37,7 @@ def save_eval_simple(num_evaluation, promo_cible):
     return render_template("enseignant/evaluations/update_eval_simple.html",est_enseignant=isinstance(current_user, Enseignant), title="Gérer les évaluations", subtitle="Mettre à jour une évaluation simple", form=form, promo_cible=promo_cible, num_evaluation=num_evaluation)
 
 
-@app.route("/delete-evaluation/<int:num_evaluation>/promo/<int:promo_cible>")
+@app.route("/professeur/promotions/<int:promo_cible>/evaluations/<int:num_evaluation>/suppression",methods=["GET"])
 @enseignant_required()
 def delete_evaluation(num_evaluation, promo_cible):
     ressources = Ressource.all()
@@ -46,7 +46,7 @@ def delete_evaluation(num_evaluation, promo_cible):
                            title="Gérer les évaluations",ressources=ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible,
                            evaluation=evaluation)
 
-@app.route("/erase-evaluation/<int:num_evaluation>/promo/<int:promo_cible>", methods=["POST","GET"])
+@app.route("/professeur/promotions/<int:promo_cible>/evaluations/<int:num_evaluation>/suppression/confirmation", methods=["POST","GET"])
 @enseignant_required()
 def erase_evaluation(num_evaluation, promo_cible):
     evaluation = session.query(Evaluation).filter_by(num_evaluation=num_evaluation).first()
@@ -79,7 +79,7 @@ def erase_evaluation(num_evaluation, promo_cible):
     return redirect(url_for('rechercher_evaluation', promo_cible=promo_cible))
 
 
-@app.route("/professeur/creer-evaluation/<int:promo_cible>")
+@app.route("/professeur/promotions/<int:promo_cible>/evaluations/nouvelle", methods=["GET"])
 @enseignant_required()
 def creer_evaluation_menu(promo_cible):
     form = CreerEvaluationForm(promo_cible)
@@ -88,7 +88,7 @@ def creer_evaluation_menu(promo_cible):
                            subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible)
 
 
-@app.route('/creer-evaluation/<int:promo_cible>', methods=("POST",))
+@app.route('/professeur/promotions/<int:promo_cible>/evaluations', methods=("POST",))
 @enseignant_required()
 def insert_eval_simple(promo_cible):
     form = CreerEvaluationForm(promo_cible)
@@ -113,13 +113,13 @@ def insert_eval_simple(promo_cible):
                            est_enseignant=isinstance(current_user, Enseignant), title="Gérer les évaluations",
                            subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible)
 
-@app.route("/professeur/rechercher-evaluation/<int:promo_cible>")
+@app.route("/professeur/promotions/<int:promo_cible>/evaluations",methods=["GET"])
 @enseignant_required()
 def rechercher_evaluation(promo_cible):
     ressources = Ressource.all()
     return render_template("enseignant/evaluations/rechercher_evaluation_menu.html", ressources=ressources, est_enseignant=isinstance(current_user, Enseignant), title="gérer les évaluations", subtitle="rechercher une evaluation", promo_cible=promo_cible)
 
-@app.route("/professeur/evaluation/creer")
+@app.route("/professeur/evaluations/nouvelle", methods=["GET"])
 @enseignant_required()
 def creer_evaluation():
     enseignant = Enseignant.get_one(1)

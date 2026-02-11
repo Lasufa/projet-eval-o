@@ -6,7 +6,7 @@ from flask import render_template, redirect, url_for, flash
 from flask_login import current_user
 from EvalO.model.authentification import enseignant_required
 
-@app.route("/professeur/gerer-acs")
+@app.route("/professeur/acs", methods=["GET"])
 @enseignant_required()
 def gerer_acs():
     apprentissages = Apprentissage.all()
@@ -15,7 +15,7 @@ def gerer_acs():
                            title="Gérer les apprentissages critiques", subtitle="", apprentissages=apprentissages)
 
 
-@app.route('/professeur/creer-ACS')
+@app.route('/professeur/acs/nouveau', methods=["GET"])
 @enseignant_required()
 def creer_acs():
     form_creer_acs = CreerACSForm()
@@ -24,7 +24,7 @@ def creer_acs():
                            subtitle="Créer une ACS", form_creer_acs=form_creer_acs)
 
 
-@app.route('/professeur/modif-ACS/<string:num_apprentissage>')
+@app.route('/professeur/acs/<string:num_apprentissage>/edition')
 @enseignant_required()
 def modif_acs(num_apprentissage):
     apprentissage = session.query(Apprentissage).filter_by(num_apprentissage=num_apprentissage).first()
@@ -38,7 +38,7 @@ def modif_acs(num_apprentissage):
                            form_creer_acs=form_creer_acs, num_apprentissage=apprentissage.num_apprentissage)
 
 
-@app.route('/professeur/update-ACS/<string:num_apprentissage>', methods=["POST",])
+@app.route('/professeur/acs/<string:num_apprentissage>/edition', methods=["POST",])
 @enseignant_required()
 def update_acs(num_apprentissage):
     apprentissage = Apprentissage.get_one(num_apprentissage)
@@ -63,7 +63,7 @@ def update_acs(num_apprentissage):
                            num_apprentissage=num_apprentissage)
 
 
-@app.route('/professeur/pop_up-supprimer-ACS/<string:num_apprentissage>')
+@app.route('/professeur/acs/<string:num_apprentissage>/suppression', methods=["GET"])
 @enseignant_required()
 def pop_up_supprimer_acs(num_apprentissage):
     apprentissage = Apprentissage.get_one(num_apprentissage)
@@ -72,7 +72,7 @@ def pop_up_supprimer_acs(num_apprentissage):
                            title="Gérer les apprentissages critiques", subtitle="", apprentissage=apprentissage)
 
 
-@app.route('/professeur/erase_acs/<string:num_apprentissage>', methods=["POST", "GET"])
+@app.route('/professeur/acs/<string:num_apprentissage>/suppression/confirmation', methods=["POST", "GET"])
 @enseignant_required()
 def erase_acs(num_apprentissage):
     apprentissage = Apprentissage.get_one(num_apprentissage)
@@ -86,7 +86,7 @@ def erase_acs(num_apprentissage):
     return redirect(url_for('gerer_acs'))
 
 
-@app.route('/professeur/insert-ACS', methods=["POST",])
+@app.route('/professeur/acs', methods=["POST",])
 @enseignant_required()
 def insert_acs():
     form_creer_acs = CreerACSForm()

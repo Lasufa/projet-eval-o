@@ -181,7 +181,7 @@ def consulter_feedback(id_etudiant, num_evaluation):
         return render_template("etudiant/evaluations/consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="")
     return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
 
-@app.route("/etudiant/<int:id_etudiant>/evaluation/<int:num_evaluation>/auto-evaluation", methods=["GET"])
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/auto-evaluation", methods=["GET"])
 @etudiant_required()
 def auto_eval(id_etudiant, num_evaluation, vue_associee):
     form = AutoEvalForm()
@@ -195,7 +195,7 @@ def auto_eval(id_etudiant, num_evaluation, vue_associee):
                            etudiant=etudiant,
                            vue_associee=vue_associee)
 
-@app.route("/etudiant/<int:id_etudiant>/evaluation/<int:num_evaluation>/auto-evaluation", methods=["POST"])
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/auto-evaluation", methods=["POST"])
 @etudiant_required()
 def inserer_auto_eval(id_etudiant, num_evaluation):
     form = AutoEvalForm()

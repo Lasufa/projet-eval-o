@@ -7,7 +7,7 @@ from flask import render_template, request, redirect, url_for, flash, jsonify
 from flask_login import current_user
 from EvalO.model.authentification import enseignant_required
 
-@app.route("/professeur/noter-etudiant/<int:num_evaluation>")
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiants/notations", methods=["GET"])
 @enseignant_required()
 def noter_etudiant(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -23,7 +23,7 @@ def noter_etudiant(num_evaluation):
                            subtitle="")
 
 
-@app.route("/professeur/noter-groupe/<int:num_evaluation>")
+@app.route("/professeur/evaluations/<int:num_evaluation>/groupes/notations", methods=["GET"])
 @enseignant_required()
 def noter_groupe(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -40,7 +40,7 @@ def noter_groupe(num_evaluation):
                            subtitle="")
 
 
-@app.route('/update_grille', methods=['POST'])
+@app.route('/grille/mises-a-jour', methods=['POST'])
 @enseignant_required()
 def update_grille():
     data = request.get_json()  # get the JSON sent from JS
@@ -191,7 +191,7 @@ def update_grille():
     return jsonify({'success': True})
 
 
-@app.route("/professeur/noter-sae-individuel/<int:num_evaluation>/etudiant/<int:id_etudiant>/note-final", methods=["POST","GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiant/<int:id_etudiant>/note-final", methods=["POST","GET"])
 @enseignant_required()
 def donner_note_final_individuel(num_evaluation, id_etudiant):
     print("je passe ici")
@@ -217,7 +217,7 @@ def donner_note_final_individuel(num_evaluation, id_etudiant):
         flash("Erreur lors de l'insertion de la note finale : " + str(e), "danger")
     return redirect(url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=num_evaluation))
 
-@app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/groupe/<int:id_groupe>/etudiant/<int:id_etudiant>/type-notation/<string:type_notation>", methods=("POST","GET"))
+@app.route("/professeur/evaluations/<int:num_evaluation>/groupes/<int:id_groupe>/etudiants/<int:id_etudiant>/types-notation/<string:type_notation>", methods=("POST","GET"))
 def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  id_groupe):
     id_enseignant = current_user.get_id_enseignant()
 
@@ -299,8 +299,8 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
         return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
 
 
-@app.route("/professeur/noter-sae-individuel/<int:num_evaluation>", defaults={'id_etudiant':None}, methods=["POST","GET"])
-@app.route("/professeur/noter-sae-individuel/<int:num_evaluation>/etudiant/<int:id_etudiant>", methods=["POST","GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiants/grille/notation", defaults={'id_etudiant':None}, methods=["POST","GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiants/<int:id_etudiant>/notation", methods=["POST","GET"])
 @enseignant_required()
 def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -358,8 +358,8 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
         return redirect(url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=num_evaluation))
 
 
-@app.route("/professeur/noter-sae-groupe/<int:num_evaluation>", defaults={'id_groupe':None}, methods=["POST","GET"])
-@app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/etudiant/<int:id_groupe>", methods=["POST","GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/groupes/grille/notation", defaults={'id_groupe':None}, methods=["POST","GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/groupes/<int:id_groupe>/grille/notation", methods=["POST","GET"])
 @enseignant_required()
 def noter_grille_SAE_groupe(num_evaluation, id_groupe):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -404,7 +404,7 @@ def noter_grille_SAE_groupe(num_evaluation, id_groupe):
     return redirect(url_for('noter_etudiants_menu_SAE_groupe', num_evaluation=num_evaluation))
 
 
-@app.route("/professeur/noter-etudiant-SAE/menu/<int:num_evaluation>")
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiants/menu", methods=["GET"])
 def noter_etudiant_menu_SAE_individuel(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
     etudiants_notes = session.query(Recevoir).filter_by(num_evaluation=num_evaluation).all()
@@ -419,7 +419,7 @@ def noter_etudiant_menu_SAE_individuel(num_evaluation):
                            etudiants_note=etudiants_notes,
                            Recevoir=Recevoir)
 
-@app.route("/professeur/noter-groupe-SAE/menu/<int:num_evaluation>/")
+@app.route("/professeur/evaluations/sae/<int:num_evaluation>/groupes/menu", methods=["GET"])
 @enseignant_required()
 def noter_etudiants_menu_SAE_groupe(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -437,7 +437,7 @@ def noter_etudiants_menu_SAE_groupe(num_evaluation):
 
 
 
-@app.route("/noter-etudiant/ajouter/<int:num_evaluation>", methods=["POST"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiants/notes", methods=["POST"])
 @enseignant_required()
 def insert_note(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -462,7 +462,7 @@ def insert_note(num_evaluation):
     return redirect(url_for('noter_etudiant', num_evaluation=num_evaluation))
 
 
-@app.route("/noter-etudiant/ajouter/groupe/<int:num_evaluation>", methods=["POST"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/groupes/notes", methods=["POST"])
 @enseignant_required()
 def insert_note_groupe(num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -488,7 +488,7 @@ def insert_note_groupe(num_evaluation):
                 flash("Erreur lors de l'insertion de la note : " + str(e), "danger")
     return redirect(url_for('noter_groupe', num_evaluation=num_evaluation))
 
-@app.route("/noter-etudiant/supprimer/<int:num_evaluation>/etudiant/<int:id_etudiant>", methods=["POST","GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiants/<int:id_etudiant>/note/suppression", methods=["POST","GET"])
 @enseignant_required()
 def erase_note_simple(num_evaluation, id_etudiant):
     try:
@@ -500,7 +500,7 @@ def erase_note_simple(num_evaluation, id_etudiant):
     return redirect(url_for('noter_etudiant', num_evaluation=num_evaluation))
 
 
-@app.route("/noter-etudiant/supprimer-groupe/<int:num_evaluation>/groupe/<int:id_groupe>", methods=["POST","GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/groupes/<int:id_groupe>/note/suppression", methods=["POST","GET"])
 @enseignant_required()
 def erase_note_groupe(num_evaluation, id_groupe):
     try:
@@ -519,7 +519,7 @@ def erase_note_groupe(num_evaluation, id_groupe):
     return redirect(url_for('noter_groupe', num_evaluation=num_evaluation))
 
 
-@app.route("/noter-etudiant-SAE/supprimer/<int:num_evaluation>/etudiant/<int:id_etudiant>", methods=["POST","GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiants/<int:id_etudiant>/suppression", methods=["POST","GET"])
 @enseignant_required()
 def erase_note_SAE_individuel(num_evaluation, id_etudiant):
     try:
@@ -553,7 +553,7 @@ def erase_note_SAE_individuel(num_evaluation, id_etudiant):
         flash("Erreur lors de la suppression de la note : " + str(e), "danger")
     return redirect(url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=num_evaluation))
 
-@app.route("/noter-etudiants/supprimer-SAE-groupe/<int:num_evaluation>/groupe/<int:id_groupe>", methods=["POST","GET"])
+@app.route("/professeur/evaluations/sae/<int:num_evaluation>/groupes/<int:id_groupe>/suppression", methods=["POST","GET"])
 def erase_note_SAE_groupe(num_evaluation, id_groupe):
     groupe = Groupe.get_one(id_groupe)
 
@@ -603,7 +603,7 @@ def erase_note_SAE_groupe(num_evaluation, id_groupe):
 
     return redirect(url_for('noter_etudiants_menu_SAE_groupe', num_evaluation=num_evaluation))
 
-@app.route("/feedback/<int:num_evaluation>/etudiant/<int:id_etudiant>")
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiant/<int:id_etudiant>/feedback", methods=["GET"])
 @enseignant_required()
 def feedback(num_evaluation, id_etudiant):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -621,7 +621,7 @@ def feedback(num_evaluation, id_etudiant):
                            subtitle="")
 
 
-@app.route("/feedback/submit/<int:num_evaluation>/etudiant/<int:id_etudiant>", methods=["POST",])
+@app.route("/professeur/evaluations/<int:num_evaluation>/etudiants/<int:id_etudiant>/feedback/enregistrement", methods=["POST",])
 @enseignant_required()
 def submit_feedback(num_evaluation, id_etudiant):
     form_feedback = FeedbackForm()
@@ -637,7 +637,7 @@ def submit_feedback(num_evaluation, id_etudiant):
             flash("Erreur lors de l'enregistrement du feedback : " + str(e), "danger")
     return redirect(url_for('noter_etudiant', num_evaluation=num_evaluation))
 
-@app.route("/professeur/noter-evaluation/<int:promo_cible>")
+@app.route("/professeur/promotions/<int:promo_cible>/evaluations/notations", methods=["GET"])
 @enseignant_required()
 def noter_evaluation_menu(promo_cible):
     ressources = Ressource.all()

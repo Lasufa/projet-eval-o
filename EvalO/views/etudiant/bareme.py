@@ -6,7 +6,7 @@ from flask import render_template, redirect, url_for, flash
 
 from EvalO.model.authentification import etudiant_required
 
-@app.route("/etudiant/<int:id_etudiant>/evaluation/<int:num_evaluation>/bareme/<string:vue_associee>", methods=["GET"])
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/bareme/<string:vue_associee>", methods=["GET"])
 @etudiant_required()
 def bareme_evaluation(id_etudiant, num_evaluation, vue_associee):
 
@@ -48,7 +48,7 @@ def bareme_evaluation(id_etudiant, num_evaluation, vue_associee):
                            ObtenirLivrable=ObtenirLivrable, ObtenirLivrableGroupe=ObtenirLivrableGroupe,
                            ObtenirBonus=ObtenirBonus, ObtenirBonusGroupe=ObtenirBonusGroupe)
 
-@app.route("/etudiant/<int:id_etudiant>/evaluation/<int:num_evaluation>/bareme/<string:vue_associee>", methods=["GET"])
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/bareme/<string:vue_associee>/resume", methods=["GET"])
 def bareme_apercu(num_evaluation, id_etudiant, vue_associee):
     evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:

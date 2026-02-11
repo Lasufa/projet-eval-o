@@ -94,7 +94,7 @@ document.addEventListener('submit', function(e) {
         // -----------------------------------------
         // Code Générer avec l'aide de ChatGPT
         // -----------------------------------------
-        fetch('/update_grille', {
+        fetch('/grille/mises-a-jour', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -118,10 +118,6 @@ document.addEventListener('submit', function(e) {
         .catch(error => console.error('Fetch error:', error));
 
         });
-
-
-
-
 
     function total_sur_20(nb_pts, total_pts) {
         return (nb_pts / total_pts) * 20;

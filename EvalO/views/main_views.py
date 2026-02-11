@@ -14,7 +14,7 @@ from EvalO.model.authentification import etudiant_required
 def main_page():
     return render_template("index.html")
 
-@app.route("/enseignant/login", methods=["GET", "POST"])
+@app.route("/enseignant/session", methods=["GET", "POST"])
 def login_enseignant():
     un_form=LoginEnseignantForm()
     if not un_form.is_submitted():
@@ -34,7 +34,7 @@ def login_enseignant():
 def main_professeur():
     return render_template("enseignant/evaluations/gerer_evaluations.html",est_enseignant=isinstance(current_user, Enseignant), professeur="Cricri", title="Gérer les évaluations", subtitle="")
 
-@app.route("/etudiant/login", methods=["GET","POST"])
+@app.route("/etudiant/session", methods=["GET","POST"])
 def login_etudiant():
     un_form=LoginEtudiantForm()
     if not un_form.is_submitted():
@@ -54,7 +54,7 @@ def login_etudiant():
 def main_etudiant():
     return render_template("etudiant/base_etudiant.html", id_etudiant=current_user.get_id_etudiant(), est_etudiant=isinstance(current_user, Etudiant))
 
-@app.route("/logout", methods=["GET"])
+@app.route("/session", methods=["GET"])
 @login_required
 def logout():
     logout_user()

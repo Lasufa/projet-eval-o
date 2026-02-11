@@ -7,7 +7,7 @@ from flask import render_template, redirect, request, url_for, flash
 from flask_login import current_user
 from EvalO.model.authentification import etudiant_required
 
-@app.route("/etudiant/<int:id_etudiant>/rejoindre/groupe/<int:num_evaluation>", methods=["POST", "GET"])
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/groupes/adhesion", methods=["POST", "GET"])
 @etudiant_required()
 def rejoindre_groupe(id_etudiant, num_evaluation):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm(num_evaluation)
@@ -66,7 +66,7 @@ def rejoindre_groupe(id_etudiant, num_evaluation):
                            est_etudiant=isinstance(current_user, Etudiant),
                            title="Rejoindre un groupe", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/<int:num_evaluation>/groupe", methods=["POST","GET"])
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/groupes", methods=["POST","GET"])
 @etudiant_required()
 def creer_groupe(id_etudiant, num_evaluation):
     etudiant = Etudiant.get_one(id_etudiant)
@@ -92,7 +92,7 @@ def creer_groupe(id_etudiant, num_evaluation):
         flash("Erreur lors de la création du groupe : " + str(e), "danger")
     return redirect(url_for('rejoindre_groupe', id_etudiant=id_etudiant, num_evaluation=num_evaluation, est_etudiant=isinstance(current_user, Etudiant)))
 
-@app.route("/etudiant/<id_etudiant>/evaluations/<num_evaluation>/groupe", methods=["POST"])
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/groupe", methods=["POST"])
 @etudiant_required()
 def eraser_groupe(id_etudiant, num_evaluation):
     etudiant = Etudiant.get_one(id_etudiant)
