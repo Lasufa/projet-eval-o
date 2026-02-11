@@ -1,5 +1,15 @@
 {% extends "enseignant/base_professeur.html" %}
 {% block main %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
 <form class="form-horizontal" role="form" method="POST" action="{{ url_for('login_enseignant') }}">
     {{ form.hidden_tag() }}
     <div class="form-group">
