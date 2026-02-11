@@ -40,11 +40,11 @@ def save_eval_simple(num_evaluation, promo_cible):
 @app.route("/delete-evaluation/<int:num_evaluation>/promo/<int:promo_cible>")
 @enseignant_required()
 def delete_evaluation(num_evaluation, promo_cible):
-    les_ressources = Ressource.all()
+    ressources = Ressource.all()
     evaluation = Evaluation.get_one(num_evaluation)
     return render_template("enseignant/evaluations/popup/pop_up_supprimer_eval_simple.html",est_enseignant=isinstance(current_user, Enseignant),
-                           title="Gérer les évaluations",ressources=les_ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible,
-                           eval=evaluation)
+                           title="Gérer les évaluations",ressources=ressources,  subtitle="Rechercher une évaluation", promo_cible=promo_cible,
+                           evaluation=evaluation)
 
 @app.route("/erase-evaluation/<int:num_evaluation>/promo/<int:promo_cible>", methods=["POST","GET"])
 @enseignant_required()
@@ -91,12 +91,12 @@ def creer_evaluation_menu(promo_cible):
 @app.route('/creer-evaluation/<int:promo_cible>', methods=("POST",))
 @enseignant_required()
 def insert_eval_simple(promo_cible):
-    un_form = CreerEvaluationForm(promo_cible)
-    if un_form.validate_on_submit():
+    form = CreerEvaluationForm(promo_cible)
+    if form.validate_on_submit():
         try:
-            inserted_evaluation = Evaluation(nom_evaluation=un_form.nom_evaluation.data,
-                                             coef_evaluation=un_form.coef_evaluation.data,
-                                             id_ressource=un_form.combo_box_ressource.data,
+            inserted_evaluation = Evaluation(nom_evaluation=form.nom_evaluation.data,
+                                             coef_evaluation=form.coef_evaluation.data,
+                                             id_ressource=form.combo_box_ressource.data,
                                              description_evaluation="",
                                              date_creation=datetime.now().date(),
                                              git_demande=False)
@@ -111,16 +111,16 @@ def insert_eval_simple(promo_cible):
         return redirect(url_for('main_professeur'))
     return render_template("enseignant/evaluations/creer_eval_simple.html",
                            est_enseignant=isinstance(current_user, Enseignant), title="Gérer les évaluations",
-                           subtitle="Créer une évaluation simple", form=un_form, promo_cible=promo_cible)
+                           subtitle="Créer une évaluation simple", form=form, promo_cible=promo_cible)
 
 @app.route("/professeur/rechercher-evaluation/<int:promo_cible>")
 @enseignant_required()
 def rechercher_evaluation(promo_cible):
-    les_ressources = Ressource.all()
-    return render_template("enseignant/evaluations/rechercher_evaluation_menu.html", ressources=les_ressources, est_enseignant=isinstance(current_user, Enseignant), title="gérer les évaluations", subtitle="rechercher une evaluation", promo_cible=promo_cible)
+    ressources = Ressource.all()
+    return render_template("enseignant/evaluations/rechercher_evaluation_menu.html", ressources=ressources, est_enseignant=isinstance(current_user, Enseignant), title="gérer les évaluations", subtitle="rechercher une evaluation", promo_cible=promo_cible)
 
 @app.route("/professeur/evaluation/creer")
 @enseignant_required()
 def creer_evaluation():
-    prof = Enseignant.get_one(1)
-    return render_template("enseignant/evaluations/creer_evaluation.html", professeur=prof, est_enseignant=isinstance(current_user, Enseignant), title="Gérer les Evaluations", subtitle="Créer une évaluation")
+    enseignant = Enseignant.get_one(1)
+    return render_template("enseignant/evaluations/creer_evaluation.html", professeur=enseignant, est_enseignant=isinstance(current_user, Enseignant), title="Gérer les Evaluations", subtitle="Créer une évaluation")

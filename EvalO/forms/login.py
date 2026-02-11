@@ -14,15 +14,11 @@ class LoginEnseignantForm(FlaskForm):
             return None
         un_enseignant = Enseignant.query.filter_by(nom_enseignant=self.nom_enseignant.data).first()
         if un_enseignant is None:
-            print('enseignant introuvable')
             return None
         m = sha256()
         m.update(self.mot_de_passe.data.encode())
         passwd = m.hexdigest()
-        print('password hashé:', passwd)
         if passwd == un_enseignant.mot_de_passe:
-            print('authentification réussie')
-            print('enseignant:', un_enseignant.nom_enseignant)
             return un_enseignant
         return None
 
