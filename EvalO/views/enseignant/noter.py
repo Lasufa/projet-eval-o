@@ -72,7 +72,6 @@ def update_grille():
                 print(critere)
                 id_etu = critere['id_etu']
                 obtenir_critere = ObtenirCritere.get_one(id_etu, num_evaluation, id_critere)
-                print(obtenir_critere.get_note_critere_etudiant())
                 if obtenir_critere:
                     obtenir_critere.set_note_critere(note)
                     db.session.commit()

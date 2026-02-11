@@ -1,4 +1,5 @@
 from EvalO.model.obtenir_bonus import ObtenirBonus
+from EvalO.model.obtenir_bonus_groupe import ObtenirBonusGroupe
 from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
@@ -88,6 +89,21 @@ class Bonus(db.Model):
             obtenir_bonus = ObtenirBonus.get_one(etudiant.get_id_etudiant(), bonus.get_id_bonus())
             if obtenir_bonus is not None:
                 total_etudiant += obtenir_bonus.get_note_bonus_etudiant()
+            total += bonus.get_bareme_bonus()
+
+        return total_etudiant, total
+    
+    @classmethod
+    def get_points_groupe(cls, evaluation, groupe):
+        total_etudiant = 0.0
+        total = 0.0
+
+        all_bonus = evaluation.get_relation_bonus()
+        
+        for bonus in all_bonus:
+            obtenir_bonus_groupe = ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), bonus.get_id_bonus())
+            if obtenir_bonus_groupe is not None:
+                total_etudiant += obtenir_bonus_groupe.get_note_critere_groupe()
             total += bonus.get_bareme_bonus()
 
         return total_etudiant, total

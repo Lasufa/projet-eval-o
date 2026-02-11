@@ -140,7 +140,7 @@
                     {% set recevoir = Recevoir.get_one(etudiant.get_id_etudiant(), evaluation.get_num_evaluation()) %}
 
                     <td data-id-etu="{{etudiant.get_id_etudiant()}}" class="text-center final-grade"> 
-                        {% if recevoir %} {{ ((recevoir.get_note_finale() / form.total_individuel) * 20) | round(2) }} {% else %} ~ {% endif%}  / 20 
+                        {% if recevoir %} {{ recevoir.get_note_finale() }} {% else %} ~ {% endif%}  / 20 
                     </td>
                 </tr>
 

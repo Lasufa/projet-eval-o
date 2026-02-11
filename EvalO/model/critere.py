@@ -1,8 +1,9 @@
 from EvalO.model.obtenir_critere import ObtenirCritere
+from EvalO.model.obtenir_critere_groupe import ObtenirCritereGroupe
 from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
-from EvalO.model.apprentissage import Apprentissage
+
 
 class Critere(db.Model):
 
@@ -50,6 +51,7 @@ class Critere(db.Model):
         self.relation_obtenir_critere_groupe = []
     
     def get_apprentissage_associe(self):
+        from EvalO.model import Apprentissage
         return Apprentissage.get_one(self.num_apprentissage)
 
     def get_num_apprentissage(self):
@@ -126,9 +128,22 @@ class Critere(db.Model):
             total += critere.get_bareme_critere()
 
         return total_etudiant, total
+    
+    @classmethod
+    def get_points_groupe(cls, evaluation, groupe):
+        total_etudiant = 0.0
+        total = 0.0
+
+        all_critere = evaluation.get_relation_critere()
         
+        for critere in all_critere:
+            obtenir_critere = ObtenirCritereGroupe.get_one(groupe.get_id_groupe(), critere.get_id_critere(), evaluation.get_num_evaluation())
+            if obtenir_critere is not None:
+                total_etudiant += obtenir_critere.get_note_critere_groupe()
+            total += critere.get_bareme_critere()
 
-
+        return total_etudiant, total
+    
 
     def __eq__(self, value):
         super().__eq__(value)

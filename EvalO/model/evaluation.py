@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
+from EvalO.model.groupe import Groupe
 from EvalO.model.obtenir_total import ObtenirTotal
+from EvalO.model.remplir import Remplir
 
 from ..app import db, cache
 from sqlalchemy.orm import relationship
@@ -219,5 +221,34 @@ class Evaluation(db.Model):
                 db.session.commit()
     
     def update_note_groupe(self):
-        pass
+        self.update_note_inidviduel()
+        all_groupe = Groupe.query.filter_by(num_evaluation=self.num_evaluation).all()
+        for groupe in all_groupe:
+            total_groupe , total = groupe.get_pts_groupe(self)
+            note_finale_groupe = round(total_groupe / total * 20) if total > 0 else 0.0
+            groupe.set_note_groupe(note_finale_groupe)
+            db.session.commit()
+            for etudiant in groupe.membres_du_groupe():
+                total_etudiant,total = etudiant.get_pts_individuel(self)
+                note_finale_individuelle = round((total_etudiant / total) * 20) if total > 0 else 0.0  
+                remplir = Remplir.get_one_sans_enseignant(self.num_evaluation, etudiant.id_etudiant)
+                recevoir = Recevoir.get_one(self.num_evaluation, etudiant.id_etudiant)
+                if remplir is not None:
+                    match remplir.get_note_individuelle_choisi():
+                        case 'individuelle':
+                            continue # la note individuelle a déjà été calculée dans update_note_individuel
+                        case 'groupe':
+                            if recevoir is not None:
+                                recevoir.set_note_finale(note_finale_groupe)
+                                db.session.commit()
+                        case 'equitable':
+                            if recevoir is not None:
+                                recevoir.set_note_finale(round(note_finale_individuelle + note_finale_groupe / 2))
+                                db.session.commit()
+
+
+
+
+            
+        
 

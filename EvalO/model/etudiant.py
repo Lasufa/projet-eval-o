@@ -231,4 +231,7 @@ class Etudiant(db.Model, UserMixin):
 
         return total_etudiant, total
     
+
+
+
     

@@ -1,9 +1,11 @@
+from __future__ import annotations
+from EvalO.model.bonus import Bonus
+from EvalO.model.livrable import Livrable
 from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
 from EvalO.model.grille_info import GrilleInfo
 from EvalO.model.appartenir import Appartenir
-from EvalO.model.etudiant import Etudiant
 
 class Groupe(db.Model):
 
@@ -83,6 +85,7 @@ class Groupe(db.Model):
         return db.session.query(cls).all()
     
     def membres_du_groupe(self) -> list[Etudiant]:
+        from EvalO.model.etudiant import Etudiant
         membres = []
         relations = Appartenir.query.filter_by(id_groupe=self.id_groupe).all()
         for relation in relations:
@@ -117,8 +120,37 @@ class Groupe(db.Model):
         self.note_groupe = note_groupe
 
 
+    def get_note_git(self):
+        return self.note_git
+
     def set_note_git(self, note_git):
         self.note_git = note_git
 
     def get_relation_appartenir(self):
         return self.relation_appartenir
+    
+    def get_pts_groupe(self, evaluation):
+        total_groupe = 0.0
+        total = 0.0
+
+        from EvalO.model import Critere
+
+        total_pts_groupe_critere, total_pts_groupe = Critere.get_points_groupe(evaluation, self)
+        total_groupe += total_pts_groupe_critere
+        total += total_pts_groupe
+
+        from EvalO.model import Livrable
+
+        total_pts_groupe_livrable, total_pts_livrable = Livrable.get_points_groupe(evaluation, self)
+        total_groupe += total_pts_groupe_livrable
+        total += total_pts_livrable
+
+        from EvalO.model import Bonus
+
+        total_pts_groupe_bonus, _ = Bonus.get_points_groupe(evaluation, self)
+        total_groupe += total_pts_groupe_bonus
+
+        if self.note_git is not None:
+            total_groupe += self.note_git
+
+        return total_groupe, total

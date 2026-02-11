@@ -30,8 +30,13 @@ class Remplir(db.Model):
     def get_one(cls, id_etudiant, num_evaluation, id_enseignant):
         return db.session.query(cls).filter_by(id_etudiant=id_etudiant, num_evaluation=num_evaluation, id_enseignant=id_enseignant).first()
     
-    def get_note_individuelle_choisi(self) -> bool:
+    @classmethod
+    def get_one_sans_enseignant(cls, id_etudiant, num_evaluation):
+        return db.session.query(cls).filter_by(id_etudiant=id_etudiant, num_evaluation=num_evaluation).first()
+    
+
+    def get_note_individuelle_choisi(self):
         return self.note_individuelle_choisi
     
-    def set_note_individuelle_choisi(self, note_individuelle_choisi: bool):
+    def set_note_individuelle_choisi(self, note_individuelle_choisi):
         self.note_individuelle_choisi = note_individuelle_choisi

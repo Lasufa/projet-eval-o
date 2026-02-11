@@ -1,7 +1,7 @@
+from __future__ import annotations
 from EvalO.model.grille import Grille
 from EvalO.model.apprentissage import Apprentissage
 from EvalO.model.competence import Competence
-from EvalO.model.critere import Critere
 
 class GrilleInfo(Grille):
     grille_info: dict[int, dict[str, list[Critere]]] = {}
