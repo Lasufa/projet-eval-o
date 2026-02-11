@@ -7,7 +7,7 @@ class Apprentissage(db.Model):
     __tablename__ = 'APPRENTISSAGE'
 
     num_apprentissage = db.Column(db.String(10), primary_key=True)
-    desc_apprentissage = db.Column(db.String(50))
+    desc_apprentissage = db.Column(db.String(200))
     num_competence = db.Column(db.Integer, ForeignKey('COMPETENCE.num_competence'),)
     cree_par_enseignant = db.Column(db.Boolean, default=False)
 
