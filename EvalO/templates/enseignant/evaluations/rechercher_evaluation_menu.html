@@ -35,6 +35,8 @@
                 <td>{{evaluation.get_coef()}}</td>
                 <td>
                     {% if evaluation.get_ressource().ressource_est_sae() %}
+                    <a href="{{url_for('bareme_apercu_enseignant', num_evaluation=evaluation.get_num_evaluation())}}"
+                        class="btn btn-violet-blanc">Afficher le barème</a>
                     <a href="{{url_for('put_in_cache_sae', promo_cible=promo_cible, num_evaluation=evaluation.get_num_evaluation())}}" class="btn btn-violet">editer</a>
                     {% else %}
                     <a href="{{url_for('update_evaluation', promo_cible=promo_cible, num_evaluation=evaluation.get_num_evaluation())}}" class="btn btn-violet">editer</a>

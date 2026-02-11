@@ -8,6 +8,13 @@ from flask_login import current_user
 from datetime import datetime
 from EvalO.model.authentification import enseignant_required
 
+@app.route("/professeur/evaluations/<int:num_evaluation>/bareme")
+def bareme_apercu_enseignant(num_evaluation):
+    evaluation=Evaluation.get_one(num_evaluation)
+    promo_cible=evaluation.get_ressource().get_promo_cible()
+    form=BaremeForm(evaluation)
+    return render_template("enseignant/evaluations/bareme_apercu.html", promo_cible=promo_cible, formulaire_evaluation=form, evaluation=evaluation)
+
 @app.route("/professeur/update-evaluation/<int:num_evaluation>/promo/<int:promo_cible>")
 @enseignant_required()
 def update_evaluation(promo_cible, num_evaluation):
