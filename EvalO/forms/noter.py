@@ -17,7 +17,7 @@ class NoterEtudiantForm(FlaskForm):
         self.combo_box_etudiant.choices = Etudiant.liste_etudiant(promo_cible, etudiants_a_retirer)
 
     combo_box_etudiant = SelectField('Etudiant associée' ,validators=[DataRequired()], coerce=int)
-    note = FloatField('Note', validators=[DataRequired()])
+    note = FloatField('Note', validators=[InputRequired(), NumberRange(min=0, max=20)])
 
 class FeedbackForm(FlaskForm):
     feedback = TextAreaField('Votre feedback', validators=[DataRequired()],
