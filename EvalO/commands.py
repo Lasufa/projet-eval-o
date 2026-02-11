@@ -1,6 +1,6 @@
 from hashlib import sha256
 
-from .app import app, db
+from .app import app
 import click
 from EvalO.model import *
 

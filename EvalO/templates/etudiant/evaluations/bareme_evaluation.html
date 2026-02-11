@@ -39,11 +39,11 @@
         <tbody>
 
             {# ───── CRITÈRES ───── #}
-            {% for comp, acs_dict in form.criteres_par_competence.items() %}
+            {% for competence, acs_dict in form.criteres_par_competence.items() %}
             {% for acs, data in acs_dict.items() %}
             {% for critere in data.criteres %}
             <tr>
-                <td>{{ comp }}</td>
+                <td>{{ competence }}</td>
                 <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
                 <td>{{ critere.get_nom_critere() }} ( {{ critere.get_bareme_critere() }} pts ) </td>
 
@@ -76,15 +76,15 @@
             {# ───── LIVRABLES ───── #}
             {% if form.livrables %}
                 {% if form.livrables_groupes() %}
-                {% for l in form.livrables_groupes() %}
+                {% for livrable in form.livrables_groupes() %}
                 <tr class="table-warning">
                     <td colspan="2">Livrables</td>
                    
-                    <div>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</div>
+                    <div>{{ livrable.get_description_livrable() }} ({{ livrable.get_bareme_livrable() }})</div>
 
                     <td class="text-center">
-                    {% if groupe and ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(),  l.get_id_livrable())%}
-                    {{ ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), l.get_id_livrable()).get_note_livrable_groupe() }}
+                    {% if groupe and ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(),  livrable.get_id_livrable())%}
+                    {{ ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), livrable.get_id_livrable()).get_note_livrable_groupe() }}
                     {% else %}~
                     {% endif %}
                     </td>
@@ -98,19 +98,19 @@
                 {% endif %}
 
                 {% if form.livrables_individuels() %}
-                {% for l in form.livrables_individuels() %}
+                {% for livrable in form.livrables_individuels() %}
                 <tr class="table-warning">
                     <td colspan="2">Livrables</td>
                     <td>
                     
-                    <div>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</div>
+                    <div>{{ livrable.get_description_livrable() }} ({{ livrable.get_bareme_livrable() }})</div>
                         
                     </td>
                     <td class="text-center">-</td>
                     {% for membre in membres_groupe %}
                     <td class="text-center">
-                        {% if ObtenirLivrable.get_one(membre.get_id_etudiant(),  l.get_id_livrable())%}
-                    {{ ObtenirLivrable.get_one(membre.get_id_etudiant(), l.get_id_livrable()).get_note_livrable_etudiant() }}
+                        {% if ObtenirLivrable.get_one(membre.get_id_etudiant(),  livrable.get_id_livrable())%}
+                    {{ ObtenirLivrable.get_one(membre.get_id_etudiant(), livrable.get_id_livrable()).get_note_livrable_etudiant() }}
                     {% else %}~
                     {% endif %}
                     </td>
@@ -120,22 +120,22 @@
                 {% endif %}
 
                 {% if form.livrables_mixte() %}
-                 {% for l in form.livrables_mixte() %}
+                 {% for livrable in form.livrables_mixte() %}
                 <tr class="table-warning">
                     <td colspan="2">Livrables</td>
                        
-                    <td>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</td>
+                    <td>{{ livrable.get_description_livrable() }} ({{ livrable.get_bareme_livrable() }})</td>
                         
                     <td class="text-center">
-                        {% if groupe and ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), l.get_id_livrable())%}
-                    {{ ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), l.get_id_livrable()).get_note_livrable_groupe() }}
+                        {% if groupe and ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), livrable.get_id_livrable())%}
+                    {{ ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), livrable.get_id_livrable()).get_note_livrable_groupe() }}
                     {% else %}~
                     {% endif %}
                     </td>
                     {% for membre in membres_groupe %}
                     <td class="text-center">
-                    {% if ObtenirLivrable.get_one(membre.get_id_etudiant(), l.get_id_livrable()) %}
-                    {{ ObtenirLivrable.get_one(membre.get_id_etudiant(), l.get_id_livrable()).get_note_livrable_etudiant() }}
+                    {% if ObtenirLivrable.get_one(membre.get_id_etudiant(), livrable.get_id_livrable()) %}
+                    {{ ObtenirLivrable.get_one(membre.get_id_etudiant(), livrable.get_id_livrable()).get_note_livrable_etudiant() }}
                     {% else %}~
                     {% endif %}
                     </td>
@@ -148,14 +148,14 @@
             {# ───── BONUS ───── #}
             {% if form.bonus %}
             {% if form.bonus_groupes() %}
-            {% for b in form.bonus_groupes() %}
+            {% for bonus_groupe in form.bonus_groupes() %}
             <tr class="table-success">
                 <td colspan="2">Bonus</td>
-                <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }})</td>
+                <td>{{ bonus_groupe.get_description_bonus() }} ({{ bonus_groupe.get_bareme_bonus() }})</td>
 
                 <td class="text-center">
-                    {% if groupe and ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus())%}
-                    {{ ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus()).get_note_bonus_groupe() }}
+                    {% if groupe and ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), bonus_groupe.get_id_bonus())%}
+                    {{ ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), bonus_groupe.get_id_bonus()).get_note_bonus_groupe() }}
                     {% else %}~
                     {% endif %}
                 </td>
@@ -167,19 +167,19 @@
             {% endfor %}
             {% endif %}
             {% if form.bonus_individuels() %}
-            {% for b in form.bonus_individuels() %}
+            {% for bonus_individuel in form.bonus_individuels() %}
             <tr class="table-success">
                 <td colspan="2">Bonus</td>
                 
-                <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }}) </td>
+                <td>{{ bonus_individuel.get_description_bonus() }} ({{ bonus_individuel.get_bareme_bonus() }}) </td>
                 
                 <td class="text-center">-</td>
 
                 {% for membre in membres_groupe %}
                 <td class="text-center">
 
-                    {% if ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()) %}
-                    {{ ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()).get_note_bonus_etudiant() }}
+                    {% if ObtenirBonus.get_one(membre.get_id_etudiant(), bonus_individuel.get_id_bonus()) %}
+                    {{ ObtenirBonus.get_one(membre.get_id_etudiant(), bonus_individuel.get_id_bonus()).get_note_bonus_etudiant() }}
                     {% else %}~
                     {% endif %}
                 </td>
@@ -189,16 +189,16 @@
             {% endfor %}
             {% endif %}
             {% if form.bonus_mixte() %}
-             {% for b in form.bonus_mixte() %}
+             {% for bonus_mixte in form.bonus_mixte() %}
             <tr class="table-success">
                 <td colspan="2">Bonus</td>
 
-               <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }}) </td>
+               <td>{{ bonus_mixte.get_description_bonus() }} ({{ bonus_mixte.get_bareme_bonus() }}) </td>
 
                 
                 <td class="text-center">
-                    {% if groupe and ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus())%}
-                    {{ ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), b.get_id_bonus()).get_note_bonus_groupe() }}
+                    {% if groupe and ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), bonus_mixte.get_id_bonus())%}
+                    {{ ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), bonus_mixte.get_id_bonus()).get_note_bonus_groupe() }}
                     {% else %}~
                     {% endif %}
 
@@ -207,8 +207,8 @@
 
                 {% for membre in membres_groupe %}
                 <td class="text-center">
-                    {% if ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()) %}
-                    {{ ObtenirBonus.get_one(membre.get_id_etudiant(), b.get_id_bonus()).get_note_bonus_etudiant() }}
+                    {% if ObtenirBonus.get_one(membre.get_id_etudiant(), bonus_mixte.get_id_bonus()) %}
+                    {{ ObtenirBonus.get_one(membre.get_id_etudiant(), bonus_mixte.get_id_bonus()).get_note_bonus_etudiant() }}
                     {% else %}~
                     {% endif %}
 

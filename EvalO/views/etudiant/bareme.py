@@ -34,8 +34,8 @@ def bareme_evaluation(id_etudiant, num_evaluation, vue_associee):
 
     membres_groupe = []
     if groupe:
-        for app in groupe.relation_appartenir:
-            membres_groupe.append(app.get_relation_etudiant())
+        for appartenir in groupe.get_relation_appartenir():
+            membres_groupe.append(appartenir.get_relation_etudiant())
     else:
         membres_groupe = [etudiant]
 
@@ -74,8 +74,8 @@ def bareme_apercu(num_evaluation, id_etudiant, vue_associee):
 
     membres_groupe = []
     if groupe:
-        for app in groupe.relation_appartenir:
-            membres_groupe.append(app.get_relation_etudiant())
+        for appartenir in groupe.get_relation_appartenir():
+            membres_groupe.append(appartenir.get_relation_etudiant())
 
     form = BaremeForm(evaluation)
 
