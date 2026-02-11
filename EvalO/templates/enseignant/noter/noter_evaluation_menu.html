@@ -1,6 +1,6 @@
 {% extends "enseignant/base_professeur.html" %}
 {% block main %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/enseignant/noter_etu.css') }}">
 <div class="container-btn-promo">
     <a href="{{ url_for('noter_evaluation_menu', promo_cible=1)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
     <a href="{{ url_for('noter_evaluation_menu', promo_cible=2)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
