@@ -16,11 +16,19 @@
                     <a href="{{ url_for('main_page')}}">
                         <img src="{{ url_for('static', filename='images/logo.png') }}" alt="logo" width="120" height="60">
                     </a>
-                    <a href="{{ url_for('login_etudiant') }}" class="btn btn-primary">Connexion étudiant</a>
-                    <a href="{{ url_for('login_enseignant') }}" class="btn btn-primary">Connexion enseignant</a>
+                    <div>
+                        <h2 class="m-0 position-absolute start-50 translate-middle-x">EvalO</h2>
+                    </div>
+                    <div></div>
                 </div>
             </nav>
         </header>
+        <main role="main" class="container" id="main">
+            <div class="btns-connexion">
+                <a href="{{ url_for('login_etudiant') }}" class="btn-default-lien">Connexion étudiant</a>
+                <a href="{{ url_for('login_enseignant') }}" class="btn-default-lien">Connexion enseignant</a>
+            </div>
+        </main>
         <footer>
             <p class="text-center"> 2025 EvalO. Bastien Monet - Alexandre Guihard - Ilan Godzik - Sileye Franchet</p>
         </footer>
