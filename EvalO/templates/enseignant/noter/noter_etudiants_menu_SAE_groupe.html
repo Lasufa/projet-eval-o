@@ -3,7 +3,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/enseignant/noter_etu.css') }}">
 
-<p>nombre d'étudiants notés : {{groupe_note | length}}</p>
+<p>Nombre d'étudiants notés : {{groupe_note | length}}</p>
 
 
 <div class="container-etudiant">
@@ -35,8 +35,7 @@
             <thead>
                 <tr>
                     <th>Groupe</th>
-                    <th>Note du groupe</th>
-                    <th>action disponible</th>
+                    <th>Actions disponibles</th>
                 </tr>
             </thead>
             <tbody>
@@ -44,10 +43,7 @@
                 <tr>
                     <td>{{groupe.get_nom_groupe()}}</td>
                     <td>
-                        <strong> {{groupe.get_note_groupe()}}</strong>
-                    </td>
-                    <td>
-                        <a href="{{url_for('noter_grille_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-primary">modifier</a>
+                        <a href="{{url_for('noter_grille_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-primary">Modifier</a>
                         <a href="{{url_for('erase_note_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-danger">X</a>
                     </td>
                 </tr>
