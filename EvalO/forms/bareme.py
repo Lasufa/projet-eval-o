@@ -108,3 +108,15 @@ class BaremeForm(FlaskForm):
 
     def git_est_demande(self):
         return self.evaluation.get_git_demande()
+    
+    def get_total_absolu(self):
+        """
+        Calcule la somme brute de tous les critères et livrables.
+        C'est le dénominateur (ex: note sur 60).
+        """
+        total = 0
+        for critere in self.criteres:
+            total += critere.get_bareme_critere()
+        for livrable in self.livrables:
+            total += livrable.get_bareme_livrable()
+        return total

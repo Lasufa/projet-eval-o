@@ -227,7 +227,7 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
             if ObtenirTotal.get_one(id_etudiant, num_evaluation):
                 total_pts = form_bareme.total_individuel
                 note = ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_etudiant()  
-                note_final = (note / total_pts) * 20 if total_pts != 0 else 0
+                note_finale = (note / total_pts) * 20 if total_pts != 0 else 0
             else:
                 flash("Aucune note trouvée pour cet étudiant.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
@@ -236,7 +236,7 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
             if Groupe.get_one(id_groupe).get_note_groupe() is not None:
                 total_pts = form_bareme.total_groupe
                 note = Groupe.get_one(id_groupe).get_note_groupe()
-                note_final = (note / total_pts) * 20 if total_pts != 0 else 0
+                note_finale = (note / total_pts) * 20 if total_pts != 0 else 0
             else:
                 flash("Aucune note trouvée pour ce groupe.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))

@@ -151,3 +151,11 @@ aside {
 aside a{
     margin: 5px;
 }
+
+.btns-connexion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    margin-top: 40px;
+}

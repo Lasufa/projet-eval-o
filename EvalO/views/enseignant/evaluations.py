@@ -122,5 +122,4 @@ def rechercher_evaluation(promo_cible):
 @app.route("/professeur/evaluations/nouvelle", methods=["GET"])
 @enseignant_required()
 def creer_evaluation():
-    enseignant = Enseignant.get_one(1)
-    return render_template("enseignant/evaluations/creer_evaluation.html", professeur=enseignant, est_enseignant=isinstance(current_user, Enseignant), title="Gérer les Evaluations", subtitle="Créer une évaluation")
+    return render_template("enseignant/evaluations/creer_evaluation.html", professeur=current_user, est_enseignant=isinstance(current_user, Enseignant), title="Gérer les Evaluations", subtitle="Créer une évaluation")
