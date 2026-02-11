@@ -9,7 +9,7 @@ from datetime import date, datetime
 from dateutil.relativedelta import relativedelta
 from EvalO.model.authentification import etudiant_required
 
-@app.route("/etudiant/sae/<int:id_etudiant>/git/<int:num_evaluation>", methods=["POST", "GET"])
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/lien/git", methods=["GET", "POST"])
 @etudiant_required()
 def envoi_git(id_etudiant, num_evaluation):
     """L'etudiant peut envoyer son lien git pour une sae
@@ -45,7 +45,7 @@ def envoi_git(id_etudiant, num_evaluation):
                            subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant,
                            num_evaluation=num_evaluation, est_etudiant=isinstance(current_user, Etudiant))
 
-@app.route("/etudiant/<int:id_etudiant>/notes-par-competences")
+@app.route("/etudiant/<int:id_etudiant>/competences/notes", methods=["GET"])
 @etudiant_required()
 def notes_par_competences(id_etudiant):
     etudiant = Etudiant.get_one_or_404(id_etudiant)
@@ -85,7 +85,7 @@ def notes_par_competences(id_etudiant):
                            moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, est_etudiant=isinstance(current_user, Etudiant), title="Notes par compétences",
                            subtitle="", id_etudiant=etudiant.get_id_etudiant())
 
-@app.route("/etudiant/<int:id_etudiant>/dernieres-notes")
+@app.route("/etudiant/<int:id_etudiant>/dernieres/notes", methods=["GET"])
 @etudiant_required()
 def dernieres_notes(id_etudiant):
     evaluations = Evaluation.all()
@@ -101,7 +101,7 @@ def dernieres_notes(id_etudiant):
     sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
     return render_template("etudiant/notes/dernieres_notes.html", evaluations_sae=sae, evaluations_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/statistiques")
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/statistiques", methods=["GET"])
 @etudiant_required()
 def pop_up_statistiques(id_etudiant, num_evaluation):
     evaluations = Evaluation.all()
@@ -141,7 +141,7 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
                            est_etudiant=isinstance(current_user, Etudiant),
                            title="Statistiques", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/git")
+@app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/git", methods=["GET"])
 @etudiant_required()
 def pop_up_afficher_git(id_etudiant, num_evaluation):
     evaluation = Evaluation.get_one(num_evaluation)
@@ -155,7 +155,7 @@ def pop_up_afficher_git(id_etudiant, num_evaluation):
                            est_etudiant=isinstance(current_user, Etudiant),
                            title="Lien Git", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/notes-par-ressources")
+@app.route("/etudiant/<int:id_etudiant>/ressources/notes", methods=["GET"])
 @etudiant_required()
 def notes_par_ressource(id_etudiant):
     etudiant = Etudiant.get_one(id_etudiant)
@@ -163,14 +163,14 @@ def notes_par_ressource(id_etudiant):
     les_ressources = session.query(Ressource).filter_by(promo_cible = annee_but).all()
     return render_template("etudiant/notes/notes_par_ressources.html", ressources=les_ressources, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par ressources", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
+@app.route("/etudiant/<int:id_etudiant>/sae/notes", methods=["GET"])
 @etudiant_required()
 def notes_par_sae(id_etudiant):
     ressources = Ressource.all()
     etudiant = Etudiant.get_one(id_etudiant)
     return render_template("etudiant/notes/notes_par_sae.html", ressources=ressources, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
 
-@app.route("/etudiant/<int:id_etudiant>/notes-par-sae/<int:num_evaluation>/feedback")
+@app.route("/etudiant/<int:id_etudiant>/sae/notes/<int:num_evaluation>/feedback", methods=["GET"])
 @etudiant_required()
 def consulter_feedback(id_etudiant, num_evaluation):
     etudiant=Etudiant.get_one(id_etudiant)
@@ -181,7 +181,7 @@ def consulter_feedback(id_etudiant, num_evaluation):
         return render_template("etudiant/evaluations/consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="")
     return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
 
-@app.route("/auto-eval/<int:id_etudiant>/<string:vue_associee>/<int:num_evaluation>", methods=["GET"])
+@app.route("/etudiant/<int:id_etudiant>/evaluation/<int:num_evaluation>/auto-evaluation", methods=["GET"])
 @etudiant_required()
 def auto_eval(id_etudiant, num_evaluation, vue_associee):
     form = AutoEvalForm()
@@ -195,7 +195,7 @@ def auto_eval(id_etudiant, num_evaluation, vue_associee):
                            etudiant=etudiant,
                            vue_associee=vue_associee)
 
-@app.route("/auto-eval/<int:id_etudiant>/evaluations/<int:num_evaluation>", methods=["POST"])
+@app.route("/etudiant/<int:id_etudiant>/evaluation/<int:num_evaluation>/auto-evaluation", methods=["POST"])
 @etudiant_required()
 def inserer_auto_eval(id_etudiant, num_evaluation):
     form = AutoEvalForm()
