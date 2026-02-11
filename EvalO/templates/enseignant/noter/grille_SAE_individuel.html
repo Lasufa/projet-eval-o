@@ -58,8 +58,6 @@
 
                     {% set note_critere = ObtenirCritere.get_one(etudiant.get_id_etudiant(),evaluation.get_num_evaluation(), critere.get_id_critere()) %}
 
-                    {{ note_critere.get_note_critere_etudiant() }}
-
                     <td class="text-center">
                         <input data-id-critere="{{critere.get_id_critere()}}" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="0" max="{{ critere.get_bareme_critere() }}" step="0.05"
                         {% if note_critere %}
