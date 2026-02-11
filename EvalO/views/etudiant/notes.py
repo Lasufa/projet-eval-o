@@ -117,6 +117,7 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
     sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
 
     note_eleve=Recevoir.get_one(id_etudiant, num_evaluation).get_note_finale()
+    obtenir_total = ObtenirTotal.get_one(id_etudiant, num_evaluation)
     note_auto_evaluation=ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_auto_eval()
     evaluation=Evaluation.get_one(num_evaluation)
     moyenne_evaluation=evaluation.moyenne_evaluation()

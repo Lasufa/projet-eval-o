@@ -229,6 +229,10 @@ def inserer_sae(promo_cible, key_evaluation):
     if cached_evaluation.get_num_evaluation() in num_evaluations:
         try:
 
+            from sqlalchemy import delete
+
+            print("bonjour")
+
             existing_eval = session.query(Evaluation).filter_by(
                 num_evaluation=cached_evaluation.get_num_evaluation()
             ).first()
@@ -241,11 +245,38 @@ def inserer_sae(promo_cible, key_evaluation):
             existing_eval.set_id_ressource(cached_evaluation.get_id_ressource())
             existing_eval.set_git_demande(cached_evaluation.get_git_demande())
 
-            for critere_to_delete in existing_eval.get_relation_critere():
+            set_critere_old = set(existing_eval.get_relation_critere())
+            set_critere_new = set(cached_evaluation.get_relation_critere())
+
+            print(set_critere_old - set_critere_new)
+
+
+            for critere_to_delete in set_critere_old - set_critere_new:
+
+                print(critere_to_delete.get_relation_obtenir_critere_etudiant())
+
+                # Supression moderne avec SQLAlchemy 2.0
+                # par se que ça marche pour je ne sait quelle raison avec celui là
+                db.session.execute(
+                    delete(ObtenirCritere).where(
+                        ObtenirCritere.id_critere == critere_to_delete.id_critere
+                    )
+                )
+
+                db.session.execute(
+                    delete(ObtenirCritereGroupe).where(
+                        ObtenirCritereGroupe.id_critere == critere_to_delete.id_critere
+                    )
+                )
+
+                db.session.commit()
+
+                print(critere_to_delete.get_relation_obtenir_critere_etudiant())
+
                 db.session.delete(critere_to_delete)
                 db.session.flush()
 
-            for critere in cached_evaluation.get_relation_critere():
+            for critere in set_critere_new - set_critere_old:
                 critere.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_critere = Critere(
                     id_critere=critere.get_id_critere(),
@@ -258,11 +289,28 @@ def inserer_sae(promo_cible, key_evaluation):
                 db.session.add(new_critere)
                 db.session.flush()
 
-            for livrable_to_delete in existing_eval.get_relation_livrables():
+            set_livrable_old = set(existing_eval.get_relation_livrables())
+            set_livrable_new = set(cached_evaluation.get_relation_livrables())
+
+            for livrable_to_delete in set_livrable_old - set_livrable_new:
+                db.session.execute(
+                    delete(ObtenirLivrable).where(
+                        ObtenirLivrable.id_livrable == livrable_to_delete.id_livrable
+                    )
+                )
+
+                db.session.execute(
+                    delete(ObtenirLivrableGroupe).where(
+                        ObtenirLivrableGroupe.id_livrable == livrable_to_delete.id_livrable
+                    )
+                )
+
+                db.session.commit()
+
                 db.session.delete(livrable_to_delete)
                 db.session.flush()
 
-            for livrable in cached_evaluation.get_relation_livrables():
+            for livrable in set_livrable_new - set_livrable_old:
                 livrable.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_livrable = Livrable(
                     id_livrable=livrable.get_id_livrable(),
@@ -274,11 +322,28 @@ def inserer_sae(promo_cible, key_evaluation):
                 db.session.add(new_livrable)
                 db.session.flush()
 
-            for bonus_to_delete in existing_eval.get_relation_bonus():
+            set_bonus_old = set(existing_eval.get_relation_bonus())
+            set_bonus_new = set(cached_evaluation.get_relation_bonus())
+
+            for bonus_to_delete in set_bonus_old - set_bonus_new:
+
+                db.session.execute(
+                    delete(ObtenirBonus).where(
+                        ObtenirBonus.id_bonus == bonus_to_delete.id_bonus
+                    )
+                )
+
+                db.session.execute(
+                    delete(ObtenirBonusGroupe).where(
+                        ObtenirBonusGroupe.id_bonus == bonus_to_delete.id_bonus
+                    )
+                )
+
+                db.session.commit()
                 db.session.delete(bonus_to_delete)
                 db.session.flush()
 
-            for bonus in cached_evaluation.get_relation_bonus():
+            for bonus in set_bonus_new - set_bonus_old:
                 bonus.set_num_evaluation(existing_eval.get_num_evaluation())
                 new_bonus = Bonus(
                     id_bonus=bonus.get_id_bonus(),

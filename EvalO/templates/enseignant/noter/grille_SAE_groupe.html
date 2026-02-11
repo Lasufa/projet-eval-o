@@ -174,12 +174,15 @@
                     <td colspan="2">total github</td>
                     <td> entre 5 et -5 points</td>
                     <td class="text-center">
-                        <input class="git" data-id-etu="0" type="number" min="-5" max="5" step="0.05">
+                        <input class="git" data-id-etu="0" type="number" min="-5" max="5" step="0.05"
+                        value="{% if groupe and groupe.get_note_git_groupe() is not none %}{{ groupe.get_note_git_groupe() }}{% else %}0{% endif %}">
                     </td>
 
                     {% for membre in membres_groupe %}
                     <td class="text-center">
-                        <input class="git" data-id-etu="{{membre.get_id_etudiant()}}" type="number" min="-5" max="5" step="0.05">
+                        {% set obtenir_total = ObtenirTotal.get_one(membre.get_id_etudiant(), evaluation.get_num_evaluation()) %}
+                        <input class="git" data-id-etu="{{membre.get_id_etudiant()}}" type="number" min="-5" max="5" step="0.05"
+                        value="{% if obtenir_total and obtenir_total.get_note_git_etudiant() is not none %}{{ obtenir_total.get_note_git_etudiant() }}{% else %}0{% endif %}">
                     </td>
                     {% endfor %}
                 </tr>
@@ -207,7 +210,7 @@
 
 
                     <td data-id-etu="0" class="text-center final-grade">
-                        {% if groupe.get_note_groupe() is not none %} {{ ((groupe.get_note_groupe() / form.total_groupe) * 20) | round(2)}} {% else %} ~ {% endif %} / 20
+                        {% if groupe.get_note_groupe() is not none and form.total_groupe != 0 %} {{ ((groupe.get_note_groupe() / form.total_groupe) * 20) | round(2)}} {% else %} ~ {% endif %} / 20
                     </td>
 
                     {% for membre in membres_groupe %}

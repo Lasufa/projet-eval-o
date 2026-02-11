@@ -42,6 +42,12 @@ class Critere(db.Model):
     def get_relation_obtenir_critere_groupe(self):
         return self.relation_obtenir_critere_groupe
     
+    def clear_relation_obtenir_critere_etudiant(self):
+        self.relation_obtenir_critere = []
+
+    def clear_relation_obtenir_critere_groupe(self):
+        self.relation_obtenir_critere_groupe = []
+    
     def get_apprentissage_associe(self):
         return Apprentissage.get_one(self.num_apprentissage)
 
@@ -103,3 +109,10 @@ class Critere(db.Model):
             else:
                 break
         return min_id_disponible
+
+    def __eq__(self, value):
+        super().__eq__(value)
+        return isinstance(value, Critere) and self.id_critere == value.id_critere and self.num_evaluation == value.num_evaluation
+
+    def __hash__(self):
+        return hash((self.id_critere, self.num_evaluation))

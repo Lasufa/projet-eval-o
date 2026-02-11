@@ -83,3 +83,10 @@ class Livrable(db.Model):
             else:
                 break
         return min_id_disponible
+    
+    def __eq__(self, value):
+        super().__eq__(value)
+        return isinstance(value, Livrable) and self.id_livrable == value.id_livrable and self.num_evaluation == value.num_evaluation
+
+    def __hash__(self):
+        return hash((self.id_livrable, self.num_evaluation))

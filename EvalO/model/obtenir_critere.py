@@ -8,7 +8,7 @@ class ObtenirCritere(db.Model):
 
     id_etudiant = db.Column(db.Integer, ForeignKey("ETUDIANT.id_etudiant"), primary_key=True)
     num_evaluation = db.Column(db.Integer, ForeignKey("CRITERE.num_evaluation"), primary_key=True)
-    id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere"), primary_key=True)
+    id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere", ondelete="CASCADE") , primary_key=True)
     note_critere_etudiant = db.Column(db.Float)
     feedback_critere = db.Column(db.String(500))
 
@@ -39,6 +39,9 @@ class ObtenirCritere(db.Model):
 
     def get_id_critere(self):
         return self.id_critere
+    
+    def get_num_evaluation(self):
+        return self.num_evaluation
 
     @classmethod
     def get_one(cls, id_etudiant, num_evaluation, id_critere):

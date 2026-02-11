@@ -121,7 +121,9 @@
                     <td colspan="2">total github</td>
                     <td> entre 5 et -5 points</td>
                     <td class="text-center">
-                        <input class="git" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="-5" max="5" step="0.05">
+                        {% set obtenir_total = ObtenirTotal.get_one(etudiant.get_id_etudiant(), evaluation.get_num_evaluation()) %}
+                        <input class="git" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="-5" max="5" step="0.05"
+                        value="{% if obtenir_total and obtenir_total.get_note_git_etudiant() is not none %}{{ obtenir_total.get_note_git_etudiant() }}{% else %}0{% endif %}">
                     </td>
                 </tr>
                 {% endif %}
@@ -153,14 +155,8 @@
         <input type="submit" value="Sauvgarder les modifications", class="btn btn-primary">
     </form>
 
-    <!-- <p><strong>Mode de notation :</strong>
-        {{ "Note de groupe" if form.choix_note_groupe() else "Note individuelle" }}
-    </p> -->
-
     <a href="{{url_for('donner_note_final_individuel' ,num_evaluation=evaluation.get_num_evaluation(),
     id_etudiant=etudiant.get_id_etudiant())}}" class="btn btn-success"> confirmer</a>
-
-    <a href="" class="btn btn-blanc">Appliquer la formule equitable</a>
 
     <a href="{{url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=evaluation.get_num_evaluation())}}" class="btn btn-primary">Retour</a>
 

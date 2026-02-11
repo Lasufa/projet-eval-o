@@ -46,7 +46,7 @@ create or replace table ENSEIGNANT(
 
 create or replace table GROUPE(
     id_groupe int primary key auto_increment,
-    nom_groupe varchar(20),
+    nom_groupe varchar(100),
     note_git decimal(4, 2) default null check (note_git >= 0 and note_git <= 20),
     note_groupe decimal(4, 2) default 0 check (note_groupe >= 0 and note_groupe <= 20),
     nb_etu_max_groupe int default 2 check (nb_etu_max_groupe>=2),

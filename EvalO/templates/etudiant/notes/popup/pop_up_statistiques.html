@@ -6,25 +6,31 @@
 <div class="popup">
     <h1>Statistiques {{ evaluation.get_nom_evaluation() }}</h1>
 
-    <p>note élève : {{ note_eleve }} / 20</p>
-    <p>auto évaluation : {{ auto_evaluation }} / 20</p>
-    <p>note moyenne : {{ note_moyenne }} / 20</p>
-    <p>note maximum : {{ note_maximum }} / 20</p>
-    <p>note minimum : {{ note_minimum }} / 20</p>
+    <p>Note élève : {{ note_eleve }} / 20</p>
+    <p>Auto évaluation :
+        {% if auto_evaluation is not none %}
+            {{ auto_evaluation }} / 20
+        {% else %}
+            ~
+        {% endif %}
+    </p>
+    <p>Note moyenne : {{ note_moyenne }} / 20</p>
+    <p>Note maximum : {{ note_maximum }} / 20</p>
+    <p>Note minimum : {{ note_minimum }} / 20</p>
 
     <table>
         <thead>
-        <th>Compétence</th>
-        <th>Evolution</th>
+            <th>Compétence</th>
+            <th>Evolution</th>
         </thead>
         <tbody>
-        {% for competence, evolution in evolutions_competences.items() %}
-        <tr>
-            <td>{{ competence.get_nom_competence() }}</td>
-            <td>{{ evolution }}</td>
-            <td><a href="{{ next_url }}" class="btn btn-violet">Retour</a></td>
-        </tr>
-        {% endfor %}
+            {% for competence, evolution in evolutions_competences.items() %}
+            <tr>
+                <td>{{ competence.get_nom_competence() }}</td>
+                <td>{{ evolution }}</td>
+                <td><a href="{{ next_url }}" class="btn btn-violet">Retour</a></td>
+            </tr>
+            {% endfor %}
         </tbody>
     </table>
 </div>
