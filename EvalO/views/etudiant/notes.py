@@ -118,7 +118,7 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
 
     note_eleve=Recevoir.get_one(id_etudiant, num_evaluation).get_note_finale()
     obtenir_total = ObtenirTotal.get_one(id_etudiant, num_evaluation)
-    note_auto_evaluation=ObtenirTotal.get_one(id_etudiant, num_evaluation).get_note_auto_eval()
+    note_auto_evaluation=obtenir_total.get_note_auto_eval() if obtenir_total else None
     evaluation=Evaluation.get_one(num_evaluation)
     moyenne_evaluation=evaluation.moyenne_evaluation()
     note_min=evaluation.min_promo()
