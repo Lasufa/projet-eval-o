@@ -18,11 +18,11 @@
         {% for evaluation in ressource.get_relation_evaluation() %}
         <tr>
             {% set namespace_evaluation = namespace(found=False, note=None, moyenne=None) %}
-            {% for relation in evaluation.get_relation_recevoir() %}
-            {% if relation.get_id_etudiant() == id_etudiant %}
+            {% for relation_recevoir in evaluation.get_relation_recevoir() %}
+            {% if relation_recevoir.get_id_etudiant() == id_etudiant %}
             {% set namespace_evaluation.found = True %}
-            {% set namespace_evaluation.note = relation.get_note_finale() %}
-            {% set namespace_evaluation.moyenne = relation.get_relation_evaluation().moyenne_evaluation() %}
+            {% set namespace_evaluation.note = relation_recevoir.get_note_finale() %}
+            {% set namespace_evaluation.moyenne = relation_recevoir.get_relation_evaluation().moyenne_evaluation() %}
             {% endif %}
             {% endfor %}
             <td>{{evaluation.get_nom_evaluation()}}</td>

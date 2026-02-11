@@ -6,7 +6,6 @@ from EvalO.model.note_critere import NoteCritere
 from EvalO.model.critere import Critere
 from EvalO.model.obtenir_critere import ObtenirCritere
 
-from EvalO.model.etudiant import Etudiant
 from EvalO.model.evaluation import Evaluation
 
 class GrilleNote(Grille):

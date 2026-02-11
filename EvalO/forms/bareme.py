@@ -35,16 +35,16 @@ class BaremeForm(FlaskForm):
             if not competence:
                 continue
 
-            nom_comp = competence.get_nom_competence()
+            nom_competence = competence.get_nom_competence()
             num_acs = acs.get_num_apprentissage()
 
-            organisation.setdefault(nom_comp, {})
-            organisation[nom_comp].setdefault(num_acs, {
+            organisation.setdefault(nom_competence, {})
+            organisation[nom_competence].setdefault(num_acs, {
                 "description": acs.get_description_apprentissage(),
                 "criteres": []
             })
 
-            organisation[nom_comp][num_acs]["criteres"].append(critere)
+            organisation[nom_competence][num_acs]["criteres"].append(critere)
 
         return organisation
 
@@ -71,37 +71,37 @@ class BaremeForm(FlaskForm):
         return [livrable for livrable in self.livrables if livrable.get_mode_evaluation() == 'individuel']
 
     def bonus_mixte(self):
-        return [bonus for bonus in self.bonus if bonus.get_mode_evaluation() == 'mixte']
+        return [bonus_evaluation for bonus_evaluation in self.bonus if bonus_evaluation.get_mode_evaluation() == 'mixte']
 
     def bonus_groupes(self):
-        return [bonus for bonus in self.bonus if bonus.get_mode_evaluation() == 'groupe']
+        return [bonus_evaluation for bonus_evaluation in self.bonus if bonus_evaluation.get_mode_evaluation() == 'groupe']
 
     def bonus_individuels(self):
-        return [bonus for bonus in self.bonus if bonus.get_mode_evaluation() == 'individuel']
+        return [bonus_evaluation for bonus_evaluation in self.bonus if bonus_evaluation.get_mode_evaluation() == 'individuel']
 
     def note_finale_etudiant(self, id_etudiant):
         recevoir = Recevoir.get_one(id_etudiant, self.evaluation.get_num_evaluation())
         return recevoir.get_note_finale() if recevoir else None
 
     def note_auto_eval(self, id_etudiant):
-        obt = ObtenirTotal.get_one(id_etudiant, self.evaluation.get_num_evaluation())
-        return obt.get_note_auto_eval() if obt else None
+        obtenir_total = ObtenirTotal.get_one(id_etudiant, self.evaluation.get_num_evaluation())
+        return obtenir_total.get_note_auto_eval() if obtenir_total else None
 
     @classmethod
     def note_groupe(cls, groupe):
         return groupe.get_note_groupe() if groupe else None
 
     def get_nom_ressource(self):
-        ressource = self.evaluation.get_ressource()
-        return ressource.get_nom_ressource() if ressource else "N/A"
+        ressource_evaluation = self.evaluation.get_ressource()
+        return ressource_evaluation.get_nom_ressource() if ressource_evaluation else "N/A"
 
     def get_enseignant(self):
-        ressource = self.evaluation.get_ressource()
-        return ressource.get_relation_enseignant() if ressource else None
+        ressource_evaluation = self.evaluation.get_ressource()
+        return ressource_evaluation.get_relation_enseignant() if ressource_evaluation else None
 
     def choix_note_groupe(self):
-        ressource = self.evaluation.get_ressource()
-        return ressource.ressource_est_en_groupe() if ressource else False
+        ressource_evaluation = self.evaluation.get_ressource()
+        return ressource_evaluation.ressource_est_en_groupe() if ressource_evaluation else False
 
     def consigne_evaluation(self):
         return self.evaluation.get_description()

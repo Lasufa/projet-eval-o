@@ -1,10 +1,5 @@
 from ..app import db
 from sqlalchemy.orm import relationship
-from EvalO.model.evaluation import Evaluation
-from EvalO.model.etudiant import Etudiant
-from EvalO.model.groupe import Groupe
-from EvalO.model.grille_info import GrilleInfo
-from EvalO.model.grille_note import GrilleNote
 from hashlib import sha256
 from flask_login import UserMixin
 
@@ -60,3 +55,9 @@ class Enseignant(db.Model, UserMixin):
     
     def get_id_enseignant(self):
         return self.id_enseignant
+
+    def get_prenom_enseignant(self):
+        return self.prenom_enseignant
+
+    def get_nom_enseignant(self):
+        return self.nom_enseignant

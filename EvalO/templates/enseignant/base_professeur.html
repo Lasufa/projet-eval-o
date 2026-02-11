@@ -18,8 +18,7 @@
                     <h2 class="m-0 position-absolute start-50 translate-middle-x"> {{ title }} </h2>
                     <div class="user-profile">
                         {% if current_user.is_authenticated  and est_enseignant %} 
-                            <span>👤 Vous êtes connecté <strong>{{ current_user.nom_enseignant }}</strong></span>
-                            <a href="{{ url_for('logout') }}">Déconnexion</a>
+                            <span>👤 Vous êtes connecté <strong>{{ current_user.get_prenom_enseignant() }}  {{ current_user.get_nom_enseignant() }}</strong></span>
                         {% endif %}
                     </div>
                 </div>
@@ -34,6 +33,7 @@
             <ul class="list-unstyled">
                 <li><a href="{{ url_for('main_professeur') }}"class="btn btn-primary">Gérer les évaluations</a></li>
                 <li><a href="{{ url_for('noter_evaluation_menu', promo_cible=1) }}"class="btn btn-primary">Noter les étudiants</a></li>
+                <li><a href="{{ url_for('logout') }}"class="btn btn-primary">Déconnexion</a></li>
             </ul>
         </aside>
         {% endif %}
