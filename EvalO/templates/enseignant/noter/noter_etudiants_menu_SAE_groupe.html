@@ -44,7 +44,13 @@
                 <tr>
                     <td>{{groupe.get_nom_groupe()}}</td>
                     <td>
-                        <strong> {{((groupe.get_note_groupe() / bareme_form.total_groupe) * 20) | round(2)}}</strong>
+                        <strong> {% if groupe and bareme_form.total_groupe != 0 %}
+                            {{((groupe.get_note_groupe() / bareme_form.total_groupe) * 20) | round(2)}}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </strong>
+
                     </td>
                     <td>
                         <a href="{{url_for('noter_grille_SAE_groupe', num_evaluation=evaluation.get_num_evaluation(), id_groupe=groupe.get_id_groupe())}}" class="btn btn-primary">modifier</a>
