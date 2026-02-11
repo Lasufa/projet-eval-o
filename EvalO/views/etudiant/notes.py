@@ -176,10 +176,11 @@ def consulter_feedback(id_etudiant, num_evaluation):
     etudiant=Etudiant.get_one(id_etudiant)
     evaluation=Evaluation.get_one(num_evaluation)
     recevoir=Recevoir.get_one(id_etudiant, num_evaluation)
+    retour_url = request.args.get("next") or url_for("notes_par_sae", id_etudiant=id_etudiant)
     if recevoir is not None:
         feedback=recevoir.get_feedback()
-        return render_template("etudiant/evaluations/consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="")
-    return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
+        return render_template("etudiant/evaluations/consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="", retour_url=retour_url)
+    return redirect(retour_url)
 
 @app.route("/auto-eval/<int:id_etudiant>/<string:vue_associee>/<int:num_evaluation>", methods=["GET"])
 @etudiant_required()

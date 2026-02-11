@@ -32,6 +32,7 @@
                 {% if namespace_evaluation.found %}
                 <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path) }}"
                     class="btn btn-violet">Statistiques</a>
+                <a href="{{ url_for('consulter_feedback', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path)}}"class="btn btn-violet">Feedback</a>
                 {% endif %}
             </td>
         </tr>

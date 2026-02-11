@@ -41,6 +41,8 @@
                 {% if namespace_evaluation.found %}
                 <a href="{{ url_for('bareme_evaluation', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), vue_associee='notes_par_ressource') }}"
                     class="btn-blanc">Afficher le bareme</a>
+                
+                <a href="{{ url_for('consulter_feedback', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path)}}"class="btn btn-violet">Feedback</a>
                 {% endif %}
             </td>
         </tr>
