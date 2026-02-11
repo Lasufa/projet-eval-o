@@ -28,23 +28,6 @@ def rejoindre_groupe(id_etudiant, num_evaluation):
             .first()
         )
 
-        if ancien_lien:
-            ancien_groupe = ancien_lien.get_relation_groupe()
-            ancien_lien.delete()
-            db.session.flush()
-            if ancien_groupe:
-                nb_membres = db.session.query(Appartenir).filter_by(id_groupe=ancien_groupe.id_groupe).count()
-                if nb_membres == 0:
-                    ancien_groupe.delete()
-                else:
-                    prenom_etudiant = (etudiant.get_prenom_etudiant() or "").strip()
-                    if prenom_etudiant:
-                        morceaux = [m.strip() for m in (ancien_groupe.get_nom_groupe() or "").split(",") if m.strip()]
-                        morceaux = [m for m in morceaux if m.lower() != prenom_etudiant.lower()]
-                        ancien_groupe.nom_groupe = ", ".join(morceaux)[:30]
-            db.session.commit()
-            flash("Vous avez quitté votre ancien groupe pour cette évaluation.", "info")
-
         deja_membre = db.session.query(Appartenir).filter_by(
         id_etudiant=id_etudiant,
         id_groupe=groupe.get_id_groupe()
@@ -121,6 +104,7 @@ def eraser_groupe(id_etudiant, num_evaluation):
         return redirect(url_for("rejoindre_groupe", id_etudiant=id_etudiant, num_evaluation=num_evaluation))
 
     groupe = lien.get_relation_groupe()
+    flash(f"Vous avez quitté votre groupe : {groupe.get_nom_groupe()}", "success")
     lien.delete()
     db.session.flush()
     nb_membres = db.session.query(Appartenir).filter_by(id_groupe=groupe.id_groupe).count()
