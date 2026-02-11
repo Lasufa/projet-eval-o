@@ -120,3 +120,21 @@ class BaremeForm(FlaskForm):
         for livrable in self.livrables:
             total += livrable.get_bareme_livrable()
         return total
+    
+    def get_total_groupe(self):
+        return self.total_groupe
+
+    def get_total_individuel(self):
+        return self.total_individuel
+
+    def get_criteres_par_competence(self):
+        return self.criteres_par_competence
+
+    def get_livrables(self):
+        return self.livrables
+
+    def get_bonus(self):
+        return self.bonus
+
+    def get_github(self):
+        return self.github
