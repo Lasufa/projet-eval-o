@@ -72,10 +72,11 @@ def update_grille():
                 print(critere)
                 id_etu = critere['id_etu']
                 obtenir_critere = ObtenirCritere.get_one(id_etu, num_evaluation, id_critere)
-                print(obtenir_critere)
+                print(obtenir_critere.get_note_critere_etudiant())
                 if obtenir_critere:
                     obtenir_critere.set_note_critere(note)
                     db.session.commit()
+                    print("obtenir_critere mise a jour")
                 else:
                     new_obtenir_critere = ObtenirCritere(id_etudiant=id_etu,
                                                     id_critere=id_critere,
@@ -333,6 +334,7 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
                                etudiant=etudiant,
                                id_etudiant=etudiant.get_id_etudiant(),
                                note_critere=note_critere,
+                               ObtenirCritere=ObtenirCritere,
                                ObtenirLivrable=ObtenirLivrable,
                                ObtenirBonus=ObtenirBonus,
                                ObtenirTotal=ObtenirTotal,
@@ -359,6 +361,7 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
                                    etudiant=etudiant,
                                    id_etudiant=etudiant.get_id_etudiant(),
                                    note_critere=note_critere,
+                                   ObtenirCritere=ObtenirCritere,
                                    ObtenirLivrable=ObtenirLivrable,
                                    ObtenirBonus=ObtenirBonus,
                                    ObtenirTotal=ObtenirTotal,
@@ -415,6 +418,7 @@ def noter_grille_SAE_groupe(num_evaluation, id_groupe):
                                ObtenirCritereGroupe=ObtenirCritereGroupe,
                                ObtenirBonusGroupe=ObtenirBonusGroupe,
                                Recevoir=Recevoir,Remplir=Remplir)
+
     return redirect(url_for('noter_etudiants_menu_SAE_groupe', num_evaluation=num_evaluation))
 
 

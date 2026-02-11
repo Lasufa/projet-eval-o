@@ -230,3 +230,5 @@ class Etudiant(db.Model, UserMixin):
             total_etudiant += obtenir_total.get_note_git_etudiant()
 
         return total_etudiant, total
+    
+    

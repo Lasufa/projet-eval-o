@@ -23,7 +23,7 @@ class ObtenirCritere(db.Model):
         self.feedback_critere = feedback_critere
 
     def __repr__(self) -> str:
-        return "<Note Etudiant %d>" % self.id_etudiant
+        return "<Note Etudiant %d>" % self.id_etudiant + str(self.note_critere_etudiant) 
 
     def set_feedback_critere(self, feedback_critere):
         self.feedback_critere = feedback_critere
