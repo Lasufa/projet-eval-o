@@ -226,7 +226,7 @@ class Evaluation(db.Model):
         for groupe in all_groupe:
             total_groupe , total = groupe.get_pts_groupe(self)
             note_finale_groupe = round(total_groupe / total * 20) if total > 0 else 0.0
-            groupe.set_note_groupe(note_finale_groupe)
+            groupe.set_note_groupe(total_groupe)
             db.session.commit()
             for etudiant in groupe.membres_du_groupe():
                 total_etudiant,total = etudiant.get_pts_individuel(self)

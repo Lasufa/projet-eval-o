@@ -434,7 +434,7 @@ def noter_etudiant_menu_SAE_individuel(num_evaluation):
                            form=form_noter_etudiant,
                            evaluation=evaluation,
                            etudiants_note=all_recevoir,
-                           Recevoir=Recevoir)
+                           Recevoir=Recevoir,)
 
 @app.route("/professeur/noter-groupe-SAE/menu/<int:num_evaluation>/")
 @enseignant_required()
@@ -444,13 +444,15 @@ def noter_etudiants_menu_SAE_groupe(num_evaluation):
     groupe_a_retier =  {groupe.get_id_groupe() for groupe in all_groupe if groupe.get_note_groupe() is not None}
     groupe_note = [groupe for groupe in all_groupe if groupe.get_note_groupe() is not None]
     form_noter_groupe = NoterGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
+    bareme_form = BaremeForm(evaluation=evaluation)
     return render_template("enseignant/noter/noter_etudiants_menu_SAE_groupe.html",
                            form=form_noter_groupe,
                            groupe_note=groupe_note,
                            evaluation=evaluation,
                            est_enseignant=isinstance(current_user, Enseignant),
                            title="Noter les groupes",
-                           subtitle="")
+                           subtitle="",
+                           bareme_form=bareme_form)
 
 
 
