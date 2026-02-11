@@ -51,37 +51,37 @@ class BaremeForm(FlaskForm):
     def _total(self, individuel: tuple):
         total = 0
 
-        for c in self.criteres:
-            if c.get_mode_evaluation() == individuel[0] or c.get_mode_evaluation() == individuel[1]:
-                total += c.get_bareme_critere()
+        for critere in self.criteres:
+            if critere.get_mode_evaluation() == individuel[0] or critere.get_mode_evaluation() == individuel[1]:
+                total += critere.get_bareme_critere()
 
-        for l in self.livrables:
-            if l.get_mode_evaluation() == individuel[0] or l.get_mode_evaluation() == individuel[1]:
-                total += l.get_bareme_livrable()
+        for livrable in self.livrables:
+            if livrable.get_mode_evaluation() == individuel[0] or livrable.get_mode_evaluation() == individuel[1]:
+                total += livrable.get_bareme_livrable()
 
         return total
 
     def livrables_groupes(self):
-        return [l for l in self.livrables if l.get_mode_evaluation() == 'groupe']
+        return [livrable for livrable in self.livrables if livrable.get_mode_evaluation() == 'groupe']
 
     def livrables_mixte(self):
-        return [l for l in self.livrables if l.get_mode_evaluation() == 'mixte']
+        return [livrable for livrable in self.livrables if livrable.get_mode_evaluation() == 'mixte']
 
     def livrables_individuels(self):
-        return [l for l in self.livrables if l.get_mode_evaluation() == 'individuel']
+        return [livrable for livrable in self.livrables if livrable.get_mode_evaluation() == 'individuel']
 
     def bonus_mixte(self):
-        return [b for b in self.bonus if b.get_mode_evaluation() == 'mixte']
+        return [bonus for bonus in self.bonus if bonus.get_mode_evaluation() == 'mixte']
 
     def bonus_groupes(self):
-        return [b for b in self.bonus if b.get_mode_evaluation() == 'groupe']
+        return [bonus for bonus in self.bonus if bonus.get_mode_evaluation() == 'groupe']
 
     def bonus_individuels(self):
-        return [b for b in self.bonus if b.get_mode_evaluation() == 'individuel']
+        return [bonus for bonus in self.bonus if bonus.get_mode_evaluation() == 'individuel']
 
     def note_finale_etudiant(self, id_etudiant):
-        rec = Recevoir.get_one(id_etudiant, self.evaluation.get_num_evaluation())
-        return rec.get_note_finale() if rec else None
+        recevoir = Recevoir.get_one(id_etudiant, self.evaluation.get_num_evaluation())
+        return recevoir.get_note_finale() if recevoir else None
 
     def note_auto_eval(self, id_etudiant):
         obt = ObtenirTotal.get_one(id_etudiant, self.evaluation.get_num_evaluation())
@@ -92,19 +92,31 @@ class BaremeForm(FlaskForm):
         return groupe.get_note_groupe() if groupe else None
 
     def get_nom_ressource(self):
-        res = self.evaluation.get_ressource()
-        return res.get_nom_ressource() if res else "N/A"
+        ressource = self.evaluation.get_ressource()
+        return ressource.get_nom_ressource() if ressource else "N/A"
 
     def get_enseignant(self):
-        res = self.evaluation.get_ressource()
-        return res.get_relation_enseignant() if res else None
+        ressource = self.evaluation.get_ressource()
+        return ressource.get_relation_enseignant() if ressource else None
 
     def choix_note_groupe(self):
-        res = self.evaluation.get_ressource()
-        return res.ressource_est_en_groupe() if res else False
+        ressource = self.evaluation.get_ressource()
+        return ressource.ressource_est_en_groupe() if ressource else False
 
     def consigne_evaluation(self):
         return self.evaluation.get_description()
 
     def git_est_demande(self):
         return self.evaluation.get_git_demande()
+    
+    def get_total_absolu(self):
+        """
+        Calcule la somme brute de tous les critères et livrables.
+        C'est le dénominateur (ex: note sur 60).
+        """
+        total = 0
+        for critere in self.criteres:
+            total += critere.get_bareme_critere()
+        for livrable in self.livrables:
+            total += livrable.get_bareme_livrable()
+        return total
