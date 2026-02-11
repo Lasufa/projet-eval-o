@@ -15,36 +15,41 @@ from EvalO.model.authentification import enseignant_required
 def creer_sae_menu(promo_cible, key_evaluation):
     if key_evaluation is None:
         evaluation = Evaluation(nom_evaluation="", description_evaluation="",
-                                date_creation=datetime.now().date(),
-                                coef_evaluation=1, git_demande=False, id_ressource=0)
+                              date_creation=datetime.now().date(),
+                              coef_evaluation=1, git_demande=False, id_ressource=0)
         key_evaluation = 'new_sae'
         cache.set(key_evaluation, evaluation, timeout=3000)
+        return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
     else:
         evaluation = cache.get(key_evaluation)
+    if not evaluation:
+        flash("Erreur: évaluation non trouvée dans le cache.", "danger")
+        return redirect(url_for('creer_sae_menu', promo_cible=promo_cible))
     sae_is_new = Evaluation.sae_is_new()
     checkbox_git_demande = 'O' if evaluation.get_git_demande() else 'N'
     form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
-                                  coef_sae=evaluation.get_coef(),
-                                  combo_box_ressource=evaluation.get_ressource(),
-                                  description=evaluation.get_description()
-                                  , checkbox_demander_git=checkbox_git_demande)
+                                 coef_sae=evaluation.get_coef(),
+                                 combo_box_ressource=evaluation.get_ressource(),
+                                 description=evaluation.get_description(),
+                                 checkbox_demander_git=checkbox_git_demande)
     en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=en_groupe)
     form_ajouter_livrable = AjouterLivrableForm(engroupe=en_groupe)
     form_ajouter_bonus = AjouterBonusForm(engroupe=en_groupe)
+    tous_les_acs = Apprentissage.liste_acs_avec_competence()
     return render_template("enseignant/evaluations/creer_sae.html",
-                           title="Gérer les évaluations",
-                           subtitle="Créer une SAE",
-                           form_creer_sae=form_creer_sae,
-                           form_ajouter_critere=form_ajouter_critere,
-                           form_ajouter_livrable=form_ajouter_livrable,
-                           form_ajouter_bonus=form_ajouter_bonus,
-                           promo_cible=promo_cible,
-                           key_evaluation=key_evaluation,
-                           evaluation=evaluation,
-                           sae_is_new=sae_is_new,
-                           est_enseignant=isinstance(current_user, Enseignant))
-
+                         title="Gérer les évaluations",
+                         subtitle="Créer une SAE",
+                         form_creer_sae=form_creer_sae,
+                         form_ajouter_critere=form_ajouter_critere,
+                         form_ajouter_livrable=form_ajouter_livrable,
+                         form_ajouter_bonus=form_ajouter_bonus,
+                         promo_cible=promo_cible,
+                         key_evaluation=key_evaluation,
+                         evaluation=evaluation,
+                         sae_is_new=sae_is_new,
+                         tous_les_acs=tous_les_acs,
+                         est_enseignant=isinstance(current_user, Enseignant))
 
 @app.route("/professeur/creer-sae/redirect/retour/<int:promo_cible>")
 @enseignant_required()
@@ -97,26 +102,31 @@ def modif_info_sae(promo_cible, key_evaluation):
 @enseignant_required()
 def ajouter_critere_sae(promo_cible, key_evaluation):
     evaluation = cache.get(key_evaluation)
+    if not evaluation:
+        flash("Erreur: évaluation non trouvée dans le cache.", "danger")
+        return redirect(url_for('creer_sae_menu', promo_cible=promo_cible)) 
     en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=en_groupe)
     if form_ajouter_critere.validate_on_submit():
-
-        en_groupe = form_ajouter_critere.mode_eval.data
-
         if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
-            flash("Le barème du critere doit être supérieur à 0 et inferieur à 1000.", "danger")
+            flash("Le barème du critère doit être supérieur à 0 et inférieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-
-        critere = Critere(id_critere=Critere.get_available_id(), num_evaluation=evaluation.get_num_evaluation(),
-                          nom_critere=form_ajouter_critere.nom_critere.data,
-                          bareme_critere=form_ajouter_critere.nbr_points_critere.data,
-                          mode_evaluation=en_groupe,
-                          num_apprentissage=form_ajouter_critere.acs_associe.data)
-
+        num_eval = evaluation.get_num_evaluation() if evaluation.get_num_evaluation() else 0
+        critere = Critere(
+            id_critere=Critere.get_available_id(), 
+            num_evaluation=num_eval,
+            nom_critere=form_ajouter_critere.nom_critere.data,
+            bareme_critere=form_ajouter_critere.nbr_points_critere.data,
+            mode_evaluation=form_ajouter_critere.mode_eval.data,
+            num_apprentissage=form_ajouter_critere.acs_associe.data
+        )
         evaluation.get_relation_critere().append(critere)
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash(f"Critère {critere.get_nom_critere()} ajouté avec succès.", "success")
-
+    else:
+        for field, errors in form_ajouter_critere.errors.items():
+            for error in errors:
+                flash(f"Erreur dans le champ {field}: {error}", "danger")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
 
 

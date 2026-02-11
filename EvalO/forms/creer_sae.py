@@ -29,19 +29,19 @@ class CreerACSForm(FlaskForm):
     description_acs = TextAreaField('Description de l\'ACS', validators=[DataRequired()])
 
 class AjouterCritereForm(FlaskForm):
-
     def __init__(self, engroupe=False, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.acs_associe.choices = Apprentissage.liste_acs()
+        self.combo_box_competences.choices = Competence.liste_competences()
+        self.acs_associe.choices = []
         if engroupe:
             self.mode_eval.choices = [('individuel','individuel'), ('groupe','groupe'), ('mixte','mixte')]
         else:
-            self.mode_eval.choices = [('individuel')]
-
-
+            self.mode_eval.choices = [('individuel', 'individuel')]
+    
+    combo_box_competences = SelectField('Compétence associée', validators=[DataRequired()])
     nom_critere = StringField('Nom du critère', validators=[DataRequired()])
     nbr_points_critere = FloatField('Nombre de points du critère', validators=[DataRequired()])
-    acs_associe = SelectField('ACS associé' ,validators=[DataRequired()])
+    acs_associe = SelectField('ACS associé', validators=[DataRequired()], validate_choice=False)
     mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
 class AjouterLivrableForm(FlaskForm):
