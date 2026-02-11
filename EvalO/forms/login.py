@@ -5,7 +5,7 @@ from EvalO.model import Etudiant, Enseignant
 from hashlib import sha256
 
 class LoginEnseignantForm(FlaskForm):
-    nom_enseignant = StringField('Nom', validators=[DataRequired()])
+    nom_enseignant = StringField('Identifiant', validators=[DataRequired()])
     mot_de_passe = PasswordField('Mot de passe', validators=[DataRequired()])
     next = HiddenField()
 
@@ -24,7 +24,7 @@ class LoginEnseignantForm(FlaskForm):
 
 
 class LoginEtudiantForm(FlaskForm):
-    nom_etudiant = StringField('Nom', validators=[DataRequired()])
+    nom_etudiant = StringField('Identifiant', validators=[DataRequired()])
     mot_de_passe = PasswordField('Mot de passe', validators=[DataRequired()])
     next = HiddenField()
 

@@ -4,7 +4,7 @@ from EvalO.model.authentification import enseignant_required
 from EvalO.app import app
 from EvalO.forms import *
 
-from flask import render_template, request, redirect, url_for, get_flashed_messages
+from flask import render_template, request, redirect, url_for, get_flashed_messages, flash
 
 from flask_login import login_user, current_user
 from EvalO.model.authentification import etudiant_required
@@ -26,7 +26,8 @@ def login_enseignant():
             get_flashed_messages()
             redirection =url_for("main_professeur")
             return redirect(redirection)
-
+        else:
+            flash("Identifiant et/ou mot de passe incorrect", "danger")
     return render_template("enseignant/login_enseignant.html", title="Connexion enseignant", form=un_form)
 
 @app.route("/professeur")
@@ -46,7 +47,8 @@ def login_etudiant():
             get_flashed_messages()
             redirection = url_for("main_etudiant")
             return redirect(redirection)
-
+        else:
+            flash("Identifiant et/ou mot de passe incorrect", "danger")
     return render_template("etudiant/login_etudiant.html", title="Connexion étudiant", form=un_form)
 
 @app.route("/etudiant")
