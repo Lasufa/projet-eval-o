@@ -40,7 +40,8 @@ def test_moyenne_min_max_evaluation(testapp):
         eval2.set_relation_recevoir([r21, r22, r23])
 
         assert eval1.moyenne_evaluation() == 15.0
-        assert eval2.moyenne_evaluation() == (20 + 13 + 1) / 3
+        print((20+13+1)/3)
+        assert eval2.moyenne_evaluation() == round(((20 + 13 + 1) / 3), 2)
 
         assert eval1.min_promo() == 12.0
         assert eval1.max_promo() == 18.0

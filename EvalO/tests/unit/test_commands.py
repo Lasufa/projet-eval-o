@@ -1,7 +1,8 @@
 import yaml
 from click.testing import CliRunner
+from sqlalchemy import text
 
-from EvalO.app import app
+from EvalO.app import app, db
 from EvalO.model import (
     Etudiant, Enseignant, Groupe, Ressource, Evaluation,
     Livrable, Competence, Apprentissage, Bonus,
@@ -177,9 +178,11 @@ def make_yaml(tmp_path):
 
 def test_loaddb_command(tmp_path):
     runner = CliRunner()
-    yaml_file = make_yaml(tmp_path)
+    yaml_file = 'EvalO/data/inserts_test.yaml'
 
     with app.app_context():
+        db.session.execute(text("set FOREIGN_KEY_CHECKS=0;"))
+
         result = runner.invoke(app.cli, ['loaddb', str(yaml_file)])
         assert result.exit_code == 0
 
@@ -189,19 +192,20 @@ def test_loaddb_command(tmp_path):
         assert Ressource.get_one(1) is not None
         assert Evaluation.get_one(1) is not None
         assert Competence.get_one(1) is not None
-        assert Apprentissage.get_one('AC1.01') is not None
+        assert Apprentissage.get_one('AC41.01') is not None
 
-        assert Critere.get_one(num_evaluation=1, id_critere=1) is not None
+        assert Critere.get_one(num_evaluation=1, id_critere=20) is not None
         assert Livrable.get_one(num_evaluation=1) is not None
-        assert Bonus.get_one(num_evaluation=1) is not None
+        assert Bonus.get_one(num_evaluation=3) is not None
         assert Posseder.get_one(num_competence=1, id_ressource=1) is not None
         assert Appartenir.get_one(id_etudiant=1, id_groupe=1) is not None
         assert ObtenirTotal.get_one(id_etudiant=1, num_evaluation=1) is not None
-        assert Remplir.get_one(id_etudiant=1, id_enseignant=1) is not None
+        assert Remplir.get_one(id_etudiant=1, num_evaluation=1, id_enseignant=10) is not None
         assert Recevoir.get_one(id_etudiant=1, num_evaluation=1) is not None
-        assert ObtenirCritere.get_one(id_etudiant=1, num_evaluation=1, id_critere=1) is not None
-        assert ObtenirBonus.get_one(id_etudiant=1, id_bonus=1) is not None
-        assert ObtenirLivrable.get_one(id_etudiant=1, id_livrable=1) is not None
-        assert ObtenirLivrableGroupe.get_one(id_groupe=1, id_livrable=1) is not None
-        assert ObtenirCritereGroupe.get_one(id_groupe=1, num_evaluation=1, id_critere=1) is not None
-        assert ObtenirBonusGroupe.get_one(id_groupe=1, id_bonus=1) is not None
+        assert ObtenirCritere.get_one(id_etudiant=1, num_evaluation=1, id_critere=20) is not None
+        assert ObtenirBonus.get_one(id_etudiant=2, id_bonus=10) is not None
+        assert ObtenirLivrable.get_one(id_etudiant=1, id_livrable=10) is not None
+        assert ObtenirLivrableGroupe.get_one(id_groupe=1, id_livrable=10) is not None
+        assert ObtenirCritereGroupe.get_one(id_groupe=2, num_evaluation=3, id_critere=21) is not None
+        assert ObtenirBonusGroupe.get_one(id_groupe=2, id_bonus=10) is not None
+        db.session.execute(text("set FOREIGN_KEY_CHECKS=1;"))

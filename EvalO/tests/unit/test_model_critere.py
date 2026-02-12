@@ -9,10 +9,10 @@ from EvalO.model.obtenir_critere_groupe import ObtenirCritereGroupe
 
 def test_critere_init_and_repr(testapp):
     with testapp.app_context():
-        c = Critere(1, "Lisibilité", 10.0, False, "A1", 1)
+        c = Critere(1, "Lisibilité", 10.0, "groupe", "A1", 1)
         assert c.get_nom_critere() == "Lisibilité"
         assert c.get_bareme_critere() == 10.0
-        assert not c.get_mode_evaluation()
+        assert not c.get_mode_evaluation()=="mixte"
         assert c.get_num_apprentissage() == "A1"
         assert c.get_num_evaluation() == 1
         assert repr(c).startswith("<Critere (")
@@ -54,7 +54,7 @@ def test_critere_getters(testapp):
         Evaluation.add_all([evalo, evalo2])
         db.session.add(evalo)
         db.session.commit()
-        c = Critere(1, "Structure", 5.0, False, "A2", evalo2.get_num_evaluation())
+        c = Critere(1, "Structure", 5.0, "groupe", "A2", evalo2.get_num_evaluation())
         c.add()
         db.session.commit()
 
@@ -94,17 +94,18 @@ def test_critere_with_obtention_relations(testapp):
         evalo.add()
         db.session.commit()
 
-        c = Critere(1, "Fonctionnalité", 8.0, True, "A3", evalo.get_num_evaluation())
+        c = Critere(1, "Fonctionnalité", 8.0, "mixte", "A3", evalo.get_num_evaluation())
         c.add()
         db.session.commit()
 
-        etudiant=Etudiant("Kinder", "Pingui", 2, 3)
+        etudiant=Etudiant("Kinder", "Pingui", 2, "1234")
         groupe=Groupe("Groupe BG", 4, evalo.get_num_evaluation())
         etudiant.add()
         groupe.add()
         db.session.commit()
+        print(etudiant.get_id_etudiant())
         # Création d'une relation ObtenirCritere
-        obt = ObtenirCritere(3, c.get_id_critere(), 7, evalo.get_num_evaluation())
+        obt = ObtenirCritere(2, c.get_id_critere(), 7, evalo.get_num_evaluation())
         obt.add()
 
         # Création d'une relation ObtenirCritereGroupe

@@ -1,0 +1,222 @@
+COMPETENCE:
+  - nomCompetence: "Analyser"
+  - nomCompetence: "Développer"
+  - nomCompetence: "Déployer"
+  - nomCompetence: "Modéliser"
+  - nomCompetence: "Piloter"
+  - nomCompetence: "Communiquer"
+
+APPRENTISSAGE:
+  - numApprentissage: "AC41.01"
+    descriptionApprentissage: "Concevoir une application modulaire"
+    numCompetence: 1
+    creeParEnseignant: true
+  - numApprentissage: "AC41.02"
+    descriptionApprentissage: "Rédiger des spécifications techniques détaillées"
+    numCompetence: 1
+    creeParEnseignant: true
+  - numApprentissage: "AC42.01"
+    descriptionApprentissage: "Optimiser des algorithmes complexes"
+    numCompetence: 2
+    creeParEnseignant: true
+  - numApprentissage: "AC43.01"
+    descriptionApprentissage: "Mettre en place une architecture microservices"
+    numCompetence: 3
+    creeParEnseignant: true
+  - numApprentissage: "AC44.01"
+    descriptionApprentissage: "Modéliser des données NoSQL"
+    numCompetence: 4
+    creeParEnseignant: true
+  - numApprentissage: "AC45.01"
+    descriptionApprentissage: "Planifier les différentes phases d’un projet numérique"
+    numCompetence: 5
+    creeParEnseignant: true
+  - numApprentissage: "AC46.01"
+    descriptionApprentissage: "Présenter une solution technique à un public non expert"
+    numCompetence: 6
+    creeParEnseignant: true
+
+RESSOURCE:
+  - nomRessource: "R2.01 Programmation avancée"
+    promoCible: 1
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 1
+  - nomRessource: "SAE Application Desktop"
+    promoCible: 1
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 2
+  - nomRessource: "R4.02 Data Mining"
+    promoCible: 2
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 3
+  - nomRessource: "SAE API REST"
+    promoCible: 2
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 4
+  - nomRessource: "R6.02 Cybersécurité"
+    promoCible: 3
+    estSAE: false
+    estEnGroupe: false
+    semestreRessource: 5
+  - nomRessource: "SAE Intelligence Artificielle"
+    promoCible: 3
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 6
+
+EVALUATION:
+  - nomEvaluation: "Projet Desktop Java"
+    descriptionEvaluation: "Application JavaFX complète"
+    dateCreation: "2026-01-15"
+    coefEvaluation: 2.0
+    gitDemande: true
+    idRessource: 1
+  - nomEvaluation: "Audit Sécurité"
+    descriptionEvaluation: "Analyse de vulnérabilités"
+    dateCreation: "2026-02-10"
+    coefEvaluation: 1.5
+    gitDemande: false
+    idRessource: 5
+  - nomEvaluation: "SAE IA"
+    descriptionEvaluation: "Implémentation d’un modèle prédictif"
+    dateCreation: "2026-03-05"
+    coefEvaluation: 3.0
+    gitDemande: true
+    idRessource: 6
+
+ETUDIANT:
+  - nomEtudiant: "Martin"
+    prenomEtudiant: "Emma"
+    anneeBUT: 1
+    motDePasse: "emma2026"
+  - nomEtudiant: "Garcia"
+    prenomEtudiant: "Leo"
+    anneeBUT: 2
+    motDePasse: "leo123"
+  - nomEtudiant: "Roux"
+    prenomEtudiant: "Camille"
+    anneeBUT: 3
+    motDePasse: "camille!"
+
+ENSEIGNANT:
+  - idEnseignant: 10
+    nomEnseignant: "Robert"
+    prenomEnseignant: "Anne"
+    motDePasse: "prof2026"
+  - idEnseignant: 11
+    nomEnseignant: "Simon"
+    prenomEnseignant: "David"
+    motDePasse: "enseignant"
+
+GROUPE:
+  - nomGroupe: "Alpha Dev"
+    nbEtuMaxGroupe: 4
+    numEvaluation: 1
+    lienGithub: "https://github.com/alpha-dev/javafx-app"
+    noteGroupe: 14.0
+    noteGit: 2
+  - nomGroupe: "Data Wizards"
+    nbEtuMaxGroupe: 3
+    numEvaluation: 3
+    lienGithub: "https://github.com/data-wizards/ai-project"
+    noteGroupe: 17.5
+    noteGit: 3
+
+CRITERE:
+  - idCritere: 20
+    numEvaluation: 1
+    nomCritere: "Respect du cahier des charges"
+    numApprentissage: "AC41.01"
+    baremeCritere: 15.0
+    modeEvaluation: "individuel"
+  - idCritere: 21
+    numEvaluation: 3
+    nomCritere: "Performance du modèle"
+    numApprentissage: "AC42.01"
+    baremeCritere: 20.0
+    modeEvaluation: "mixte"
+
+BONUS:
+  - idBonus: 10
+    numEvaluation: 3
+    descriptionBonus: "Interface innovante"
+    baremeBonus: 2.0
+    modeEvaluation: "individuel"
+
+LIVRABLE:
+  - idLivrable: 10
+    numEvaluation: 1
+    descriptionLivrable: "Code + Documentation technique"
+    baremeLivrable: 20.0
+    modeEvaluation: "individuel"
+
+POSSEDER:
+  - numCompetence: 1
+    idRessource: 1
+    coeffRessource: 1.5
+  - numCompetence: 6
+    idRessource: 6
+    coeffRessource: 3
+
+REMPLIR:
+  - numEvaluation: 1
+    idEtudiant: 1
+    idEnseignant: 10
+    noteIndividuelleChoisi: individuelle
+
+OBTENIR_CRITERE:
+  - idCritere: 20
+    numEvaluation: 1
+    idEtudiant: 1
+    noteCritere: 14.0
+    feedbackCritere: "travail sérieux"
+
+OBTENIR_CRITERE_GROUPE:
+  - idCritere: 21
+    numEvaluation: 3
+    idGroupe: 2
+    noteCritereGroupe: 18.5
+
+OBTENIR_BONUS:
+  - idBonus: 10
+    idEtudiant: 2
+    noteBonus: 1.5
+
+OBTENIR_BONUS_GROUPE:
+  - idBonus: 10
+    idGroupe: 2
+    noteBonusGroupe: 1.8
+
+
+OBTENIR_LIVRABLE:
+  - idLivrable: 10
+    idEtudiant: 1
+    noteLivrable: 18.0
+
+OBTENIR_LIVRABLE_GROUPE:
+  - idLivrable: 10
+    idGroupe: 1
+    noteLivrableGroupe: 17.0
+
+OBTENIR_TOTAL:
+  - numEvaluation: 1
+    idEtudiant: 1
+    noteEtu: 15.5
+    noteAutoEvaluation: 14.0
+    noteGit: 2
+
+APPARTENIR:
+  - idEtudiant: 1
+    idGroupe: 1
+  - idEtudiant: 2
+    idGroupe: 2
+
+RECEVOIR:
+  - numEvaluation: 1
+    idEtudiant: 1
+    noteFinale: 16.0
+    feedback: "application bien structurée"

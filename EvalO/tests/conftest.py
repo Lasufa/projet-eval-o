@@ -9,8 +9,8 @@ def testapp():
     with app.app_context():
         db.drop_all()
         db.create_all()
-        etu1 = Etudiant('Doe', 'John', 2)
-        ens1 = Enseignant('Cricri', 'DAL')
+        etu1 = Etudiant('Doe', 'John', 2, "1234")
+        ens1 = Enseignant('Cricri', 'DAL', "1234")
         comp1 = Competence("Prog1")
         comp2 = Competence("Prog2")
         db.session.add_all([etu1, ens1, comp1, comp2])
