@@ -27,11 +27,14 @@ def creer_sae_menu(promo_cible, key_evaluation):
         return redirect(url_for('creer_sae_menu', promo_cible=promo_cible))
     sae_is_new = Evaluation.sae_is_new()
     checkbox_git_demande = 'O' if evaluation.get_git_demande() else 'N'
-    form_creer_sae = CreerSaeForm(promo_cible, nom_sae=evaluation.get_nom_evaluation(),
-                                 coef_sae=evaluation.get_coef(),
-                                 combo_box_ressource=evaluation.get_ressource(),
-                                 description=evaluation.get_description(),
-                                 checkbox_demander_git=checkbox_git_demande)
+    form_creer_sae = CreerSaeForm(
+        promo_cible, 
+        nom_sae=evaluation.get_nom_evaluation(),
+        coef_sae=evaluation.get_coef(),
+        combo_box_ressource=evaluation.get_ressource().id_ressource if evaluation.get_ressource() else None,
+        description=evaluation.get_description(),
+        checkbox_demander_git=checkbox_git_demande
+    )
     en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=en_groupe)
     form_ajouter_livrable = AjouterLivrableForm(engroupe=en_groupe)
@@ -68,7 +71,6 @@ def put_in_cache_sae(promo_cible, num_evaluation):
         joinedload(Evaluation.relation_critere),
         joinedload(Evaluation.relation_livrables),
         joinedload(Evaluation.relation_bonus),
-        # Ajoutez toutes vos relations
     ).filter_by(num_evaluation=num_evaluation).first()
     if not evaluation:
         flash("Évaluation introuvable.", "danger")
@@ -92,11 +94,10 @@ def modif_info_sae(promo_cible, key_evaluation):
         evaluation.set_id_ressource(form_creer_sae.combo_box_ressource.data)
         evaluation.set_description(form_creer_sae.description.data)
         evaluation.set_git_demande(form_creer_sae.checkbox_demander_git.data == 'O')
-        session.commit()
         cache.set(key_evaluation, evaluation, timeout=3000)
+        session.commit()
         flash("Informations mises à jour avec succès.", "success")
     return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-
 
 @app.route("/professeur/creer-sae/ajouter-critere/<int:promo_cible>/<string:key_evaluation>", methods=["POST",])
 @enseignant_required()
