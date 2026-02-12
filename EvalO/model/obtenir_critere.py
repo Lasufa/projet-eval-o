@@ -40,6 +40,9 @@ class ObtenirCritere(db.Model):
     def set_feedback_critere(self, feedback_critere):
         self.feedback_critere = feedback_critere
 
+    def get_feedback_critere(self):
+        return self.feedback_critere
+
     def get_id_etudiant(self):
         return self.id_etudiant
 

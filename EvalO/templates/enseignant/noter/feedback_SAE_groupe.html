@@ -1,0 +1,15 @@
+{% extends "enseignant/base_professeur.html" %}
+{% block main %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
+    <form action="{{url_for('submit_feedback', id_etudiant=etudiant.get_id_etudiant(),  num_evaluation=evaluation.get_num_evaluation())}}" method="post">
+    {{form.hidden_tag()}}
+    <p>feedback pour {{etudiant.get_nom_etudiant()}} {{etudiant.get_prenom_etudiant()}} sur l'Evaluation {{evaluation.get_nom_evaluation()}}</p>
+    {{ form.feedback.label }}
+    {{ form.feedback(size =150, class_="form-control") }}
+    <div class="container-btn">
+        <input class ="btn" type="submit" value ="Confirmer">
+        <a href="{{url_for('noter_etudiant', id_etudiant=etudiant.get_id_etudiant(),  num_evaluation=evaluation.get_num_evaluation())}}">retour</a>
+    </div>
+    </form>
+
+{% endblock %}
