@@ -235,7 +235,6 @@ class Evaluation(db.Model):
             db.session.commit()
             for etudiant in groupe.membres_du_groupe():
                 total_etudiant, total_global_etudiants = etudiant.get_pts_individuel(self)
-                print(total_etudiant, total_global_etudiants)
                 note_finale_individuelle = round((total_etudiant / total_global_etudiants) * 20, 2) if total_global_etudiants > 0 else 0.0 
                 obtenir_total = ObtenirTotal.get_one(etudiant.id_etudiant, self.num_evaluation)
                 if obtenir_total is not None:
