@@ -56,21 +56,16 @@
                     <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
                     <td>{{ critere.get_nom_critere() }} ( {{ critere.get_bareme_critere() }} pts ) </td>
 
+                    {% set note_critere = ObtenirCritere.get_one(etudiant.get_id_etudiant(),evaluation.get_num_evaluation(), critere.get_id_critere()) %}
+
                     <td class="text-center">
                         <input data-id-critere="{{critere.get_id_critere()}}" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="0" max="{{ critere.get_bareme_critere() }}" step="0.05"
-                        value="{{note_critere
-                                    .get_grille_notes()
-                                    .get(competence, {})
-                                    .get(acs, {})
-                                    .get(critere, {})
-                                    .get_note_etudiant(etudiant.get_id_etudiant())
-                                    if note_critere
-                                        .get_grille_notes()
-                                        .get(competence, {})
-                                        .get(acs, {})
-                                        .get(critere, {})
-                                        else 0
-                                    }}">
+                        {% if note_critere %}
+                        value="{{note_critere.get_note_critere_etudiant()}}"
+                        {% else %}
+                        value="0"
+                        {% endif %}
+                        >
                     </td>
 
                     <td class="table-light"><a href="" class="btn btn-lavande">faire un feedback</a></td>
@@ -145,7 +140,7 @@
                     {% set recevoir = Recevoir.get_one(etudiant.get_id_etudiant(), evaluation.get_num_evaluation()) %}
 
                     <td data-id-etu="{{etudiant.get_id_etudiant()}}" class="text-center final-grade"> 
-                        {% if recevoir %} {{ (recevoir.get_note_finale() / form.total_individuel) * 20 }} {% else %} ~ {% endif%}  / 20 
+                        {% if recevoir %} {{ recevoir.get_note_finale() }} {% else %} ~ {% endif%}  / 20 
                     </td>
                 </tr>
 

@@ -72,6 +72,7 @@ def update_grille():
                 if obtenir_critere:
                     obtenir_critere.set_note_critere(note_critere)
                     db.session.commit()
+                    print("obtenir_critere mise a jour")
                 else:
                     new_obtenir_critere = ObtenirCritere(id_etudiant=id_etu,
                                                     id_critere=id_critere,
@@ -325,6 +326,7 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
                                etudiant=etudiant,
                                id_etudiant=etudiant.get_id_etudiant(),
                                note_critere=note_critere,
+                               ObtenirCritere=ObtenirCritere,
                                ObtenirLivrable=ObtenirLivrable,
                                ObtenirBonus=ObtenirBonus,
                                ObtenirTotal=ObtenirTotal,
@@ -350,6 +352,7 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
                                    etudiant=etudiant,
                                    id_etudiant=etudiant.get_id_etudiant(),
                                    note_critere=note_critere,
+                                   ObtenirCritere=ObtenirCritere,
                                    ObtenirLivrable=ObtenirLivrable,
                                    ObtenirBonus=ObtenirBonus,
                                    ObtenirTotal=ObtenirTotal,
@@ -401,6 +404,7 @@ def noter_grille_SAE_groupe(num_evaluation, id_groupe):
                                ObtenirCritereGroupe=ObtenirCritereGroupe,
                                ObtenirBonusGroupe=ObtenirBonusGroupe,
                                Recevoir=Recevoir,Remplir=Remplir)
+
     return redirect(url_for('noter_etudiants_menu_SAE_groupe', num_evaluation=num_evaluation))
 
 
@@ -427,13 +431,15 @@ def noter_etudiants_menu_SAE_groupe(num_evaluation):
     groupe_a_retier =  {groupe.get_id_groupe() for groupe in groupes if groupe.get_note_groupe() is not None}
     groupe_note = [groupe for groupe in groupes if groupe.get_note_groupe() is not None]
     form_noter_groupe = NoterGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
+    bareme_form = BaremeForm(evaluation=evaluation)
     return render_template("enseignant/noter/noter_etudiants_menu_SAE_groupe.html",
                            form=form_noter_groupe,
                            groupe_note=groupe_note,
                            evaluation=evaluation,
                            est_enseignant=isinstance(current_user, Enseignant),
                            title="Noter les groupes",
-                           subtitle="")
+                           subtitle="",
+                           bareme_form=bareme_form)
 
 
 
