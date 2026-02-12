@@ -224,12 +224,10 @@ class Evaluation(db.Model):
                 db.session.commit()
     
     def update_note_groupe(self):
-        print("connard")
         all_groupe = Groupe.query.filter_by(num_evaluation=self.num_evaluation).all()
         for groupe in all_groupe:
             total_groupe , total_global_groupes = groupe.get_pts_groupe(self)
             print(total_groupe, total_global_groupes)
-
             note_finale_groupe = round((total_groupe / total_global_groupes) * 20, 2) if total_global_groupes > 0 else 0.0
             groupe.set_note_groupe(total_groupe)
             db.session.commit()
