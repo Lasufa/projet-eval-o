@@ -153,4 +153,6 @@ class Groupe(db.Model):
         if self.note_git is not None:
             total_groupe += self.note_git
 
+
+        print(total_groupe, total)
         return total_groupe, total

@@ -89,7 +89,8 @@ class Bonus(db.Model):
             obtenir_bonus = ObtenirBonus.get_one(etudiant.get_id_etudiant(), bonus.get_id_bonus())
             if obtenir_bonus is not None:
                 total_etudiant += obtenir_bonus.get_note_bonus_etudiant()
-            total += bonus.get_bareme_bonus()
+            if bonus.get_mode_evaluation() in ['individuel', 'mixte']:
+                total += bonus.get_bareme_bonus()
 
         return total_etudiant, total
     
@@ -104,7 +105,8 @@ class Bonus(db.Model):
             obtenir_bonus_groupe = ObtenirBonusGroupe.get_one(groupe.get_id_groupe(), bonus.get_id_bonus())
             if obtenir_bonus_groupe is not None:
                 total_etudiant += obtenir_bonus_groupe.get_note_critere_groupe()
-            total += bonus.get_bareme_bonus()
+            if bonus.get_mode_evaluation() in ['groupe', 'mixte']:
+                total += bonus.get_bareme_bonus()
 
         return total_etudiant, total
 

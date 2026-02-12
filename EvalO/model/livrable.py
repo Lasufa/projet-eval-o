@@ -97,7 +97,8 @@ class Livrable(db.Model):
             obtenir_livrable = ObtenirLivrable.get_one(etudiant.get_id_etudiant(), livrable.get_id_livrable())
             if obtenir_livrable is not None:
                 total_etudiant += obtenir_livrable.get_note_livrable_etudiant()
-            total += livrable.get_bareme_livrable()
+            if livrable.get_mode_evaluation() in ['individuel', 'mixte']:
+                total += livrable.get_bareme_livrable()
 
         return total_etudiant, total
     
@@ -112,7 +113,8 @@ class Livrable(db.Model):
             obtenir_livrable_groupe = ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), livrable.get_id_livrable())
             if obtenir_livrable_groupe is not None:
                 total_etudiant += obtenir_livrable_groupe.get_note_critere_groupe()
-            total += livrable.get_bareme_livrable()
+            if livrable.get_mode_evaluation() in ['groupe', 'mixte']:
+                total += livrable.get_bareme_livrable()
 
         return total_etudiant, total
     

@@ -122,10 +122,11 @@ class Critere(db.Model):
         all_critere = evaluation.get_relation_critere()
         
         for critere in all_critere:
-            obtenir_critere = ObtenirCritere.get_one(etudiant.get_id_etudiant(), critere.get_id_critere(), evaluation.get_num_evaluation())
+            obtenir_critere = ObtenirCritere.get_one(etudiant.get_id_etudiant(), evaluation.get_num_evaluation(), critere.get_id_critere())
             if obtenir_critere is not None:
                 total_etudiant += obtenir_critere.get_note_critere_etudiant()
-            total += critere.get_bareme_critere()
+            if critere.get_mode_evaluation() in ['individuel', 'mixte']:
+                total += critere.get_bareme_critere()
 
         return total_etudiant, total
     
@@ -137,10 +138,15 @@ class Critere(db.Model):
         all_critere = evaluation.get_relation_critere()
         
         for critere in all_critere:
-            obtenir_critere = ObtenirCritereGroupe.get_one(groupe.get_id_groupe(), critere.get_id_critere(), evaluation.get_num_evaluation())
+            obtenir_critere = ObtenirCritereGroupe.get_one(groupe.get_id_groupe(), evaluation.get_num_evaluation(), critere.get_id_critere())
+            print(critere.get_mode_evaluation())
             if obtenir_critere is not None:
                 total_etudiant += obtenir_critere.get_note_critere_groupe()
-            total += critere.get_bareme_critere()
+            if critere.get_mode_evaluation() in ['groupe', 'mixte']:
+                total += critere.get_bareme_critere()
+                print(total, total_etudiant)
+            else:
+                print(total, total_etudiant)
 
         return total_etudiant, total
     
