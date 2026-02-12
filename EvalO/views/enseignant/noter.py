@@ -234,40 +234,36 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
 
         elif type_notation == 'groupe' and id_groupe is not None:
-            # Calcul basé sur les notes git (commits)
+            # Calcul basé sur les commits (note git)
             groupe = Groupe.get_one(id_groupe)
             if groupe.get_note_groupe() is not None:
                 total_pts_groupe = form_bareme.total_groupe
                 note_groupe_sur_20 = (groupe.get_note_groupe() / total_pts_groupe) * 20 if total_pts_groupe != 0 else 0
                 
-                # Récupérer tous les membres du groupe pour calculer la moyenne des notes git
+                # Récupérer le total de commits du groupe (note git du groupe)
+                total_commits_groupe = groupe.get_note_git_groupe() if groupe.get_note_git_groupe() is not None else 0
+                
+                # Calculer la moyenne des commits (total / nombre de membres)
                 appartenir = session.query(Appartenir).filter_by(id_groupe=id_groupe).all()
-                notes_git_list = []
+                nb_membres = len(appartenir)
                 
-                for relation in appartenir:
-                    membre_id = relation.get_id_etudiant()
-                    obtenir_total = ObtenirTotal.get_one(membre_id, num_evaluation)
-                    if obtenir_total and obtenir_total.get_note_git_etudiant() is not None:
-                        notes_git_list.append(obtenir_total.get_note_git_etudiant())
-                
-                # Calculer la moyenne des notes git
-                if notes_git_list:
-                    moyenne_git = sum(notes_git_list) / len(notes_git_list)
+                if nb_membres > 0 and total_commits_groupe > 0:
+                    moyenne_commits = total_commits_groupe / nb_membres
                     
-                    # Récupérer la note git de l'étudiant
+                    # Récupérer le nombre de commits de l'étudiant (sa note git individuelle)
                     obtenir_total_etudiant = ObtenirTotal.get_one(id_etudiant, num_evaluation)
-                    note_git_etudiant = obtenir_total_etudiant.get_note_git_etudiant() if obtenir_total_etudiant and obtenir_total_etudiant.get_note_git_etudiant() is not None else 0
+                    nb_commits_etudiant = obtenir_total_etudiant.get_note_git_etudiant() if obtenir_total_etudiant and obtenir_total_etudiant.get_note_git_etudiant() is not None else 0
                     
                     # Appliquer la formule
-                    if note_git_etudiant >= moyenne_git:
+                    if nb_commits_etudiant >= moyenne_commits:
                         note_finale = note_groupe_sur_20
                     else:
-                        if moyenne_git > 0:
-                            note_finale = note_groupe_sur_20 * (note_git_etudiant / moyenne_git)
+                        if moyenne_commits > 0:
+                            note_finale = note_groupe_sur_20 * (nb_commits_etudiant / moyenne_commits)
                         else:
                             note_finale = note_groupe_sur_20
                 else:
-                    # Si pas de données de notes git, utiliser la note de groupe
+                    # Si pas de données de commits ou pas de membres, utiliser la note de groupe
                     note_finale = note_groupe_sur_20
             else:
                 flash("Aucune note trouvée pour ce groupe.", "danger")
