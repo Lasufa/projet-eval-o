@@ -234,10 +234,41 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation , id_etudiant,  i
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
 
         elif type_notation == 'groupe' and id_groupe is not None:
-            if Groupe.get_one(id_groupe).get_note_groupe() is not None:
-                total_pts = form_bareme.total_groupe
-                note = Groupe.get_one(id_groupe).get_note_groupe()
-                note_finale = (note / total_pts) * 20 if total_pts != 0 else 0
+            # Calcul basé sur les notes git (commits)
+            groupe = Groupe.get_one(id_groupe)
+            if groupe.get_note_groupe() is not None:
+                total_pts_groupe = form_bareme.total_groupe
+                note_groupe_sur_20 = (groupe.get_note_groupe() / total_pts_groupe) * 20 if total_pts_groupe != 0 else 0
+                
+                # Récupérer tous les membres du groupe pour calculer la moyenne des notes git
+                appartenir = session.query(Appartenir).filter_by(id_groupe=id_groupe).all()
+                notes_git_list = []
+                
+                for relation in appartenir:
+                    membre_id = relation.get_id_etudiant()
+                    obtenir_total = ObtenirTotal.get_one(membre_id, num_evaluation)
+                    if obtenir_total and obtenir_total.get_note_git_etudiant() is not None:
+                        notes_git_list.append(obtenir_total.get_note_git_etudiant())
+                
+                # Calculer la moyenne des notes git
+                if notes_git_list:
+                    moyenne_git = sum(notes_git_list) / len(notes_git_list)
+                    
+                    # Récupérer la note git de l'étudiant
+                    obtenir_total_etudiant = ObtenirTotal.get_one(id_etudiant, num_evaluation)
+                    note_git_etudiant = obtenir_total_etudiant.get_note_git_etudiant() if obtenir_total_etudiant and obtenir_total_etudiant.get_note_git_etudiant() is not None else 0
+                    
+                    # Appliquer la formule
+                    if note_git_etudiant >= moyenne_git:
+                        note_finale = note_groupe_sur_20
+                    else:
+                        if moyenne_git > 0:
+                            note_finale = note_groupe_sur_20 * (note_git_etudiant / moyenne_git)
+                        else:
+                            note_finale = note_groupe_sur_20
+                else:
+                    # Si pas de données de notes git, utiliser la note de groupe
+                    note_finale = note_groupe_sur_20
             else:
                 flash("Aucune note trouvée pour ce groupe.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe', num_evaluation=num_evaluation, id_groupe=id_groupe))
