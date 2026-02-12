@@ -1,0 +1,119 @@
+{% extends "enseignant/base_professeur.html" %}
+{% block main %}
+
+<div class="container mt-4">
+    <h3>{{ evaluation.get_nom_evaluation() }}</h3>
+    <p><strong>Ressource :</strong> {{ formulaire_evaluation.get_nom_ressource() }}</p>
+
+    {% if formulaire_evaluation.consigne_evaluation() %}
+    <div class="alert alert-info">
+        <strong>Consigne de l'évaluation :</strong><br>
+        {{ formulaire_evaluation.consigne_evaluation() }}
+    </div>
+    {% endif %}
+
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Compétences</th>
+                <th>ACS</th>
+                <th>Critères</th>
+                <th>Bareme</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            {# ───── CRITÈRES ───── #}
+            {% for competence, acs_associes in formulaire_evaluation.criteres_par_competence.items() %}
+            {% for acs, donnees_acs in acs_associes.items() %}
+            {% for critere in donnees_acs.criteres %}
+            <tr>
+                <td>{{ competence }}</td>
+                <td><strong>{{ acs }}</strong><br>{{ donnees_acs.description }}</td>
+                <td>{{ critere.get_nom_critere() }}</td>
+                <td>{{ critere.get_bareme_critere() }} pts</td>
+            </tr>
+            {% endfor %}
+            {% endfor %}
+            {% endfor %}
+
+            {# ───── LIVRABLES ───── #}
+            {% if formulaire_evaluation.livrables %}
+            {% if formulaire_evaluation.livrables_groupes() %}
+            {% for livrable_groupe in formulaire_evaluation.livrables_groupes() %}
+            <tr class="table-warning">
+                <td colspan="2">Livrables</td>
+                <td>{{ livrable_groupe.get_description_livrable() }}</td>
+                <td>{{ livrable_groupe.get_bareme_livrable() }} pts</td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+
+            {% if formulaire_evaluation.livrables_individuels() %}
+            {% for livrable_etudiant in formulaire_evaluation.livrables_individuels() %}
+            <tr class="table-warning">
+                <td colspan="2">Livrables</td>
+                <td>{{ livrable_etudiant.get_description_livrable() }}</td>
+                <td>{{ livrable_etudiant.get_bareme_livrable() }} pts</td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+
+            {% if formulaire_evaluation.livrables_mixte() %}
+            {% for livrable_mixte in formulaire_evaluation.livrables_mixte() %}
+            <tr class="table-warning">
+                <td colspan="2">Livrables</td>
+                <td>{{ livrable_mixte.get_description_livrable() }}</td>
+                <td>{{ livrable_mixte.get_bareme_livrable() }} pts</td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+            {% endif %}
+
+            {# ───── BONUS ───── #}
+            {% if formulaire_evaluation.bonus %}
+            {% if formulaire_evaluation.bonus_groupes() %}
+            {% for bonus_groupe in formulaire_evaluation.bonus_groupes() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
+                <td>{{ bonus_groupe.get_description_bonus() }}</td>
+                <td>{{ bonus_groupe.get_bareme_bonus() }} pts</td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+
+            {% if formulaire_evaluation.bonus_individuels() %}
+            {% for bonus_etudiant in formulaire_evaluation.bonus_individuels() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
+                <td>{{ bonus_etudiant.get_description_bonus() }}</td>
+                <td>{{ bonus_etudiant.get_bareme_bonus() }} pts</td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+
+            {% if formulaire_evaluation.bonus_mixte() %}
+            {% for bonus_mixte in formulaire_evaluation.bonus_mixte() %}
+            <tr class="table-success">
+                <td colspan="2">Bonus</td>
+                <td>{{ bonus_mixte.get_description_bonus() }} ({{ bonus_mixte.get_bareme_bonus() }})</td>
+                <td>{{ bonus_mixte.get_bareme_bonus() }} pts</td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+            {% endif %}
+
+        </tbody>
+    </table>
+
+    <p><strong>Mode de notation :</strong>
+        {{ "Note de groupe" if formulaire_evaluation.choix_note_groupe() else "Note individuelle" }}
+    </p>
+
+    <a href="{{ url_for('rechercher_evaluation', promo_cible=promo_cible) }}"
+        class="btn btn-primary">
+        Retour
+    </a>
+</div>
+
+{% endblock %}

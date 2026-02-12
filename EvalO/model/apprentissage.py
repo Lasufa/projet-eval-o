@@ -45,6 +45,19 @@ class Apprentissage(db.Model):
         for ac in les_acs:
             liste_des_acs.append((ac.get_num_apprentissage(), ac.get_description_apprentissage()))
         return liste_des_acs
+    
+    @classmethod
+    def liste_acs_avec_competence(cls) -> list:
+        """Retourne la liste des ACS avec leur compétence associée au format JSON"""
+        les_acs = cls.all()
+        liste_des_acs = []
+        for ac in les_acs:
+            liste_des_acs.append({
+                'id': ac.get_num_apprentissage(),
+                'nom': f"{ac.get_num_apprentissage()} - {ac.get_description_apprentissage()}",
+                'competence_id': str(ac.get_num_competence())
+            })
+        return liste_des_acs
 
     @classmethod
     def all(cls):
