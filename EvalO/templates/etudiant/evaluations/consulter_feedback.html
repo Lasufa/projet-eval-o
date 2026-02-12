@@ -4,7 +4,7 @@
     <p>Feedback sur l'Evaluation {{evaluation.get_nom_evaluation()}}</p>
     {{ feedback }}
     <div>
-    <a href="{{ url_for('notes_par_sae', id_etudiant=id_etudiant) }}" class="btn btn-primary">Retour</a>
+    <a href="{{ retour_url }}" class="btn btn-primary">Retour</a>
     </div>
 
 {% endblock %}

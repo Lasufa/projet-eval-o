@@ -3,9 +3,9 @@
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      {% for category, msg in messages %}
+      {% for category, message in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-          {{ msg }}
+          {{ message }}
           <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
@@ -26,7 +26,7 @@
             <tr>
                 <td>{{apprentissage.get_num_apprentissage()}}</td>
                 <td>{{apprentissage.get_description_apprentissage()}}</td>
-                <td>{{apprentissage.get_relation_competence()}}</td>
+                <td>{{apprentissage.get_relation_competence().get_nom_competence()}}</td>
                 <td>
                     <a href="{{ url_for('modif_acs', num_apprentissage=apprentissage.get_num_apprentissage()) }}">Editer</a>
                     <a href="{{ url_for('pop_up_supprimer_acs', num_apprentissage=apprentissage.get_num_apprentissage()) }}" class="btn btn-danger">X</a>

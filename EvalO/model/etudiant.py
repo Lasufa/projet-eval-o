@@ -82,7 +82,7 @@ class Etudiant(db.Model, UserMixin):
         for evaluation, note in evaluations_ressource.items():
             notes += note * evaluation.get_coef()
             somme_coefs += evaluation.get_coef()
-        return notes / somme_coefs
+        return round(notes / somme_coefs, 2) if somme_coefs > 0 else None
 
     def moyenne_competence(self, competence: Competence) -> float:
         ressources_competence = competence.get_ressources()
@@ -93,7 +93,7 @@ class Etudiant(db.Model, UserMixin):
                 coef = ressource.get_coef_ressource(competence.get_num_competence())
                 notes += moyenne_res * coef
                 somme_coefs += coef
-        return notes / somme_coefs if somme_coefs > 0 else None
+        return round(notes / somme_coefs, 2) if somme_coefs > 0 else None
 
     @classmethod
     def moyennes_competences(cls, evaluations: dict[Competence, dict[Evaluation, float]]) -> dict[Competence, float]:
@@ -105,7 +105,7 @@ class Etudiant(db.Model, UserMixin):
                     notes += note * evaluation.get_coef()
                     coefs += evaluation.get_coef()
             if coefs > 0:
-                moyennes_competences[competence] = notes / coefs
+                moyennes_competences[competence] = round(notes / coefs, 2)
         return moyennes_competences
 
     def evolution_moyenne_competence(self, nouvelle_evaluation: Evaluation) -> dict[Competence, float]:
@@ -127,7 +127,7 @@ class Etudiant(db.Model, UserMixin):
                     notes_apres[evaluation] = rec.get_note_finale()
             moyenne_apres = sum(notes_apres.values()) / len(notes_apres)
 
-            evolution[competence] = moyenne_apres - moyenne_avant
+            evolution[competence] = round(moyenne_apres - moyenne_avant, 2)
 
         return evolution
 
@@ -142,7 +142,7 @@ class Etudiant(db.Model, UserMixin):
                 nb_valides+=1
         if nb_valides==0:
             return None
-        return total/nb_valides
+        return round(total/nb_valides, 2)
     
     def rang_competence(self, competence):
         promo_etudiants=Etudiant.query.filter_by(annee_but=self.annee_but).all()

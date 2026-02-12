@@ -4,7 +4,7 @@ from EvalO.model.authentification import enseignant_required
 from EvalO.app import app
 from EvalO.forms import *
 
-from flask import render_template, request, redirect, url_for, get_flashed_messages
+from flask import render_template, request, redirect, url_for, get_flashed_messages, flash
 
 from flask_login import login_user, current_user
 from EvalO.model.authentification import etudiant_required
@@ -26,13 +26,14 @@ def login_enseignant():
             get_flashed_messages()
             redirection =url_for("main_professeur")
             return redirect(redirection)
-
+        else:
+            flash("Identifiant et/ou mot de passe incorrect", "danger")
     return render_template("enseignant/login_enseignant.html", title="Connexion enseignant", form=un_form)
 
 @app.route("/professeur")
 @enseignant_required()
 def main_professeur():
-    return render_template("enseignant/evaluations/gerer_evaluations.html",est_enseignant=isinstance(current_user, Enseignant), professeur="Cricri", title="Gérer les évaluations", subtitle="")
+    return render_template("enseignant/evaluations/gerer_evaluations.html",est_enseignant=isinstance(current_user, Enseignant), professeur=current_user, title="Gérer les évaluations", subtitle="")
 
 @app.route("/login-etudiant", methods=["GET","POST"])
 def login_etudiant():
@@ -46,13 +47,14 @@ def login_etudiant():
             get_flashed_messages()
             redirection = url_for("main_etudiant")
             return redirect(redirection)
-
+        else:
+            flash("Identifiant et/ou mot de passe incorrect", "danger")
     return render_template("etudiant/login_etudiant.html", title="Connexion étudiant", form=un_form)
 
 @app.route("/etudiant")
 @etudiant_required()
 def main_etudiant():
-    return render_template("etudiant/base_etudiant.html", id_etudiant=current_user.get_id_etudiant(), est_etudiant=isinstance(current_user, Etudiant))
+    return redirect(url_for('dernieres_notes', id_etudiant=current_user.get_id_etudiant()))
 
 @app.route("/logout")
 @login_required

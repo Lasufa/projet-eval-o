@@ -1,7 +1,7 @@
 {% extends "enseignant/base_professeur.html" %}
 {% block main %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/enseignant/noter_etu.css') }}">
 
 <p>nombre d'étudiants notés : {{etudiants_note | length}}</p>
 
@@ -19,9 +19,9 @@
             </form> 
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                {% for category, msg in messages %}
+                {% for category, message in messages %}
                     <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-                    {{ msg }}
+                    {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                     {% endfor %}

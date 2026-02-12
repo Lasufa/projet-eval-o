@@ -1,44 +1,245 @@
 COMPETENCE:
-  - nomCompetence: "Développement"
-  - nomCompetence: "Gestion de projet"
-  - nomCompetence: "Communication"
-  - nomCompetence: "Sécurité informatique"
-  - nomCompetence: "Base de données"
+  - nomCompetence: "Réaliser"
+  - nomCompetence: "Optimiser"
+  - nomCompetence: "Administrer"
+  - nomCompetence: "Gérer"
+  - nomCompetence: "Conduire"
+  - nomCompetence: "Collaborer"
 
 APPRENTISSAGE:
-  - numApprentissage: "AC1.01"
-    descriptionApprentissage: "Utiliser un framework web moderne"
+  - numApprentissage: "AC11.01"
+    descriptionApprentissage: "Implémenter des conceptions simples"
+    numCompetence: 1
+    creeParEnseignant: false
+  - numApprentissage: "AC11.02"
+    descriptionApprentissage: "Elaborer des conceptions simples"
+    numCompetence: 1
+    creeParEnseignant: false
+  - numApprentissage: "AC11.03"
+    descriptionApprentissage: "Faire des essais et évaluer leurs résultats en regard des spécifications"
+    numCompetence: 1
+    creeParEnseignant: false
+  - numApprentissage: "AC11.04"
+    descriptionApprentissage: "Développer des interfaces utilisateurs"
     numCompetence: 1
     creeParEnseignant: false
 
-  - numApprentissage: "AC1.02"
-    descriptionApprentissage: "Collaborer sur un projet en équipe"
+  - numApprentissage: "AC21.01"
+    descriptionApprentissage: "Elaborer et implémenter les spécifications fonctionnelles et non fonctionnelles à partir des exigences"
+    numCompetence: 1
+    creeParEnseignant: false
+  - numApprentissage: "AC21.02"
+    descriptionApprentissage: "Appliquer des principes d'accessibilité et d'ergonomie"
+    numCompetence: 1
+    creeParEnseignant: false
+  - numApprentissage: "AC21.03"
+    descriptionApprentissage: "Adopter de bonnes pratiques de conception et de programmation"
+    numCompetence: 1
+    creeParEnseignant: false
+  - numApprentissage: "AC21.04"
+    descriptionApprentissage: "Vérifier et valider la qualité de l'application par les tests"
     numCompetence: 1
     creeParEnseignant: false
 
-  - numApprentissage: "AC3.11"
-    descriptionApprentissage: "Présenter un projet à l’oral"
-    numCompetence: 3
-    creeParEnseignant: true
-
-  - numApprentissage: "AC1.03"
-    descriptionApprentissage: "Mettre en place des tests unitaires"
+  - numApprentissage: "AC31.01"
+    descriptionApprentissage: "Choisir et implémenter les architectures adaptées"
     numCompetence: 1
-    creeParEnseignant: true
+    creeParEnseignant: false
+  - numApprentissage: "AC31.02"
+    descriptionApprentissage: "Faire évoluer une application existante"
+    numCompetence: 1
+    creeParEnseignant: false
+  - numApprentissage: "AC31.03"
+    descriptionApprentissage: "Intégrer des solutions dans un environnement de production"
+    numCompetence: 1
+    creeParEnseignant: false
 
-  - numApprentissage: "AC2.03"
-    descriptionApprentissage: "Gérer un backlog produit"
+  - numApprentissage: "AC12.01"
+    descriptionApprentissage: "Analyser un problème avec méthode"
     numCompetence: 2
-    creeParEnseignant: true
+    creeParEnseignant: false
+  - numApprentissage: "AC12.02"
+    descriptionApprentissage: "Comparer des algorithmes pour des problèmes classiques"
+    numCompetence: 2
+    creeParEnseignant: false
+  - numApprentissage: "AC12.03"
+    descriptionApprentissage: "Formaliser et mettre en oeuvre des outils mathématiques pour l'informatique"
+    numCompetence: 2
+    creeParEnseignant: false
 
-  - numApprentissage: "AC5.02"
-    descriptionApprentissage: "Modéliser une base de données relationnelle"
+  - numApprentissage: "AC22.01"
+    descriptionApprentissage: "Choisir des structures de données complexes adaptées au problème"
+    numCompetence: 2
+    creeParEnseignant: false
+  - numApprentissage: "AC22.02"
+    descriptionApprentissage: "Utiliser des techniques algorithmiques adaptées pour des problèmes complexes"
+    numCompetence: 2
+    creeParEnseignant: false
+  - numApprentissage: "AC22.03"
+    descriptionApprentissage: "Comprendre les enjeux et moyens de sécurisation des données et du code"
+    numCompetence: 2
+    creeParEnseignant: false
+  - numApprentissage: "AC22.04"
+    descriptionApprentissage: "Evaluer l'impact environnemental et sociétal des solutions proposées"
+    numCompetence: 2
+    creeParEnseignant: false
+
+  - numApprentissage: "AC32.01"
+    descriptionApprentissage: "Anticiper les résultats de diverses métriques"
+    numCompetence: 2
+    creeParEnseignant: false
+  - numApprentissage: "AC32.02"
+    descriptionApprentissage: "Profiler, analyser et justifier le comportement d'un code existant"
+    numCompetence: 2
+    creeParEnseignant: false
+  - numApprentissage: "AC32.03"
+    descriptionApprentissage: "Choisir et utiliser des bibliothèques et méthodes dédiées au domaine d'application"
+    numCompetence: 2
+    creeParEnseignant: false
+
+  - numApprentissage: "AC13.01"
+    descriptionApprentissage: "Identifier les différents composants d'un système numérique"
+    numCompetence: 3
+    creeParEnseignant: false
+  - numApprentissage: "AC13.02"
+    descriptionApprentissage: "Utiliser les fonctionnalités de base d'un système multitâches/multiutilisateurs"
+    numCompetence: 3
+    creeParEnseignant: false
+  - numApprentissage: "AC13.03"
+    descriptionApprentissage: "Installer et configurer un système d'exploitation et des outils de développement"
+    numCompetence: 3
+    creeParEnseignant: false
+  - numApprentissage: "AC13.04"
+    descriptionApprentissage: "Configurer un poste de travail dans un réseau d'entreprise"
+    numCompetence: 3
+    creeParEnseignant: false
+
+  - numApprentissage: "AC23.01"
+    descriptionApprentissage: "Concevoir et développer des applications communicantes"
+    numCompetence: 3
+    creeParEnseignant: false
+  - numApprentissage: "AC23.02"
+    descriptionApprentissage: "Utiliser des serveurs et des services réseaux virtualisés"
+    numCompetence: 3
+    creeParEnseignant: false
+  - numApprentissage: "AC23.03"
+    descriptionApprentissage: "Sécuriser les services et données d'un système"
+    numCompetence: 3
+    creeParEnseignant: false
+
+  - numApprentissage: "AC14.01"
+    descriptionApprentissage: "Mettre à jour et interroger une base de données relationnelle"
+    numCompetence: 4
+    creeParEnseignant: false
+  - numApprentissage: "AC14.02"
+    descriptionApprentissage: "Visualiser des données"
+    numCompetence: 4
+    creeParEnseignant: false
+  - numApprentissage: "AC14.03"
+    descriptionApprentissage: "Concevoir une base de données relationnelle à partir d'un cahier des charges"
+    numCompetence: 4
+    creeParEnseignant: false
+
+  - numApprentissage: "AC24.01"
+    descriptionApprentissage: "Optimiser les modèles de données de l'entreprise"
+    numCompetence: 4
+    creeParEnseignant: false
+  - numApprentissage: "AC24.02"
+    descriptionApprentissage: "Assurer la sécurité des données"
+    numCompetence: 4
+    creeParEnseignant: false
+  - numApprentissage: "AC24.03"
+    descriptionApprentissage: "Organiser la restitution de données à travers la programmation et la visualisation"
+    numCompetence: 4
+    creeParEnseignant: false
+  - numApprentissage: "AC24.04"
+    descriptionApprentissage: "Manipuler des données hétérogènes"
+    numCompetence: 4
+    creeParEnseignant: false
+
+  - numApprentissage: "AC15.01"
+    descriptionApprentissage: "Appréhender les besoins du client et de l'utilisateur"
+    numCompetence: 5
+    creeParEnseignant: false
+  - numApprentissage: "AC15.02"
+    descriptionApprentissage: "Mettre en place les outils de gestion de projet"
+    numCompetence: 5
+    creeParEnseignant: false
+  - numApprentissage: "AC15.03"
+    descriptionApprentissage: "Identifier les acteurs et les différentes phases d'un cycle de développement"
+    numCompetence: 5
+    creeParEnseignant: false
+  - numApprentissage: "AC15.04"
+    descriptionApprentissage: "Configurer un poste de travail dans un réseau d'entreprise"
     numCompetence: 5
     creeParEnseignant: false
 
-  - numApprentissage: "AC4.05"
-    descriptionApprentissage: "Appliquer les bonnes pratiques de sécurité web"
-    numCompetence: 4
+  - numApprentissage: "AC25.01"
+    descriptionApprentissage: "Identifier les processus présents dans une organisation en vue d'améliorer les systèmes d'information"
+    numCompetence: 5
+    creeParEnseignant: false
+  - numApprentissage: "AC25.02"
+    descriptionApprentissage: "Formaliser les besoins du client et de l'utilisateur"
+    numCompetence: 5
+    creeParEnseignant: false
+  - numApprentissage: "AC25.03"
+    descriptionApprentissage: "Identifier les critères de faisabilité d'un projet informatique"
+    numCompetence: 5
+    creeParEnseignant: false
+  - numApprentissage: "AC25.04"
+    descriptionApprentissage: "Définir et mettre en oeuvre une démarche de suivi de projet"
+    numCompetence: 5
+    creeParEnseignant: false
+
+  - numApprentissage: "AC16.01"
+    descriptionApprentissage: "Appréhender l'écosystème numérique"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC16.02"
+    descriptionApprentissage: "Découvrir les aptitudes requises selon les différents secteurs informatiques"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC16.03"
+    descriptionApprentissage: "Identifier les statuts, les fonctions et les rôles de chaque membre d'une équipe pluridicsciplinaire"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC16.04"
+    descriptionApprentissage: "Acquérir les compétences interpersonnelles pour travailler en équipe"
+    numCompetence: 6
+    creeParEnseignant: false
+
+  - numApprentissage: "AC26.01"
+    descriptionApprentissage: "Comprendre la diversité, la structure et la dimension de l'informatique dans une organisation"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC26.02"
+    descriptionApprentissage: "Appliquer une démarche pour intégrer une équipe informatique au sein d'une organisation"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC26.03"
+    descriptionApprentissage: "Mobiliser les compétences interpersonnelles pour travailler dans une équipe informatique"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC26.04"
+    descriptionApprentissage: "Rendre compte de son activité professionnelle"
+    numCompetence: 6
+    creeParEnseignant: false
+
+  - numApprentissage: "AC36.01"
+    descriptionApprentissage: "Organiser et partager une veille technologique et informationnelle"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC36.02"
+    descriptionApprentissage: "Identifier les enjeux de l'économie de l'innovation numérique"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC36.03"
+    descriptionApprentissage: "Guider la conduite du changement informatique au sein d'une organisation"
+    numCompetence: 6
+    creeParEnseignant: false
+  - numApprentissage: "AC36.04"
+    descriptionApprentissage: "Accompagner le management de projet informatique"
+    numCompetence: 6
     creeParEnseignant: false
 
 
@@ -297,21 +498,21 @@ CRITERE:
   - idCritere: 1
     numEvaluation: 1
     nomCritere: "Code fonctionnel"
-    numApprentissage: "AC1.01"
+    numApprentissage: "AC11.01"
     baremeCritere: 10.0
     modeEvaluation: "mixte"
 
   - idCritere: 2
     numEvaluation: 1
     nomCritere: "Respect du framework"
-    numApprentissage: "AC1.01"
+    numApprentissage: "AC11.01"
     baremeCritere: 12.0
     modeEvaluation: "mixte"
 
   - idCritere: 3
     numEvaluation: 2
     nomCritere: "Clarté du sprint report"
-    numApprentissage: "AC2.03"
+    numApprentissage: "AC22.03"
     baremeCritere: 15.0
     modeEvaluation: "mixte"
 
@@ -319,7 +520,7 @@ CRITERE:
   - idCritere: 4
     numEvaluation: 3
     nomCritere: "Application complète et documentée"
-    numApprentissage: "AC1.01"
+    numApprentissage: "AC21.01"
     baremeCritere: 13.0
     modeEvaluation: "mixte"
 
@@ -327,14 +528,14 @@ CRITERE:
   - idCritere: 5
     numEvaluation: 3
     nomCritere: "Présentation claire"
-    numApprentissage: "AC3.11"
+    numApprentissage: "AC23.02"
     baremeCritere: 5.0
     modeEvaluation: "mixte"
 
   - idCritere: 6
     numEvaluation: 5
     nomCritere: "Protection contre les injections"
-    numApprentissage: "AC4.05"
+    numApprentissage: "AC14.03"
     baremeCritere: 8.0
     modeEvaluation: "mixte"
 
@@ -342,7 +543,7 @@ CRITERE:
   - idCritere: 7
     numEvaluation: 6
     nomCritere: "Schéma relationnel clair"
-    numApprentissage: "AC5.02"
+    numApprentissage: "AC25.02"
     baremeCritere: 10.0
     modeEvaluation: "mixte"
 
@@ -350,7 +551,7 @@ CRITERE:
   - idCritere: 8
     numEvaluation: 7
     nomCritere: "Déploiement automatisé"
-    numApprentissage: "AC1.01"
+    numApprentissage: "AC11.01"
     baremeCritere: 12.0
     modeEvaluation: "mixte"
 
@@ -358,7 +559,7 @@ CRITERE:
   - idCritere: 9
     numEvaluation: 7
     nomCritere: "Documentation technique"
-    numApprentissage: "AC3.11"
+    numApprentissage: "AC23.03"
     baremeCritere: 8.0
     modeEvaluation: "mixte"
 

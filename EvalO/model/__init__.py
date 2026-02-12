@@ -14,7 +14,7 @@ from EvalO.model.remplir import Remplir
 from EvalO.model.posseder import Posseder
 from EvalO.model.obtenir_total import ObtenirTotal
 from EvalO.model.grille_info import GrilleInfo
-from EvalO.model.grille_note import GrilleNote
+from EvalO.model.grille_note import *
 from EvalO.model.obtenir_bonus import ObtenirBonus
 from EvalO.model.obtenir_livrable import ObtenirLivrable
 from EvalO.model.obtenir_critere import ObtenirCritere

@@ -3,9 +3,9 @@
 
 {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      {% for category, msg in messages %}
+      {% for category, message in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-          {{ msg }}
+          {{ message }}
           <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
@@ -48,11 +48,11 @@
 
 
                 {# ───── CRITÈRES ───── #}
-                {% for comp, acs_dict in form.criteres_par_competence.items() %}
+                {% for competence, acs_dict in form.criteres_par_competence.items() %}
                 {% for acs, data in acs_dict.items() %}
                 {% for critere in data.criteres %}
                 <tr class="critere-row">
-                    <td>{{ comp }}</td>
+                    <td>{{ competence }}</td>
                     <td><strong>{{ acs }}</strong><br>{{ data.description }}</td>
                     <td>{{ critere.get_nom_critere() }} ( {{ critere.get_bareme_critere() }} pts ) </td>
 
@@ -76,17 +76,17 @@
 
                 {# ───── LIVRABLES ───── #}
                 {% if form.livrables %}
-                    {% for l in form.livrables %}
+                    {% for livrable in form.livrables %}
                     <tr class="table-warning livrable-row">
                         <td colspan="2">Livrables</td>
                     
-                        <td>{{ l.get_description_livrable() }} ({{ l.get_bareme_livrable() }})</td>
+                        <td>{{ livrable.get_description_livrable() }} ({{ livrable.get_bareme_livrable() }})</td>
 
-                        {% set note_l = ObtenirLivrable.get_one(etudiant.get_id_etudiant(), l.get_id_livrable()) %}
+                        {% set note_livrable = ObtenirLivrable.get_one(etudiant.get_id_etudiant(), livrable.get_id_livrable()) %}
 
                         <td class="text-center">
-                            <input data-id-livrable="{{l.get_id_livrable()}}" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="0" max="{{ l.get_bareme_livrable() }}" step="0.05"
-                            value="{% if note_l %}{{ note_l.get_note_livrable_etudiant() }}{% else %}0{% endif %}">
+                            <input data-id-livrable="{{livrable.get_id_livrable()}}" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="0" max="{{ livrable.get_bareme_livrable() }}" step="0.05"
+                            value="{% if note_livrable %}{{ note_livrable.get_note_livrable_etudiant() }}{% else %}0{% endif %}">
                         </td>
                     </tr>
                     {% endfor %}
@@ -94,16 +94,16 @@
                 {% endif %}
                 {# ───── BONUS ───── #}
                 {% if form.bonus %}
-                {% for b in form.bonus %}
+                {% for bonus in form.bonus %}
                 <tr class="table-success bonus-row">
                     <td colspan="2">Bonus</td>
-                    <td>{{ b.get_description_bonus() }} ({{ b.get_bareme_bonus() }})</td>
+                    <td>{{ bonus.get_description_bonus() }} ({{ bonus.get_bareme_bonus() }})</td>
 
-                    {% set note_b = ObtenirBonus.get_one(etudiant.get_id_etudiant(), b.get_id_bonus()) %}
+                    {% set note_bonus = ObtenirBonus.get_one(etudiant.get_id_etudiant(), bonus.get_id_bonus()) %}
 
                     <td class="text-center">
-                        <input data-id-bonus="{{b.get_id_bonus()}}" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="0" max="{{ b.get_bareme_bonus() }}" step="0.05"
-                        value="{% if note_b %}{{ note_b.get_note_bonus_etudiant() }}{% else %}0{% endif %}">
+                        <input data-id-bonus="{{bonus.get_id_bonus()}}" data-id-etu="{{etudiant.get_id_etudiant()}}" type="number" min="0" max="{{ bonus.get_bareme_bonus() }}" step="0.05"
+                        value="{% if note_bonus %}{{ note_bonus.get_note_bonus_etudiant() }}{% else %}0{% endif %}">
                     </td>
                 </tr>
 
@@ -159,144 +159,6 @@
     <input type="hidden" value="{{form.total_individuel}}" id="total_individuel">
     <input type="hidden" value="{{evaluation.get_num_evaluation()}}" id="num_evaluation">
 </div>
-<script>
-    document.addEventListener('submit', function(e) {
-        e.preventDefault();
-        console.log("mon premier code js");
-        // Récupérer toutes les entrées de notes
-        const grille_rempli = {
-            'criteres': [],
-            'livrables': [],
-            'bonus': [],
-            'github': {}
-        };
-        const pts_par_etudiant = {};
 
-        // querySelectorAll => selecteur comme en css
-        const crit_row = document.querySelectorAll('.critere-row');
-        if (crit_row){
-        crit_row.forEach(element => {
-            console.log("hello");
-            const input = element.querySelectorAll('input');
-            input.forEach(inp => {
-                const id_critere = inp.getAttribute('data-id-critere');
-                const id_etu = inp.getAttribute('data-id-etu');
-                const note = Number(inp.value);
-                grille_rempli['criteres'].push({
-                    'id_critere': id_critere,
-                    'id_etu': id_etu,
-                    'note': note
-                });
-                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
-                
-            });
-        });
-        }
-    
-        const livrable_row = document.querySelectorAll('.livrable-row')
-        if (livrable_row){
-        livrable_row.forEach(element => {
-            const input = element.querySelectorAll('input');
-            input.forEach(inp => {
-                const id_livrable = inp.getAttribute('data-id-livrable');
-                const id_etu = inp.getAttribute('data-id-etu');
-                const note = Number(inp.value);
-                grille_rempli['livrables'].push({
-                    'id_livrable': id_livrable,
-                    'id_etu': id_etu,
-                    'note': note
-                });
-                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
-                
-            });
-        });
-        }
-        
-        const bonus_row = document.querySelectorAll('.bonus-row');
-        if (bonus_row){
-        bonus_row.forEach(element => {
-            const input = element.querySelectorAll('input');
-            input.forEach(inp => {
-                const id_bonus = inp.getAttribute('data-id-bonus');
-                const id_etu = inp.getAttribute('data-id-etu');
-                const note = Number(inp.value);
-                grille_rempli['bonus'].push({
-                    'id_bonus': id_bonus,
-                    'id_etu': id_etu,
-                    'note': note
-                });
-                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
-            });
-        });
-        const git = document.querySelectorAll('.git');
-        if (git) {
-            git.forEach(element => {
-                const id_etu = element.getAttribute('data-id-etu');
-                const note = Number(element.value);
-                grille_rempli['github'][id_etu] = note;
-                pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
-            })
-            
-            
-        }
-        }
-
-
-        // object entries permet un parcour des objet comme en python (enfin je crois...)
-        Object.entries(pts_par_etudiant).forEach(([id_etu, nbpts]) => {
-            console.log(id_etu);
-            // permet de selectionner un element avec data-... = 
-            const total = document.querySelector(`.total[data-id-etu='${id_etu}']`);
-            const note_finale = document.querySelector(`.final-grade[data-id-etu='${id_etu}']`);
-            const max_pts = Number(document.getElementById('total_individuel').value);
-            if (max_pts - nbpts < 0){
-                nbpts = max_pts;
-            }
-            total.textContent = String(nbpts.toFixed(2)) + " / " + String(max_pts.toFixed(2));
-            // toFixed(2) pour arrondir à 2 décimales
-            note_finale.textContent = total_sur_20(nbpts, max_pts).toFixed(2) + " / 20";
-            pts_par_etudiant[id_etu] = nbpts.toFixed(2);
-        }); 
-
-        console.log(grille_rempli);
-        console.log(pts_par_etudiant);
-
-
-        // -----------------------------------------
-        // Code Générer avec l'aide de ChatGPT
-        // -----------------------------------------
-        fetch('/update_grille', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            grille: grille_rempli,
-            total_par_etudiant: pts_par_etudiant,
-            num_evaluation: document.getElementById('num_evaluation').value
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if(data.success){
-                // alert('Données enregistrées avec succès !');
-            } else {
-                console.error(data.error);
-                    alert("Erreur serveur : " + data.error);
-            }
-        })
-        .catch(error => console.error('Fetch error:', error));
-            
-        });
-
-
-
-
-
-    function total_sur_20(nb_pts, total_pts) {
-        return (nb_pts / total_pts) * 20;
-    }
-
-
-</script>
+<script src="{{ url_for('static', filename='js/grille_SAE_individuel.js') }}"></script>
 {% endblock %}

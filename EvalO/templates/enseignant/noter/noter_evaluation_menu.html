@@ -1,6 +1,6 @@
 {% extends "enseignant/base_professeur.html" %}
 {% block main %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/noter_etu.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/enseignant/noter_etu.css') }}">
 <div class="container-btn-promo">
     <a href="{{ url_for('noter_evaluation_menu', promo_cible=1)}}" class="btn btn-promo {% if promo_cible == 1 %} active {% endif %}">BUT-1</a>
     <a href="{{ url_for('noter_evaluation_menu', promo_cible=2)}}" class="btn btn-promo {% if promo_cible == 2 %} active {% endif %}">BUT-2</a>
@@ -9,8 +9,8 @@
 
 <div class="container-ressource">
     {% for ressource in ressources %}
-    {% if ressource.promo_cible == promo_cible %}
-    <div class="title-block">{{ressource.nom_ressource}}</div>
+    {% if ressource.get_promo_cible() == promo_cible %}
+    <div class="title-block">{{ressource.get_nom_ressource()}}</div>
     <table class="table table-striped table-bordered table-hover">
         <thead>
             <tr>
@@ -20,9 +20,9 @@
             </tr>
         </thead>
         <tbody>
-            {% for evaluation in ressource.relation_evaluation %}
+            {% for evaluation in ressource.get_relation_evaluation() %}
             <tr>
-                <td>{{evaluation.nom_evaluation}}</td>
+                <td>{{evaluation.get_nom_evaluation()}}</td>
                 {% if evaluation.est_sae() %}
                     {% if not evaluation.get_ressource().ressource_est_en_groupe() %}
                     <td>Individuel</td>

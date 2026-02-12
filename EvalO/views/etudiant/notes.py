@@ -25,13 +25,12 @@ def envoi_git(id_etudiant, num_evaluation):
     form_lien_git = FormLienGit(num_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
     groupes = etudiant.get_relation_appartenir()
-    appartenances = (db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant,
-                                                                      Groupe.num_evaluation == num_evaluation).first())
+    appartenances = db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant, Groupe.num_evaluation == num_evaluation).first()
     if form_lien_git.validate_on_submit():
         try:
             if appartenances:
                 groupe = appartenances.get_relation_groupe()
-                groupe.set_lien_git(form_lien_git.lien_git.data)
+                groupe.set_lien_git(form_lien_git.get_lien_git())
                 db.session.commit()
                 flash("Opération réussie.", "success")
             else:
@@ -55,11 +54,11 @@ def notes_par_competences(id_etudiant):
 
     moyenne_generale = etudiant.moyenne_generale()
 
-    promo_etudiants = Etudiant.query.filter_by(annee_but=etudiant.annee_but).all()
+    promo_etudiants = Etudiant.query.filter_by(annee_but=etudiant.get_annee_but()).all()
 
     moyennes_promo = [
-        e.moyenne_generale() for e in promo_etudiants
-        if e.moyenne_generale() is not None
+        etudiant_promo.moyenne_generale() for etudiant_promo in promo_etudiants
+        if etudiant_promo.moyenne_generale() is not None
     ]
 
     if moyennes_promo:
@@ -71,7 +70,7 @@ def notes_par_competences(id_etudiant):
 
     data = []
     for competence in competences:
-        moyenne_c = etudiant.moyenne_competence(competence)
+        moyenne_competence = etudiant.moyenne_competence(competence)
         rang = etudiant.rang_competence(competence)
 
         ressources_data = []
@@ -80,7 +79,7 @@ def notes_par_competences(id_etudiant):
             coeff = ressource.get_coef_ressource(competence.get_num_competence())
             ressources_data.append({"nom_ressource": ressource.get_nom_ressource(), "note": note, "coeff": coeff})
 
-        data.append({"competence": competence.get_nom_competence(), "moyenne": moyenne_c, "rang": rang, "ressources": ressources_data})
+        data.append({"competence": competence.get_nom_competence(), "moyenne": moyenne_competence, "rang": rang, "ressources": ressources_data})
 
     return render_template("etudiant/notes/notes_par_competences.html", etudiant=etudiant, competences=data, moyenne_generale=moyenne_generale,
                            moyenne_promo=moyenne_promo_generale, max_promo=max_promo, min_promo=min_promo, est_etudiant=isinstance(current_user, Etudiant), title="Notes par compétences",
@@ -89,10 +88,10 @@ def notes_par_competences(id_etudiant):
 @app.route("/etudiant/<int:id_etudiant>/dernieres-notes")
 @etudiant_required()
 def dernieres_notes(id_etudiant):
-    les_evaluations = Evaluation.all()
+    evaluations = Evaluation.all()
     etudiant = session.query(Etudiant).filter_by(id_etudiant=id_etudiant).first()
     list_evals_bonne_annee = []
-    for evaluation in les_evaluations:
+    for evaluation in evaluations:
         ressource = evaluation.get_ressource()
         if ressource.get_promo_cible() == etudiant.get_annee_but():
             list_evals_bonne_annee.append(evaluation)
@@ -100,15 +99,15 @@ def dernieres_notes(id_etudiant):
     evaluations = [evaluation for evaluation in list_evals_bonne_annee if evaluation.get_date() > date_min_evaluations]
     non_sae = [evaluation_non_sae for evaluation_non_sae in evaluations if evaluation_non_sae.get_ressource() and evaluation_non_sae.get_ressource().ressource_est_sae() == False]
     sae = [evaluation_sae for evaluation_sae in evaluations if evaluation_sae.get_ressource() and evaluation_sae.get_ressource().ressource_est_sae() == True]
-    return render_template("etudiant/notes/dernieres_notes.html", eval_sae=sae, eval_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
+    return render_template("etudiant/notes/dernieres_notes.html", evaluations_sae=sae, evaluations_non_sae=non_sae, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Dernières notes", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/evaluations/<int:num_evaluation>/statistiques")
 @etudiant_required()
 def pop_up_statistiques(id_etudiant, num_evaluation):
-    les_evaluations = Evaluation.all()
+    evaluations = Evaluation.all()
     etudiant = Etudiant.get_one(id_etudiant)
     list_evals_bonne_annee = []
-    for evaluation in les_evaluations:
+    for evaluation in evaluations:
         ressource = evaluation.get_ressource()
         if ressource.get_promo_cible() == etudiant.get_annee_but():
             list_evals_bonne_annee.append(evaluation)
@@ -119,9 +118,9 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
 
     note_eleve=Recevoir.get_one(id_etudiant, num_evaluation).get_note_finale()
     obtenir_total = ObtenirTotal.get_one(id_etudiant, num_evaluation)
-    note_auto_eval = obtenir_total.get_note_auto_eval() if obtenir_total else None
+    note_auto_evaluation=obtenir_total.get_note_auto_eval() if obtenir_total else None
     evaluation=Evaluation.get_one(num_evaluation)
-    moyenne_eval=evaluation.moyenne_evaluation()
+    moyenne_evaluation=evaluation.moyenne_evaluation()
     note_min=evaluation.min_promo()
     note_max=evaluation.max_promo()
     etudiant=Etudiant.get_one(id_etudiant)
@@ -131,8 +130,8 @@ def pop_up_statistiques(id_etudiant, num_evaluation):
                            id_etudiant=id_etudiant,
                            evaluation=evaluation,
                            note_eleve=note_eleve,
-                           auto_evaluation=note_auto_eval,
-                           note_moyenne=moyenne_eval,
+                           auto_evaluation=note_auto_evaluation,
+                           note_moyenne=moyenne_evaluation,
                            note_maximum=note_max,
                            note_minimum=note_min,
                            eval_non_sae=non_sae,
@@ -167,9 +166,9 @@ def notes_par_ressource(id_etudiant):
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/")
 @etudiant_required()
 def notes_par_sae(id_etudiant):
-    les_sae = Ressource.all()
+    ressources = Ressource.all()
     etudiant = Etudiant.get_one(id_etudiant)
-    return render_template("etudiant/notes/notes_par_sae.html", saes=les_sae, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
+    return render_template("etudiant/notes/notes_par_sae.html", ressources=ressources, etudiant=etudiant, id_etudiant=id_etudiant, est_etudiant=isinstance(current_user, Etudiant), title="Notes par SAE", subtitle="")
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-sae/<int:num_evaluation>/feedback")
 @etudiant_required()
@@ -177,10 +176,11 @@ def consulter_feedback(id_etudiant, num_evaluation):
     etudiant=Etudiant.get_one(id_etudiant)
     evaluation=Evaluation.get_one(num_evaluation)
     recevoir=Recevoir.get_one(id_etudiant, num_evaluation)
+    retour_url = request.args.get("next") or url_for("notes_par_sae", id_etudiant=id_etudiant)
     if recevoir is not None:
         feedback=recevoir.get_feedback()
-        return render_template("etudiant/evaluations/consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="")
-    return redirect(url_for("notes_par_sae", id_etudiant=id_etudiant))
+        return render_template("etudiant/evaluations/consulter_feedback.html", etudiant=etudiant, evaluation=evaluation, feedback=feedback, id_etudiant=etudiant.get_id_etudiant(),est_etudiant=isinstance(current_user, Etudiant), title="Feedback", subtitle="", retour_url=retour_url)
+    return redirect(retour_url)
 
 @app.route("/auto-eval/<int:id_etudiant>/<string:vue_associee>/<int:num_evaluation>", methods=["GET"])
 @etudiant_required()
@@ -200,21 +200,21 @@ def auto_eval(id_etudiant, num_evaluation, vue_associee):
 @etudiant_required()
 def inserer_auto_eval(id_etudiant, num_evaluation):
     form = AutoEvalForm()
-    if form.note.data < 0 or form.note.data > 20:
+    if form.get_note() < 0 or form.get_note() > 20:
         flash("La note doit être comprise entre 0 et 20.", "warning")
         return redirect(url_for("auto_eval", id_etudiant=id_etudiant, num_evaluation=num_evaluation, vue_associee="inserer_auto_eval"))
     if form.validate_on_submit():
         try:
             auto_eval = ObtenirTotal.get_one(id_etudiant, num_evaluation)
             if auto_eval:
-                auto_eval.note_auto_eval = form.note.data
+                auto_eval.note_auto_eval = form.get_note()
             else:
                 auto_eval = ObtenirTotal(id_etudiant=id_etudiant,
                                             num_evaluation=num_evaluation,
-                                            note_auto_eval=form.note.data)
+                                            note_auto_eval=form.get_note())
                 db.session.add(auto_eval)
             db.session.commit()
-            flash(f"Votre note pour l'auto-eval est {form.note.data}/20", "success")
+            flash(f"Votre note pour l'auto-eval est {form.get_note()}/20", "success")
         except Exception as e:
             db.session.rollback()
             flash("Erreur lors de l'envoi de l'auto-évaluation : " + str(e), "danger")

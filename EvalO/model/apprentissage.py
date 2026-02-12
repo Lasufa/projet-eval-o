@@ -7,7 +7,7 @@ class Apprentissage(db.Model):
     __tablename__ = 'APPRENTISSAGE'
 
     num_apprentissage = db.Column(db.String(10), primary_key=True)
-    desc_apprentissage = db.Column(db.String(50))
+    desc_apprentissage = db.Column(db.String(200))
     num_competence = db.Column(db.Integer, ForeignKey('COMPETENCE.num_competence'),)
     cree_par_enseignant = db.Column(db.Boolean, default=False)
 
@@ -44,6 +44,19 @@ class Apprentissage(db.Model):
         liste_des_acs = []
         for ac in les_acs:
             liste_des_acs.append((ac.get_num_apprentissage(), ac.get_description_apprentissage()))
+        return liste_des_acs
+    
+    @classmethod
+    def liste_acs_avec_competence(cls) -> list:
+        """Retourne la liste des ACS avec leur compétence associée au format JSON"""
+        les_acs = cls.all()
+        liste_des_acs = []
+        for ac in les_acs:
+            liste_des_acs.append({
+                'id': ac.get_num_apprentissage(),
+                'nom': f"{ac.get_num_apprentissage()} - {ac.get_description_apprentissage()}",
+                'competence_id': str(ac.get_num_competence())
+            })
         return liste_des_acs
 
     @classmethod

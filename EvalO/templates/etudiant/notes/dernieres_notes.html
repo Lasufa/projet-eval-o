@@ -11,14 +11,14 @@
         </tr>
     </thead>
     <tbody>
-        {% for evaluation in eval_non_sae %}
+        {% for evaluation in evaluations_non_sae %}
         <tr>
             {% set namespace_evaluation = namespace(found=False, note=None, moyenne=None) %}
-            {% for relation in evaluation.get_relation_recevoir() %}
-            {% if relation.get_id_etudiant() == id_etudiant %}
+            {% for relation_recevoir in evaluation.get_relation_recevoir() %}
+            {% if relation_recevoir.get_id_etudiant() == id_etudiant %}
             {% set namespace_evaluation.found = True %}
-            {% set namespace_evaluation.note = relation.get_note_finale() %}
-            {% set namespace_evaluation.moyenne = relation.get_relation_evaluation().moyenne_evaluation() %}
+            {% set namespace_evaluation.note = relation_recevoir.get_note_finale() %}
+            {% set namespace_evaluation.moyenne = relation_recevoir.get_relation_evaluation().moyenne_evaluation() %}
             {% endif %}
             {% endfor %}
             <td>{{ evaluation.get_nom_evaluation() }}</td>
@@ -32,6 +32,7 @@
                 {% if namespace_evaluation.found %}
                 <a href="{{ url_for('pop_up_statistiques', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path) }}"
                     class="btn btn-violet">Statistiques</a>
+                <a href="{{ url_for('consulter_feedback', id_etudiant=id_etudiant, num_evaluation=evaluation.get_num_evaluation(), next=request.full_path)}}"class="btn btn-violet">Feedback</a>
                 {% endif %}
             </td>
         </tr>
@@ -50,14 +51,14 @@
         </tr>
     </thead>
     <tbody>
-        {% for evaluation in eval_sae %}
+        {% for evaluation in evaluations_sae %}
         <tr>
             {% set namespace_evaluation = namespace(found=False, note=None, moyenne=None) %}
-            {% for relation in evaluation.get_relation_recevoir() %}
-            {% if relation.get_id_etudiant() == id_etudiant %}
+            {% for relation_recevoir in evaluation.get_relation_recevoir() %}
+            {% if relation_recevoir.get_id_etudiant() == id_etudiant %}
             {% set namespace_evaluation.found = True %}
-            {% set namespace_evaluation.note = relation.get_note_finale() %}
-            {% set namespace_evaluation.moyenne = relation.get_relation_evaluation().moyenne_evaluation() %}
+            {% set namespace_evaluation.note = relation_recevoir.get_note_finale() %}
+            {% set namespace_evaluation.moyenne = relation_recevoir.get_relation_evaluation().moyenne_evaluation() %}
             {% endif %}
             {% endfor %}
             <td>{{ evaluation.get_nom_evaluation() }}</td>

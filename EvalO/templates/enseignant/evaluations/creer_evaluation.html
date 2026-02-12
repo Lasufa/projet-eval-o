@@ -1,13 +1,13 @@
 {% extends "enseignant/base_professeur.html" %}
 {% block main %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/creer_evaluation.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/enseignant/creer_evaluation.css') }}">
     <div class="container-profil">
         <section class="icon-profil">
             <i class="fa-solid fa-user"></i>
         </section>
         <section class="infos-profil">
             <p>Bienvenue professeur </p>
-            <p>{{ professeur }}</p>
+            <p>{{ professeur.get_prenom_enseignant() }} {{ professeur.get_nom_enseignant() }}</p>
         </section>
     </div>
     <div class="btns-creation-evaluation">

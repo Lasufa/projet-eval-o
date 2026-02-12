@@ -1,20 +1,20 @@
 {% extends "enseignant/base_professeur.html" %}
 {% block main %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/gerer_evaluations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/enseignant/gerer_evaluations.css') }}">
     <div class="container-profil">
         <section class="icon-profil">
             <i class="fa-solid fa-user"></i>
         </section>
         <section class="infos-profil">
             <p>Bienvenue professeur</p>
-            <p>{{ professeur }}</p>
+            <p>{{ professeur.get_prenom_enseignant() }} {{ professeur.get_nom_enseignant() }}</p>
         </section>
     </div>
     {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      {% for category, msg in messages %}
+      {% for category, message in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-          {{ msg }}
+          {{ message }}
           <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
