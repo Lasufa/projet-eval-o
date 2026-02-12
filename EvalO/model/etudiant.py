@@ -226,7 +226,7 @@ class Etudiant(db.Model, UserMixin):
 
         obtenir_total = ObtenirTotal.get_one(evaluation.get_num_evaluation(), self.id_etudiant)
 
-        if obtenir_total and obtenir_total.get_note_git_etudiant() is None:
+        if obtenir_total and obtenir_total.get_note_git_etudiant() is not None:
             total_etudiant += obtenir_total.get_note_git_etudiant()
 
         return total_etudiant, total

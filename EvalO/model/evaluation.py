@@ -208,16 +208,19 @@ class Evaluation(db.Model):
         all_etudiant_note = [Etudiant.get_one(id_etudiant) for id_etudiant in all_id_etudiant] 
         for etudiant in all_etudiant_note:
             total_etudiant,total = etudiant.get_pts_individuel(self)
-            obtenir_total = ObtenirTotal.get_one(self.num_evaluation, etudiant.id_etudiant)
+            print(total_etudiant, total)
+            obtenir_total = ObtenirTotal.get_one(etudiant.id_etudiant, self.num_evaluation)
             if obtenir_total is not None:
-                obtenir_total.set_note_etudiant(total_etudiant)
+                obtenir_total.set_note_etudiant(total_etudiant) 
                 db.session.commit()
 
-            note_finale = round((total_etudiant / total) * 20) if total > 0 else 0.0   
+            note_finale = round((total_etudiant / total) * 20, 2) if total > 0 else 0.0   
 
-            recevoir = Recevoir.get_one(self.num_evaluation, etudiant.id_etudiant)
+            recevoir = Recevoir.get_one(etudiant.id_etudiant, self.num_evaluation)
+            print(recevoir)
             if recevoir is not None:
                 recevoir.set_note_finale(note_finale)
+                print(f"note finale : {note_finale}")
                 db.session.commit()
     
     def update_note_groupe(self):
@@ -225,14 +228,14 @@ class Evaluation(db.Model):
         for groupe in all_groupe:
             total_groupe , total_global_groupes = groupe.get_pts_groupe(self)
             print(total_groupe, total_global_groupes)
-            note_finale_groupe = round((total_groupe / total_global_groupes) * 20) if total_global_etudiants > 0 else 0.0
+            note_finale_groupe = round((total_groupe / total_global_groupes) * 20, 2) if total_global_etudiants > 0 else 0.0
             groupe.set_note_groupe(total_groupe)
             db.session.commit()
             for etudiant in groupe.membres_du_groupe():
                 total_etudiant, total_global_etudiants = etudiant.get_pts_individuel(self)
                 print(total_etudiant, total_global_etudiants)
-                note_finale_individuelle = round((total_etudiant / total_global_etudiants) * 20) if total_global_etudiants > 0 else 0.0 
-                obtenir_total = ObtenirTotal.get_one(self.num_evaluation, etudiant.id_etudiant)
+                note_finale_individuelle = round((total_etudiant / total_global_etudiants) * 20, 2) if total_global_etudiants > 0 else 0.0 
+                obtenir_total = ObtenirTotal.get_one(etudiant.id_etudiant, self.num_evaluation)
                 if obtenir_total is not None:
                     obtenir_total.set_note_etudiant(total_etudiant) 
                     db.session.commit()

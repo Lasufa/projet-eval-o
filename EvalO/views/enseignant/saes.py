@@ -372,10 +372,10 @@ def inserer_sae(promo_cible, key_evaluation):
 
             new_evaluation = Evaluation.get_one(existing_eval.get_num_evaluation())
 
-            # if not new_evaluation.get_ressource().ressource_est_en_groupe():
-            #     new_evaluation.update_note_inidviduel()
-            # else:
-            #     new_evaluation.update_note_groupe()
+            if not new_evaluation.get_ressource().ressource_est_en_groupe():
+                new_evaluation.update_note_inidviduel()
+            else:
+                new_evaluation.update_note_groupe()
 
             flash("modifiction effective.", "success")
         except Exception as e:
