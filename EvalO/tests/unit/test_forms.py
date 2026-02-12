@@ -78,7 +78,7 @@ def test_ajouter_critere_form(monkeypatch, app_context):
     monkeypatch.setattr(Competence, 'liste_competences', lambda: [('1', 'Comp 1')])
     monkeypatch.setattr(Apprentissage, 'liste_acs', lambda: [('1', 'ACS 1')])
     form = AjouterCritereForm()
-    assert form.acs_associe.choices == [('1', 'ACS 1')]
+    assert len(form.acs_associe.choices) == 0 # On init les acs_associe à une liste vide
 
 
 # ---------- TESTS DE VALIDATION ET DATA ----------
