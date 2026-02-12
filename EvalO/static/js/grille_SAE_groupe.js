@@ -68,7 +68,7 @@ document.addEventListener('submit', function(e) {
             const id_etu = git.getAttribute('data-id-etu');
             const note = Number(git.value);
             grille_rempli['github'] = {
-                id_etu : note
+                [id_etu] : note
             };
             pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
         }
