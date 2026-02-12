@@ -229,6 +229,7 @@ class Etudiant(db.Model, UserMixin):
         if obtenir_total and obtenir_total.get_note_git_etudiant() is not None:
             total_etudiant += obtenir_total.get_note_git_etudiant()
 
+        print(f"total etudiant : {total_etudiant}, total : {total}")
         return total_etudiant, total
     
 
