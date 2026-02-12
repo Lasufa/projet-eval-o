@@ -13,7 +13,7 @@ def rejoindre_groupe(id_etudiant, num_evaluation):
     form_rejoindre_un_groupe = RejoindreUnGroupeForm(num_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
     if form_rejoindre_un_groupe.validate_on_submit():
-        id_groupe = form_rejoindre_un_groupe.nom_groupe.data
+        id_groupe = form_rejoindre_un_groupe.get_nom_groupe()
         groupe = Groupe.get_one(id_groupe)
 
         if groupe.get_num_evaluation() != num_evaluation:

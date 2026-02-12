@@ -49,8 +49,8 @@ def update_acs(num_apprentissage):
     )
     if form_creer_acs.validate_on_submit():
         try:
-            apprentissage.set_description_apprentissage(form_creer_acs.description_acs.data)
-            apprentissage.set_num_competence(form_creer_acs.combo_box_competences.data)
+            apprentissage.set_description_apprentissage(form_creer_acs.get_description_acs())
+            apprentissage.set_num_competence(form_creer_acs.get_combo_box_competences())
             db.session.commit()
             flash("Opération réussie.", "success")
         except Exception as e:
@@ -92,13 +92,13 @@ def insert_acs():
     form_creer_acs = CreerACSForm()
     if form_creer_acs.validate_on_submit():
         try:
-            if Apprentissage.get_one(form_creer_acs.nom_acs.data) is not None:
-                flash(f"L'ACS {form_creer_acs.nom_acs.data} existe déjà., veuillé changer le nom", "danger")
+            if Apprentissage.get_one(form_creer_acs.get_nom_acs()) is not None:
+                flash(f"L'ACS {form_creer_acs.get_nom_acs()} existe déjà., veuillé changer le nom", "danger")
             else:
                 inserted_acs = Apprentissage(
-                    num_apprentissage=form_creer_acs.nom_acs.data,
-                    desc_apprentissage=form_creer_acs.description_acs.data,
-                    num_competence=form_creer_acs.combo_box_competences.data
+                    num_apprentissage=form_creer_acs.get_nom_acs(),
+                    desc_apprentissage=form_creer_acs.get_description_acs(),
+                    num_competence=form_creer_acs.get_combo_box_competences()
                 )
                 db.session.add(inserted_acs)
                 db.session.commit()

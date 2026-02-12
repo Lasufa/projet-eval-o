@@ -89,11 +89,11 @@ def modif_info_sae(promo_cible, key_evaluation):
         if evaluation.get_nom_evaluation() in evaluations:
             flash("Le nom de l'évaluation existe déjà. Veuillez en choisir un autre.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        evaluation.set_nom_evaluation(form_creer_sae.nom_sae.data)
-        evaluation.set_coef(form_creer_sae.coef_sae.data)
-        evaluation.set_id_ressource(form_creer_sae.combo_box_ressource.data)
-        evaluation.set_description(form_creer_sae.description.data)
-        evaluation.set_git_demande(form_creer_sae.checkbox_demander_git.data == 'O')
+        evaluation.set_nom_evaluation(form_creer_sae.get_nom_sae())
+        evaluation.set_coef(form_creer_sae.get_coef_sae())
+        evaluation.set_id_ressource(form_creer_sae.get_combo_box_ressource())
+        evaluation.set_description(form_creer_sae.get_description())
+        evaluation.set_git_demande(form_creer_sae.get_checkbox_demander_git() == 'O')
         cache.set(key_evaluation, evaluation, timeout=3000)
         session.commit()
         flash("Informations mises à jour avec succès.", "success")
@@ -109,18 +109,19 @@ def ajouter_critere_sae(promo_cible, key_evaluation):
     en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_critere = AjouterCritereForm(engroupe=en_groupe)
     if form_ajouter_critere.validate_on_submit():
-        if form_ajouter_critere.nbr_points_critere.data <= 0 or form_ajouter_critere.nbr_points_critere.data >= 1000:
-            flash("Le barème du critère doit être supérieur à 0 et inférieur à 1000.", "danger")
+
+        en_groupe = form_ajouter_critere.get_mode_eval()
+
+        if form_ajouter_critere.get_nbr_points_critere() <= 0 or form_ajouter_critere.get_nbr_points_critere() >= 1000:
+            flash("Le barème du critere doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
-        num_eval = evaluation.get_num_evaluation() if evaluation.get_num_evaluation() else 0
-        critere = Critere(
-            id_critere=Critere.get_available_id(), 
-            num_evaluation=num_eval,
-            nom_critere=form_ajouter_critere.nom_critere.data,
-            bareme_critere=form_ajouter_critere.nbr_points_critere.data,
-            mode_evaluation=form_ajouter_critere.mode_eval.data,
-            num_apprentissage=form_ajouter_critere.acs_associe.data
-        )
+
+        critere = Critere(id_critere=Critere.get_available_id(), num_evaluation=evaluation.get_num_evaluation(),
+                          nom_critere=form_ajouter_critere.get_nom_critere(),
+                          bareme_critere=form_ajouter_critere.get_nbr_points_critere(),
+                          mode_evaluation=en_groupe,
+                          num_apprentissage=form_ajouter_critere.get_acs_associe())
+
         evaluation.get_relation_critere().append(critere)
         cache.set(key_evaluation, evaluation, timeout=3000)
         flash(f"Critère {critere.get_nom_critere()} ajouté avec succès.", "success")
@@ -154,13 +155,13 @@ def ajouter_livrable_sae(promo_cible, key_evaluation):
     en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_livrable = AjouterLivrableForm(engroupe=en_groupe)
     if form_ajouter_livrable.validate_on_submit():
-        en_groupe = form_ajouter_livrable.mode_eval.data
-        if form_ajouter_livrable.nbr_points_livrable.data <= 0 or form_ajouter_livrable.nbr_points_livrable.data >= 1000:
+        en_groupe = form_ajouter_livrable.get_mode_eval()
+        if form_ajouter_livrable.get_nbr_points_livrable() <= 0 or form_ajouter_livrable.get_nbr_points_livrable() >= 1000:
             flash("Le barème du livrable doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         livrable = Livrable(id_livrable=Livrable.get_available_id(), num_evaluation=evaluation.get_num_evaluation(),
-                            description_livrable=form_ajouter_livrable.nom_livrable.data,
-                            bareme_livrable=form_ajouter_livrable.nbr_points_livrable.data,
+                            description_livrable=form_ajouter_livrable.get_nom_livrable(),
+                            bareme_livrable=form_ajouter_livrable.get_nbr_points_livrable(),
                             mode_evaluation=en_groupe)
 
         evaluation.get_relation_livrables().append(livrable)
@@ -192,13 +193,13 @@ def ajouter_bonus_sae(promo_cible, key_evaluation):
     en_groupe = evaluation.get_ressource().ressource_est_en_groupe() if evaluation.get_ressource() else False
     form_ajouter_bonus = AjouterBonusForm(engroupe=en_groupe)
     if form_ajouter_bonus.validate_on_submit():
-        en_groupe = form_ajouter_bonus.mode_eval.data
-        if form_ajouter_bonus.nbr_points_bonus.data <= 0 or form_ajouter_bonus.nbr_points_bonus.data >= 1000:
+        en_groupe = form_ajouter_bonus.get_mode_eval()
+        if form_ajouter_bonus.get_nbr_points_bonus() <= 0 or form_ajouter_bonus.get_nbr_points_bonus() >= 1000:
             flash("Le barème du bonus doit être supérieur à 0 et inferieur à 1000.", "danger")
             return redirect(url_for('creer_sae_menu', promo_cible=promo_cible, key_evaluation=key_evaluation))
         bonus = Bonus(id_bonus=Bonus.get_available_id(), num_evaluation=evaluation.get_num_evaluation(),
-                      description_bonus=form_ajouter_bonus.nom_bonus.data,
-                      bareme_bonus=form_ajouter_bonus.nbr_points_bonus.data,
+                      description_bonus=form_ajouter_bonus.get_nom_bonus(),
+                      bareme_bonus=form_ajouter_bonus.get_nbr_points_bonus(),
                       mode_evaluation=en_groupe)
 
         evaluation.get_relation_bonus().append(bonus)

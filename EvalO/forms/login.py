@@ -21,6 +21,15 @@ class LoginEnseignantForm(FlaskForm):
         if passwd == un_enseignant.mot_de_passe:
             return un_enseignant
         return None
+    
+    def get_nom_enseignant(self):
+        return self.nom_enseignant.data
+    
+    def get_mot_de_passe(self):
+        return self.mot_de_passe.data
+    
+    def get_next(self):
+        return self.next.data
 
 
 class LoginEtudiantForm(FlaskForm):
@@ -40,3 +49,12 @@ class LoginEtudiantForm(FlaskForm):
         if passwd == un_etudiant.mot_de_passe:
             return un_etudiant
         return None
+    
+    def get_nom_etudiant(self):
+        return self.nom_etudiant.data
+    
+    def get_mot_de_passe(self):
+        return self.mot_de_passe.data
+    
+    def get_next(self):
+        return self.next.data

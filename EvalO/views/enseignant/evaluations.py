@@ -32,9 +32,9 @@ def save_eval_simple(num_evaluation, promo_cible):
     form = CreerEvaluationForm(promo_cible)
     if form.validate_on_submit():
         try:
-            evaluation.set_nom_evaluation(form.nom_evaluation.data)
-            evaluation.set_coef(form.coef_evaluation.data)
-            evaluation.set_id_ressource(form.combo_box_ressource.data)
+            evaluation.set_nom_evaluation(form.get_nom_evaluation())
+            evaluation.set_coef(form.get_coef_evaluation())
+            evaluation.set_id_ressource(form.get_combo_box_ressource())
             db.session.commit()
             flash("Opération réussie.", "success")
         except Exception as e:
@@ -101,9 +101,9 @@ def insert_eval_simple(promo_cible):
     form = CreerEvaluationForm(promo_cible)
     if form.validate_on_submit():
         try:
-            inserted_evaluation = Evaluation(nom_evaluation=form.nom_evaluation.data,
-                                             coef_evaluation=form.coef_evaluation.data,
-                                             id_ressource=form.combo_box_ressource.data,
+            inserted_evaluation = Evaluation(nom_evaluation=form.get_nom_evaluation(),
+                                             coef_evaluation=form.get_coef_evaluation(),
+                                             id_ressource=form.get_combo_box_ressource(),
                                              description_evaluation="",
                                              date_creation=datetime.now().date(),
                                              git_demande=False)

@@ -18,6 +18,21 @@ class CreerSaeForm(FlaskForm):
 
     description = TextAreaField('Description/Consignes de la SAE', validators=[DataRequired()])
 
+    def get_nom_sae(self):
+        return self.nom_sae.data
+    
+    def get_combo_box_ressource(self):
+        return self.combo_box_ressource.data
+    
+    def get_coef_sae(self):
+        return self.coef_sae.data
+    
+    def get_checkbox_demander_git(self):
+        return self.checkbox_demander_git.data
+    
+    def get_description(self):
+        return self.description.data
+    
 class CreerACSForm(FlaskForm):
 
     def __init__(self, *args, **kwargs):
@@ -27,6 +42,15 @@ class CreerACSForm(FlaskForm):
     nom_acs = StringField('Nom de l\'ACS (Exemple : "AC1.01")', validators=[DataRequired()])
     combo_box_competences = SelectField('Compétence associée' ,validators=[DataRequired()])
     description_acs = TextAreaField('Description de l\'ACS', validators=[DataRequired()])
+
+    def get_nom_acs(self):
+        return self.nom_acs.data
+    
+    def get_combo_box_competences(self):
+        return self.combo_box_competences.data
+    
+    def get_description_acs(self):
+        return self.description_acs.data
 
 class AjouterCritereForm(FlaskForm):
     def __init__(self, engroupe=False, *args, **kwargs):
@@ -44,6 +68,18 @@ class AjouterCritereForm(FlaskForm):
     acs_associe = SelectField('ACS associé', validators=[DataRequired()], validate_choice=False)
     mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
 
+    def get_nom_critere(self):
+        return self.nom_critere.data
+    
+    def get_nbr_points_critere(self):
+        return self.nbr_points_critere.data
+    
+    def get_acs_associe(self):
+        return self.acs_associe.data
+    
+    def get_mode_eval(self):
+        return self.mode_eval.data
+
 class AjouterLivrableForm(FlaskForm):
 
     def __init__(self, engroupe=False, *args, **kwargs):
@@ -56,6 +92,15 @@ class AjouterLivrableForm(FlaskForm):
     nom_livrable = StringField('Nom du livrable', validators=[DataRequired()])
     nbr_points_livrable = FloatField('Nombre de points du livrable', validators=[DataRequired()])
     mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
+
+    def get_nom_livrable(self):
+        return self.nom_livrable.data
+    
+    def get_nbr_points_livrable(self):
+        return self.nbr_points_livrable.data
+
+    def get_mode_eval(self):
+        return self.mode_eval.data
 
 class AjouterBonusForm(FlaskForm):
 
@@ -70,3 +115,12 @@ class AjouterBonusForm(FlaskForm):
     nom_bonus = StringField('Nom du bonus', validators=[DataRequired()])
     nbr_points_bonus = FloatField('Nombre de points du bonus', validators=[DataRequired()])
     mode_eval = SelectField('Critère individuel ou en groupe', validators=[DataRequired()])
+
+    def get_nom_bonus(self):
+        return self.nom_bonus.data
+    
+    def get_nbr_points_bonus(self):
+        return self.nbr_points_bonus.data
+    
+    def get_mode_eval(self):
+        return self.mode_eval.data

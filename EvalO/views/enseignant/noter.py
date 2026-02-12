@@ -334,7 +334,7 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
         etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in etudiants_notes}
         form_noter_etudiant = ChoisirEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
         if form_noter_etudiant.validate_on_submit():
-            etudiant = Etudiant.get_one(form_noter_etudiant.combo_box_etudiant.data)
+            etudiant = Etudiant.get_one(form_noter_etudiant.get_combo_box_etudiant())
 
             membres_groupe = [etudiant]
 
@@ -372,8 +372,8 @@ def noter_grille_SAE_groupe(num_evaluation, id_groupe):
             groupe = Groupe.get_one(id_groupe)
             note_critere = GrilleNoteGroupe(id_groupe, num_evaluation)
         else:
-            groupe = Groupe.get_one(form_noter_groupe.combo_box_groupe.data)
-            note_critere = GrilleNoteGroupe(form_noter_groupe.combo_box_groupe.data, num_evaluation)
+            groupe = Groupe.get_one(form_noter_groupe.get_combo_box_groupe())
+            note_critere = GrilleNoteGroupe(form_noter_groupe.get_combo_box_groupe(), num_evaluation)
 
         appartenir = session.query(Appartenir).filter_by(id_groupe=groupe.get_id_groupe()).all()
 
@@ -445,13 +445,13 @@ def insert_note(num_evaluation):
     etudiant_a_retirer =  {etudiant_note.get_etudiant(etudiant_note.get_id_etudiant()) for etudiant_note in etudiants_note}
     form_noter_etudiant = NoterEtudiantForm(promo_cible=evaluation.get_ressource().get_promo_cible(), etudiants_a_retirer=etudiant_a_retirer)
     if form_noter_etudiant.validate_on_submit():
-        if form_noter_etudiant.note.data < 0 or form_noter_etudiant.note.data > 20:
+        if form_noter_etudiant.get_note() < 0 or form_noter_etudiant.get_note() > 20:
             flash("La note doit être comprise entre 0 et 20.", "warning")
         else:
             try:
-                nouvelle_note = Recevoir(id_etudiant=form_noter_etudiant.combo_box_etudiant.data,
+                nouvelle_note = Recevoir(id_etudiant=form_noter_etudiant.get_combo_box_etudiant(),
                                         num_evaluation=num_evaluation,
-                                        note_finale=form_noter_etudiant.note.data)
+                                        note_finale=form_noter_etudiant.get_note())
                 db.session.add(nouvelle_note)
                 db.session.commit()
             except Exception as e:
@@ -470,17 +470,17 @@ def insert_note_groupe(num_evaluation):
     groupe_a_retier =  {groupe.get_id_groupe() for groupe in groupes if groupe.get_note_groupe() is not None}
     form_noter_groupe = NoterGroupeForm(evaluation.get_num_evaluation(), groupe_a_retirer=groupe_a_retier)
     if form_noter_groupe.validate_on_submit():
-        if form_noter_groupe.note.data < 0 or form_noter_groupe.note.data > 20:
+        if form_noter_groupe.get_note() < 0 or form_noter_groupe.get_note() > 20:
             flash("La note doit être comprise entre 0 et 20.", "warning")
         else:
             try:
-                groupe = Groupe.get_one(form_noter_groupe.combo_box_groupe.data)
-                groupe.set_note_groupe(form_noter_groupe.note.data)
+                groupe = Groupe.get_one(form_noter_groupe.get_combo_box_groupe())
+                groupe.set_note_groupe(form_noter_groupe.get_note())
 
                 for membre in groupe.membres_du_groupe():
                     nouvelle_note = Recevoir(id_etudiant=membre.get_id_etudiant(),
                                             num_evaluation=num_evaluation,
-                                            note_finale=form_noter_groupe.note.data)
+                                            note_finale=form_noter_groupe.get_note())
                     db.session.add(nouvelle_note)
                 db.session.commit()
             except Exception as e:
@@ -628,7 +628,7 @@ def submit_feedback(num_evaluation, id_etudiant):
     if form_feedback.validate_on_submit():
         try:
             recevoir = session.query(Recevoir).filter_by(num_evaluation=num_evaluation, id_etudiant=id_etudiant).first()
-            recevoir.set_feedback(form_feedback.feedback.data)
+            recevoir.set_feedback(form_feedback.get_feedback())
 
             db.session.commit()
             flash("Feedback enregistré avec succès.", "success")
