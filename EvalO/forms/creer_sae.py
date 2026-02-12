@@ -30,6 +30,9 @@ class CreerSaeForm(FlaskForm):
     def get_checkbox_demander_git(self):
         return self.checkbox_demander_git.data
     
+    def get_description(self):
+        return self.description.data
+    
 class CreerACSForm(FlaskForm):
 
     def __init__(self, *args, **kwargs):
@@ -39,6 +42,15 @@ class CreerACSForm(FlaskForm):
     nom_acs = StringField('Nom de l\'ACS (Exemple : "AC1.01")', validators=[DataRequired()])
     combo_box_competences = SelectField('Compétence associée' ,validators=[DataRequired()])
     description_acs = TextAreaField('Description de l\'ACS', validators=[DataRequired()])
+
+    def get_nom_acs(self):
+        return self.nom_acs.data
+    
+    def get_combo_box_competences(self):
+        return self.combo_box_competences.data
+    
+    def get_description_acs(self):
+        return self.description_acs.data
 
 class AjouterCritereForm(FlaskForm):
 
