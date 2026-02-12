@@ -231,14 +231,10 @@ class Evaluation(db.Model):
             print(total_groupe, total_global_groupes)
             print("ici")
             note_finale_groupe = round((total_groupe / total_global_groupes) * 20, 2) if total_global_groupes > 0 else 0.0
-            print("la")
             groupe.set_note_groupe(total_groupe)
             db.session.commit()
-            print("middle finger")
-            print(groupe.membres_du_groupe())
             for etudiant in groupe.membres_du_groupe():
                 total_etudiant, total_global_etudiants = etudiant.get_pts_individuel(self)
-                print("fdp")
                 print(total_etudiant, total_global_etudiants)
                 note_finale_individuelle = round((total_etudiant / total_global_etudiants) * 20, 2) if total_global_etudiants > 0 else 0.0 
                 obtenir_total = ObtenirTotal.get_one(etudiant.id_etudiant, self.num_evaluation)
