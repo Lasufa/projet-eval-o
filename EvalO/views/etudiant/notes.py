@@ -24,8 +24,14 @@ def envoi_git(id_etudiant : int, num_evaluation : int) -> str:
     """
     form_lien_git = FormLienGit(num_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
-    groupes = etudiant.get_relation_appartenir()
-    appartenances = db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant, Groupe.num_evaluation == num_evaluation).first()
+
+    appartenances = db.session.query(Appartenir).join(Groupe).filter(
+        Appartenir.id_etudiant == id_etudiant, 
+        Groupe.num_evaluation == num_evaluation
+    ).first()
+    
+    groupes = [appartenances] if appartenances else []
+    
     if form_lien_git.validate_on_submit():
         try:
             if appartenances:
@@ -38,12 +44,18 @@ def envoi_git(id_etudiant : int, num_evaluation : int) -> str:
         except Exception as e:
             db.session.rollback()
             flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
-
+        
         return redirect(url_for("envoi_git", id_etudiant=id_etudiant, num_evaluation=num_evaluation))
-
-    return render_template("etudiant/evaluations/envoi_git.html", form=form_lien_git, title="Envoyer votre git",
-                           subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant,
-                           num_evaluation=num_evaluation, est_etudiant=isinstance(current_user, Etudiant))
+    
+    return render_template("etudiant/evaluations/envoi_git.html", 
+                         form=form_lien_git, 
+                         title="Envoyer votre git",
+                         subtitle="", 
+                         groupes=groupes, 
+                         etudiant=etudiant, 
+                         id_etudiant=id_etudiant,
+                         num_evaluation=num_evaluation, 
+                         est_etudiant=isinstance(current_user, Etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences")
 @etudiant_required()
