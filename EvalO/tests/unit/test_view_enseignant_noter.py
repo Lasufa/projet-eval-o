@@ -252,6 +252,53 @@ def test_noter_grille_SAE_groupe(testapp):
 
     assert response == "ok"
 
+def test_noter_etudiant_menu_SAE_individuel(testapp):
+    """Teste le rendu de la vue noter_etudiant_menu_SAE_individuel sans passer par le décorateur d'authentification."""
+    with testapp.app_context():
+        # Créer une évaluation et un étudiant pour le test
+        res = Ressource("SAE Test", 2, True, False, 1)
+        db.session.add(res)
+        db.session.commit()
+        evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+        db.session.add(evaluation)
+        db.session.commit()
+        num_eval = evaluation.get_num_evaluation()
+        recevoir = Recevoir(id_etudiant=1, num_evaluation=num_eval)
+        db.session.add(recevoir)
+        db.session.commit()
+
+        with testapp.test_request_context(f"/professeur/noter-etudiant-SAE/menu/{num_eval}"):
+            response = noter_etudiant_menu_SAE_individuel(num_evaluation=num_eval)
+
+    assert isinstance(response, str)
+    assert "Eval Test" in response
+    assert "Etudiant" in response
+
+def test_noter_etudiants_menu_SAE_groupe(testapp):
+    """Teste le rendu de la vue noter_etudiants_menu_SAE_groupe sans passer par le décorateur d'authentification."""
+    with testapp.app_context():
+        # Créer une évaluation et un groupe pour le test
+        res = Ressource("SAE Test", 2, True, False, 1)
+        db.session.add(res)
+        db.session.commit()
+        evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+        db.session.add(evaluation)
+        db.session.commit()
+        num_eval = evaluation.get_num_evaluation()
+        groupe = Groupe("Groupe Test", 2, num_eval)
+        db.session.add(groupe)
+        db.session.commit()
+        appartenir = Appartenir(id_groupe=groupe.id_groupe, id_etudiant=1)
+        db.session.add(appartenir)
+        db.session.commit()
+
+        with testapp.test_request_context(f"/professeur/noter-etudiants-SAE/menu/{num_eval}"):
+            response = noter_etudiants_menu_SAE_groupe.__wrapped__(num_evaluation=num_eval)
+
+    assert isinstance(response, str)
+    assert "Eval Test" in response
+    assert "Groupe" in response
+
 
 # def test_noter_etudiant(testapp):
 #     """Teste le rendu de la vue noter_etudiant_menu sans passer par le décorateur d'authentification."""
