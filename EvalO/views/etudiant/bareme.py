@@ -12,12 +12,12 @@ def bareme_evaluation(id_etudiant, num_evaluation, vue_associee):
     evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:
         flash("Évaluation introuvable", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("main_page"))
     
     etudiant = Etudiant.get_one(id_etudiant)
     if not etudiant:
         flash("Étudiant introuvable", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("main_page"))
 
     appartenance = (
         db.session.query(Appartenir)
@@ -137,12 +137,12 @@ def bareme_apercu(num_evaluation, id_etudiant, vue_associee):
     evaluation = Evaluation.get_one(num_evaluation)
     if not evaluation:
         flash("Évaluation introuvable", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("main_page"))
 
     etudiant = Etudiant.get_one(id_etudiant)
     if not etudiant:
         flash("Étudiant introuvable", "error")
-        return redirect(url_for("index"))
+        return redirect(url_for("main_page"))
 
     appartenir = (
         db.session.query(Appartenir)
