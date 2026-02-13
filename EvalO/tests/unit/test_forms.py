@@ -1,5 +1,10 @@
+from datetime import date
+from hashlib import sha256
+
 import pytest
-from EvalO.app import app
+
+from EvalO import Evaluation, BaremeForm, Livrable, Bonus, LoginEnseignantForm, Enseignant, LoginEtudiantForm
+from EvalO.app import app, db
 from EvalO.model import Groupe, Ressource, Competence, Apprentissage, Etudiant
 from EvalO.forms import (
     FormLienGit,
@@ -78,7 +83,7 @@ def test_ajouter_critere_form(monkeypatch, app_context):
     monkeypatch.setattr(Competence, 'liste_competences', lambda: [('1', 'Comp 1')])
     monkeypatch.setattr(Apprentissage, 'liste_acs', lambda: [('1', 'ACS 1')])
     form = AjouterCritereForm()
-    assert form.acs_associe.choices == [('1', 'ACS 1')]
+    assert len(form.acs_associe.choices) == 0 # On init les acs_associe à une liste vide
 
 
 # ---------- TESTS DE VALIDATION ET DATA ----------
@@ -95,3 +100,64 @@ def test_rejoindre_un_groupe_form_data(app_context, monkeypatch):
     form.nom_groupe.data = 1
     assert isinstance(form.nom_groupe.data, int)
     assert form.validate()
+
+def test_bareme_form(app_context):
+    ressource=Ressource("Test ressource", 1, False, False, 2)
+    db.session.add(ressource)
+    db.session.commit()
+    eval1 = Evaluation("DS1", "Description DS1", date(2025, 11, 5), 1, False, ressource.get_id_ressource())
+    db.session.add(eval1)
+    db.session.commit()
+    livrable_mixte1=Livrable(1, "toto", 2, eval1.get_num_evaluation(), "mixte")
+    livrable_mixte2=Livrable(2, "toto2", 3, eval1.get_num_evaluation(), "mixte")
+    livrable_individuel=Livrable(3, "toto3", 1, eval1.get_num_evaluation(), "individuel")
+    db.session.add_all([livrable_mixte1, livrable_mixte2, livrable_individuel])
+
+    bonus_individuel1=Bonus(1, "bonus test1", 2, eval1.get_num_evaluation(), "individuel")
+    bonus_individuel2=Bonus(2, "bonus test2", 1, eval1.get_num_evaluation(), "individuel")
+    bonus_groupe=Bonus(3, "bonus groupe", 2, eval1.get_num_evaluation(), "groupe")
+    db.session.add_all([bonus_individuel1, bonus_individuel2, bonus_groupe])
+    db.session.commit()
+
+    form=BaremeForm(eval1)
+
+    assert form.get_evaluation()==eval1
+
+    assert len(form.livrables_groupes())==0
+    assert len(form.livrables_individuels())==1
+    assert len(form.livrables_mixte())==2
+
+    assert len(form.bonus_groupes())==1
+    assert len(form.bonus_individuels())==2
+    assert len(form.bonus_mixte())==0
+
+def test_login_form(app_context):
+    with app.test_request_context():
+        form_enseignant=LoginEnseignantForm()
+        m = sha256()
+        m.update("1234".encode())
+        password = m.hexdigest()
+        enseignant=Enseignant("Cricri", "DAL", password)
+        enseignant.add()
+        db.session.commit()
+
+        form_enseignant.set_nom_enseignant("Cricri")
+        form_enseignant.set_mot_de_passe("1234")
+
+        assert form_enseignant.get_authenticated_enseignant() is not None
+
+        form_enseignant.set_nom_enseignant("abcd")
+        assert form_enseignant.get_authenticated_enseignant() is None
+
+        form_etudiant=LoginEtudiantForm()
+        etudiant=Etudiant("Toto", "Titi", 2, password)
+        etudiant.add()
+        db.session.commit()
+
+        form_etudiant.set_nom_etudiant("Toto")
+        form_etudiant.set_mot_de_passe("1234")
+
+        assert form_etudiant.get_authenticated_etudiant() is not None
+
+        form_etudiant.set_nom_etudiant("abcd")
+        assert form_etudiant.get_authenticated_etudiant() is None

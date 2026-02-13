@@ -18,9 +18,17 @@ class LoginEnseignantForm(FlaskForm):
         m = sha256()
         m.update(self.mot_de_passe.data.encode())
         passwd = m.hexdigest()
+        print(passwd)
+        print(un_enseignant.mot_de_passe)
         if passwd == un_enseignant.mot_de_passe:
             return un_enseignant
         return None
+
+    def set_nom_enseignant(self, nom_enseignant):
+        self.nom_enseignant.data=nom_enseignant
+
+    def set_mot_de_passe(self, mot_de_passe):
+        self.mot_de_passe.data=mot_de_passe
     
     def get_nom_enseignant(self):
         return self.nom_enseignant.data
@@ -49,6 +57,12 @@ class LoginEtudiantForm(FlaskForm):
         if passwd == un_etudiant.mot_de_passe:
             return un_etudiant
         return None
+
+    def set_nom_etudiant(self, nom_etudiant):
+        self.nom_etudiant.data = nom_etudiant
+
+    def set_mot_de_passe(self, mot_de_passe):
+        self.mot_de_passe.data = mot_de_passe
     
     def get_nom_etudiant(self):
         return self.nom_etudiant.data
