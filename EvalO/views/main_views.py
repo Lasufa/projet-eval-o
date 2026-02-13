@@ -14,7 +14,7 @@ from EvalO.model.authentification import etudiant_required
 def main_page():
     return render_template("index.html")
 
-@app.route("/login-enseignant/", methods=["GET", "POST"])
+@app.route("/login-enseignant", methods=["GET", "POST"])
 def login_enseignant():
     un_form=LoginEnseignantForm()
     if not un_form.is_submitted():
