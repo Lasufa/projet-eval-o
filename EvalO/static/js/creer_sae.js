@@ -1,6 +1,8 @@
 document.addEventListener('DOMContentLoaded', function() {
     const competenceSelect = document.getElementById('combo_box_competences');
     const acsSelect = document.getElementById('acs_associe');
+
+    const promoCible = document.getElementById('promo-cible').value;
     
     const tousLesAcsData = document.getElementById('acs-data');
     if (!tousLesAcsData) {
@@ -8,6 +10,8 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
     
+
+
     const tousLesAcs = JSON.parse(tousLesAcsData.textContent);
     
     function filtrerAcs() {
@@ -15,7 +19,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         acsSelect.innerHTML = '<option value="">Sélectionnez un ACS</option>';
         
-        const acsFiltres = tousLesAcs.filter(acs => acs.competence_id === competenceSelectionnee);
+        const acsFiltres = tousLesAcs.filter(acs => acs.competence_id === competenceSelectionnee && acs.id.length > 3 && acs.id[2] === promoCible);
         
         acsFiltres.forEach(acs => {
             const option = document.createElement('option');
