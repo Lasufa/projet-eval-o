@@ -224,58 +224,31 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant, id_
 
     form_bareme = BaremeForm(evaluation=Evaluation.get_one(num_evaluation))
     try:
-        # ───────── NOTE INDIVIDUELLE ─────────
         if type_notation == 'individuelle':
-            obtenir_total = ObtenirTotal.get_one(id_etudiant, num_evaluation)
-            if obtenir_total:
-                total_pts = form_bareme.total_individuel
-                note = obtenir_total.get_note_etudiant()
-                note_finale = (note / total_pts) * 20 if total_pts != 0 else 0
-            else:
-                flash("Aucune note trouvée pour cet étudiant.", "danger")
-                return redirect(url_for('noter_grille_SAE_groupe',
-                                        num_evaluation=num_evaluation,
-                                        id_groupe=id_groupe))
-
-        # ───────── NOTE DE GROUPE AJUSTÉE PAR LES COMMITS ─────────
-        elif type_notation == 'groupe' and id_groupe is not None:
             groupe = Groupe.get_one(id_groupe)
             if groupe.get_note_groupe() is not None:
-                # 1. Note brute de groupe sur 20
                 total_pts_groupe = form_bareme.total_groupe
                 note_groupe_sur_20 = (groupe.get_note_groupe() / total_pts_groupe) * 20 if total_pts_groupe != 0 else 0
 
-                # 2. Total des commits du groupe (stocké dans note_git_groupe)
                 total_commits_groupe = groupe.get_note_git_groupe() if groupe.get_note_git_groupe() is not None else 0
 
-                # 3. Nombre de membres du groupe pour calculer la moyenne des commits
                 appartenir = session.query(Appartenir).filter_by(id_groupe=id_groupe).all()
                 nb_membres = len(appartenir)
 
                 if nb_membres > 0 and total_commits_groupe > 0:
-                    # 4. Moyenne des commits
                     moyenne_commits = total_commits_groupe / nb_membres
 
-                    # 5. Récupérer le nombre de commits de l'étudiant
                     obtenir_total_etudiant = ObtenirTotal.get_one(id_etudiant, num_evaluation)
                     nb_commits_etudiant = 0
                     if obtenir_total_etudiant and obtenir_total_etudiant.get_note_git_etudiant() is not None:
                         nb_commits_etudiant = obtenir_total_etudiant.get_note_git_etudiant()
 
-                    # 6. Calcul de la proportion
                     proportion = nb_commits_etudiant / moyenne_commits
-
-                    # 7. Application de la formule :
-                    # Si proportion >= 1 (nb commits étudiant >= moyenne) :
-                    #     -> note étudiant = note groupe
-                    # Sinon (proportion < 1) :
-                    #     -> note étudiant = note groupe * proportion
                     if proportion >= 1:
                         note_finale = note_groupe_sur_20
                     else:
                         note_finale = note_groupe_sur_20 * proportion
                 else:
-                    # Pas de données de commits -> note de groupe brute pour l'étudiant
                     note_finale = note_groupe_sur_20
             else:
                 flash("Aucune note trouvée pour ce groupe.", "danger")
@@ -283,39 +256,61 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant, id_
                                         num_evaluation=num_evaluation,
                                         id_groupe=id_groupe))
 
-        # ───────── NOTE ÉQUITABLE ─────────
+        elif type_notation == 'groupe' and id_groupe is not None:
+            groupe = Groupe.get_one(id_groupe)
+            if groupe.get_note_groupe() is not None:
+                total_pts_groupe = form_bareme.total_groupe
+                note_finale = (groupe.get_note_groupe() / total_pts_groupe) * 20 if total_pts_groupe != 0 else 0
+            else:
+                flash("Aucune note trouvée pour ce groupe.", "danger")
+                return redirect(url_for('noter_grille_SAE_groupe',
+                                        num_evaluation=num_evaluation,
+                                        id_groupe=id_groupe))
+
         elif type_notation == 'equitable' and id_groupe is not None:
             groupe = Groupe.get_one(id_groupe)
-            obtenir_total = ObtenirTotal.get_one(id_etudiant, num_evaluation)
-            if groupe.get_note_groupe() and obtenir_total:
+            
+            if groupe.get_note_groupe() is not None:
+                total_pts_groupe = form_bareme.total_groupe
+                
+                note_groupe_pure = (groupe.get_note_groupe() / total_pts_groupe) * 20 if total_pts_groupe != 0 else 0
 
-                note_groupe = groupe.get_note_groupe()
-                note_individuelle = obtenir_total.get_note_etudiant()
+                note_groupe_sur_20 = note_groupe_pure
+                total_commits_groupe = groupe.get_note_git_groupe() if groupe.get_note_git_groupe() is not None else 0
+                appartenir = session.query(Appartenir).filter_by(id_groupe=id_groupe).all()
+                nb_membres = len(appartenir)
 
-                if note_groupe is not None and note_individuelle is not None:
-                    total_pts_groupe = form_bareme.total_groupe
-                    total_pts_individuel = form_bareme.total_individuel
-                    note_finale_groupe = (note_groupe / total_pts_groupe) * 20 if total_pts_groupe != 0 else 0
-                    note_finale_individuel = (note_individuelle / total_pts_individuel) * 20 if total_pts_individuel != 0 else 0
-                    note_finale = (note_finale_individuel + note_finale_groupe) / 2
-                else:
-                    flash("Données insuffisantes pour calculer la note finale.", "danger")
-                    return redirect(url_for('noter_grille_SAE_groupe',
-                                            num_evaluation=num_evaluation,
-                                            id_groupe=id_groupe))
+                note_groupe_ajustee = note_groupe_sur_20
+
+                if nb_membres > 0 and total_commits_groupe > 0:
+                    moyenne_commits = total_commits_groupe / nb_membres
+                    obtenir_total_etudiant = ObtenirTotal.get_one(id_etudiant, num_evaluation)
+                    nb_commits_etudiant = 0
+                    
+                    if obtenir_total_etudiant and obtenir_total_etudiant.get_note_git_etudiant() is not None:
+                        nb_commits_etudiant = obtenir_total_etudiant.get_note_git_etudiant()
+
+                    proportion = nb_commits_etudiant / moyenne_commits
+
+                    if proportion >= 1:
+                        note_groupe_ajustee = note_groupe_sur_20
+                    else:
+                        note_groupe_ajustee = note_groupe_sur_20 * proportion
+
+                note_finale = (note_groupe_pure + note_groupe_ajustee) / 2
+                
             else:
-                flash("Données insuffisantes pour calculer la note finale.", "danger")
+                flash("Données insuffisantes pour calculer la note équitable.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe',
                                         num_evaluation=num_evaluation,
                                         id_groupe=id_groupe))
 
         else:
-            flash("Données insuffisantes pour calculer la note finale.", "danger")
+            flash("Type de notation invalide.", "danger")
             return redirect(url_for('noter_grille_SAE_groupe',
                                     num_evaluation=num_evaluation,
                                     id_groupe=id_groupe))
 
-        # ───────── MISE À JOUR DE Recevoir ─────────
         recevoir = Recevoir.get_one(id_etudiant, num_evaluation)
         if recevoir:
             recevoir.set_note_finale(round(note_finale, 2))
@@ -327,9 +322,8 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant, id_
             db.session.add(new_recevoir)
             db.session.commit()
 
-        flash(f"Note finale ajoutée : {round(note_finale, 2)}/20", "success")
+        flash(f"Note finale ajoutée ({type_notation}) : {round(note_finale, 2)}/20", "success")
 
-        # ───────── MISE À JOUR DE Remplir (type de notation choisi) ─────────
         remplir = Remplir.get_one(id_etudiant, num_evaluation, id_enseignant)
         if remplir:
             remplir.set_note_individuelle_choisi(type_notation)
@@ -349,6 +343,8 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant, id_
     except Exception as e:
         db.session.rollback()
         flash("Erreur lors de l'insertion de la note finale : " + str(e), "danger")
+        import traceback
+        traceback.print_exc()
         return redirect(url_for('noter_grille_SAE_groupe',
                                 num_evaluation=num_evaluation,
                                 id_groupe=id_groupe))
