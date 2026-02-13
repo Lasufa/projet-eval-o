@@ -66,18 +66,32 @@ document.addEventListener('submit', function(e) {
         });
     });
 
-    // 4. GITHUB
+    // 4. GITHUB (ne PAS ajouter aux totaux, juste stocker)
     const git_inputs = document.querySelectorAll('.git');
     git_inputs.forEach(input => {
         const id_etu = input.getAttribute('data-id-etu');
         const note = Number(input.value) || 0;
         grille_rempli['github'][id_etu] = note;
-        pts_par_etudiant[id_etu] = (pts_par_etudiant[id_etu] || 0) + note;
+        // NE PAS ajouter aux points : les commits servent uniquement à ajuster la note finale
     });
 
-    // 5. AFFICHAGE CORRIGÉ (GROUPE + ÉTUDIANTS)
+    // 5. CALCUL ET AFFICHAGE DES TOTAUX
     const total_groupe = Number(document.getElementById('total_groupe')?.value || 0);
     const total_individuel = Number(document.getElementById('total_individuel')?.value || 0);
+
+    // Calculer le total des commits du groupe et la moyenne
+    const total_commits_groupe = Number(grille_rempli['github']['0'] || 0);
+    
+    // Compter le nombre d'étudiants (tous les id_etu sauf "0")
+    const etudiants_ids = Object.keys(pts_par_etudiant).filter(id => id !== "0");
+    const nb_etudiants = etudiants_ids.length;
+    const moyenne_commits = nb_etudiants > 0 && total_commits_groupe > 0 
+        ? total_commits_groupe / nb_etudiants 
+        : 0;
+
+    // Note de groupe brute
+    const note_groupe_brute = pts_par_etudiant["0"] || 0;
+    const note_groupe_sur_20 = total_groupe > 0 ? (note_groupe_brute / total_groupe) * 20 : 0;
 
     Object.entries(pts_par_etudiant).forEach(([id_etu, nbpts]) => {
         const totalCell = document.querySelector(`.total[data-id-etu='${id_etu}']`);
@@ -91,10 +105,37 @@ document.addEventListener('submit', function(e) {
 
         totalCell.textContent = `${ptsLimite.toFixed(1)} / ${max_pts.toFixed(1)}`;
 
-        // Note finale SEULEMENT pour étudiants
-        if (noteFinaleCell && !isGroupe && max_pts > 0) {
-            const noteSur20 = (ptsLimite / max_pts) * 20;
-            noteFinaleCell.textContent = `${noteSur20.toFixed(2)} / 20`;
+        if (noteFinaleCell) {
+            if (isGroupe) {
+                // Note finale du groupe (simple)
+                if (max_pts > 0) {
+                    noteFinaleCell.textContent = `${note_groupe_sur_20.toFixed(2)} / 20`;
+                }
+            } else {
+                // Note finale de l'étudiant avec ajustement commits
+                if (max_pts > 0) {
+                    const nb_commits_etudiant = Number(grille_rempli['github'][id_etu] || 0);
+                    let note_finale_etudiant;
+
+                    // Appliquer la formule de l'image
+                    if (moyenne_commits > 0) {
+                        const proportion = nb_commits_etudiant / moyenne_commits;
+                        
+                        if (proportion >= 1) {
+                            // Si >= moyenne : note_groupe
+                            note_finale_etudiant = note_groupe_sur_20;
+                        } else {
+                            // Si < moyenne : note_groupe * proportion
+                            note_finale_etudiant = note_groupe_sur_20 * proportion;
+                        }
+                    } else {
+                        // Pas de commits : note groupe brute
+                        note_finale_etudiant = note_groupe_sur_20;
+                    }
+
+                    noteFinaleCell.textContent = `${note_finale_etudiant.toFixed(2)} / 20`;
+                }
+            }
         }
 
         pts_par_etudiant[id_etu] = ptsLimite.toFixed(1);
@@ -115,6 +156,7 @@ document.addEventListener('submit', function(e) {
     .then(data => {
         if (data.success) {
             console.log('Grille sauvegardée');
+            alert('Grille sauvegardée avec succès !');
         } else {
             console.error('Erreur:', data.error);
             alert("Erreur serveur : " + data.error);
