@@ -299,6 +299,78 @@ def test_noter_etudiants_menu_SAE_groupe(testapp):
     assert "Eval Test" in response
     assert "Groupe" in response
 
+def test_insert_note(testapp):
+    """Teste le comportement de insert_note avec des données valides."""
+    with testapp.app_context():
+        # Créer une évaluation et un étudiant pour le test
+        res = Ressource("SAE Test", 2, True, False, 1)
+        db.session.add(res)
+        db.session.commit()
+        evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+        db.session.add(evaluation)
+        db.session.commit()
+        num_eval = evaluation.get_num_evaluation()
+
+        with testapp.test_request_context(
+            f"/noter-etudiant/ajouter/{num_eval}", method="POST"
+        ):
+            with patch("EvalO.views.enseignant.noter.NoterEtudiantForm") as MockForm:
+                mock_form = MagicMock()
+                mock_form.validate_on_submit.return_value = True
+                mock_form.is_submitted.return_value = True
+                mock_form.get_note.return_value = 15
+                mock_form.get_combo_box_etudiant.return_value = 1
+                MockForm.return_value = mock_form
+
+                response = insert_note.__wrapped__(num_evaluation=num_eval)
+
+        recevoir_db = Recevoir.get_one(1, num_eval)
+
+    assert response.status_code == 302
+    assert f"/professeur/noter-etudiant/{num_eval}" in response.location
+    assert recevoir_db is not None
+    assert recevoir_db.get_note_finale() == 15
+
+def test_insert_note_groupe(testapp):
+    """Teste le comportement de insert_note_groupe avec des données valides."""
+    with testapp.app_context():
+        # Créer une évaluation et un groupe pour le test
+        res = Ressource("SAE Test", 2, True, False, 1)
+        db.session.add(res)
+        db.session.commit()
+        evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+        db.session.add(evaluation)
+        db.session.commit()
+        groupe = Groupe("Groupe Test", 2, evaluation.get_num_evaluation())  
+        db.session.add(groupe)
+        db.session.commit()
+        num_eval = evaluation.get_num_evaluation()
+        etudiant = Etudiant("Test", "Eleve", 2, "1234")
+        db.session.add(etudiant)
+        db.session.commit()
+
+        db.session.add(Appartenir(id_etudiant=etudiant.get_id_etudiant(), id_groupe=groupe.id_groupe))
+        db.session.commit()
+
+        with testapp.test_request_context(
+            f"/noter-groupe/ajouter/{num_eval}", method="POST"
+        ):
+            with patch("EvalO.views.enseignant.noter.NoterGroupeForm") as MockForm:
+                mock_form = MagicMock()
+                mock_form.validate_on_submit.return_value = True
+                mock_form.is_submitted.return_value = True
+                mock_form.get_note.return_value = 15
+                mock_form.get_combo_box_groupe.return_value = groupe.id_groupe
+                MockForm.return_value = mock_form
+
+                response = insert_note_groupe.__wrapped__(num_evaluation=num_eval)
+
+        recevoir_db = Recevoir.get_one(etudiant.get_id_etudiant(), num_eval)
+
+    assert response.status_code == 302
+    assert f"/professeur/noter-groupe/{num_eval}" in response.location
+    assert recevoir_db is not None
+    assert recevoir_db.get_note_finale() == 15
 
 # def test_noter_etudiant(testapp):
 #     """Teste le rendu de la vue noter_etudiant_menu sans passer par le décorateur d'authentification."""
