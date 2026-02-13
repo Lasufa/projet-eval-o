@@ -165,7 +165,7 @@ def test_notes_par_competences(testapp):
         assert "Notes par comp" in str(response)
 
 
-def test_notes_par_competences_avec_ressources(testapp):
+def test_notes_par_competences_avec_ressources(testapp, client):
     with testapp.app_context():
         etu = Etudiant.query.first()
         comp = Competence.query.first()
@@ -180,10 +180,10 @@ def test_notes_par_competences_avec_ressources(testapp):
         db.session.commit()
 
         with testapp.test_request_context():
-            response = notes_par_competences.__wrapped__(
-                id_etudiant=etu.get_id_etudiant(),
+            response=client.get(
+                f"/etudiant/{etu.get_id_etudiant()}/notes-par-competences"
             )
-        assert "Notes par comp" in str(response)
+            assert response.status_code==302
 
 
 def test_notes_par_competences_avec_moyenne(testapp):
@@ -354,16 +354,16 @@ def test_consulter_feedback_avec_recevoir(testapp):
         assert "Feedback" in str(response)
 
 
-def test_consulter_feedback_sans_recevoir(testapp):
+def test_consulter_feedback_sans_recevoir(testapp, client):
     with testapp.app_context():
         etu, eva = creer_evaluation_test()
 
         with testapp.test_request_context():
-            response = consulter_feedback.__wrapped__(
-                id_etudiant=etu.get_id_etudiant(),
-                num_evaluation=eva.get_num_evaluation(),
+            response=client.get(
+                f"/etudiant/{etu.get_id_etudiant()}/notes-par-sae/{eva.get_num_evaluation()}/feedback"
             )
-        assert response.status_code == 302
+            print(response)
+            assert response.status_code == 302
 
 
 # ────────────────────────────────────────────

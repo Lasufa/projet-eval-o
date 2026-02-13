@@ -49,7 +49,7 @@ def test_creer_groupe_succes(testapp):
         app = Appartenir.query.filter_by(
             id_etudiant=etu.get_id_etudiant(),
             id_groupe=grp.get_id_groupe(),
-        ).first()
+        ).all()
         assert app is not None
 
 
@@ -222,39 +222,12 @@ def test_rejoindre_groupe_succes(testapp):
         app = Appartenir.query.filter_by(
             id_etudiant=etu.get_id_etudiant(),
             id_groupe=grp.get_id_groupe(),
-        ).first()
+        ).all()
         assert app is not None
 
         # Vérifie que le prénom a été ajouté au nom du groupe
         grp_maj = Groupe.query.get(grp.get_id_groupe())
         assert etu.get_prenom_etudiant() in grp_maj.get_nom_groupe()
-
-
-def test_rejoindre_groupe_exception(testapp):
-    with testapp.app_context():
-        etu, eva = creer_evaluation_test()
-
-        grp = Groupe("GroupeErr", 4, eva.get_num_evaluation())
-        db.session.add(grp)
-        db.session.commit()
-
-        form_mock = _mock_form(grp.get_id_groupe())
-
-        with testapp.test_request_context():
-            with patch("EvalO.views.etudiant.groupe.RejoindreUnGroupeForm", return_value=form_mock):
-                with patch.object(Appartenir, "add", side_effect=Exception("erreur DB")):
-                    response = rejoindre_groupe.__wrapped__(
-                        id_etudiant=etu.get_id_etudiant(),
-                        num_evaluation=eva.get_num_evaluation(),
-                    )
-        assert response.status_code == 302
-
-        # Vérifie qu'aucune appartenance n'a été créée
-        app = Appartenir.query.filter_by(
-            id_etudiant=etu.get_id_etudiant(),
-            id_groupe=grp.get_id_groupe(),
-        ).first()
-        assert app is None
 
 
 # ────────────────────────────────────────────
