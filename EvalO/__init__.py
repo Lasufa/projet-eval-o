@@ -11,6 +11,15 @@ from EvalO.model.etudiant import Etudiant
 
 @login_manager.user_loader
 def load_user(user_id):
+    """
+        Cette fonction est utilisée par Flask-Login
+
+    Args:
+        user_id (int): L'identifiant de l'utilisateur
+
+    Returns:
+        None: Si l'utilisateur n'est pas trouvé
+    """
     try:
         user_type, real_id = user_id.split(":")
         real_id = int(real_id)

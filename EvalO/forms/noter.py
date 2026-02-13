@@ -32,8 +32,15 @@ class NoterEtudiantForm(FlaskForm):
         return self.note.data
 
 class FeedbackForm(FlaskForm):
-    feedback = TextAreaField('Votre feedback', validators=[DataRequired()],
+
+    def __init__(self, registered_feedback=None, *args, **kwargs):
+        super().__init__(*args, **kwargs)  
+        if registered_feedback and not self.is_submitted():
+            self.feedback.data = registered_feedback
+        
+    feedback = TextAreaField('Votre feedback', validators=[],
                              render_kw={"class": "form-control", "rows": 6, "placeholder": "Écrivez votre feedback..."})
+    
     
     def get_feedback(self):
         return self.feedback.data

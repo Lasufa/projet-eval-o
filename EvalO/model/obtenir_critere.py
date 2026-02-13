@@ -1,19 +1,31 @@
 from ..app import db
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
+from sqlalchemy import ForeignKeyConstraint
 
 class ObtenirCritere(db.Model):
 
     __tablename__ = "OBTENIR_CRITERE"
 
     id_etudiant = db.Column(db.Integer, ForeignKey("ETUDIANT.id_etudiant"), primary_key=True)
-    num_evaluation = db.Column(db.Integer, ForeignKey("CRITERE.num_evaluation"), primary_key=True)
-    id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere", ondelete="CASCADE") , primary_key=True)
+    num_evaluation = db.Column(db.Integer, primary_key=True)
+    id_critere = db.Column(db.Integer , primary_key=True)
     note_critere_etudiant = db.Column(db.Float)
     feedback_critere = db.Column(db.String(500))
 
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["id_critere", "num_evaluation"],
+            ["CRITERE.id_critere", "CRITERE.num_evaluation"],
+            ondelete="CASCADE"
+        ),
+    )
+
     relation_etudiant = relationship("Etudiant", back_populates="relation_obtenir_critere")
     relation_critere = relationship("Critere", back_populates="relation_obtenir_critere", foreign_keys=[id_critere])
+
+
 
     def __init__(self, id_etudiant : int, id_critere : int, note_critere_etudiant : float, num_evaluation: int, feedback_critere: str = ""):
         self.id_etudiant = id_etudiant
@@ -23,10 +35,13 @@ class ObtenirCritere(db.Model):
         self.feedback_critere = feedback_critere
 
     def __repr__(self) -> str:
-        return "<Note Etudiant %d>" % self.id_etudiant
+        return "<Note Etudiant %d>" % self.id_etudiant + str(self.note_critere_etudiant) 
 
     def set_feedback_critere(self, feedback_critere):
         self.feedback_critere = feedback_critere
+
+    def get_feedback_critere(self):
+        return self.feedback_critere
 
     def get_id_etudiant(self):
         return self.id_etudiant

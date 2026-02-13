@@ -5,6 +5,7 @@
 <script id="acs-data" type="application/json">
     {{ tous_les_acs | tojson }}
 </script>
+<input type="hidden" id="promo-cible" value="{{ promo_cible }}">
 {% if sae_is_new %}
 <div class="container-btn-promo">
     <a href="{{ url_for('creer_sae_menu', promo_cible=1)}}"
@@ -88,12 +89,12 @@
 
         {{ form_ajouter_critere.combo_box_competences.label }}
         {{ form_ajouter_critere.combo_box_competences(class_="form-control") }}
+        {{ form_ajouter_critere.acs_associe.label }}
+        {{ form_ajouter_critere.acs_associe(class_="form-control") }}
         {{ form_ajouter_critere.nom_critere.label }}
         {{ form_ajouter_critere.nom_critere(size=8, class_="form-control") }}
         {{ form_ajouter_critere.nbr_points_critere.label }}
         {{ form_ajouter_critere.nbr_points_critere(size=8, class_="form-control") }}
-        {{ form_ajouter_critere.acs_associe.label }}
-        {{ form_ajouter_critere.acs_associe(class_="form-control") }}
         {{ form_ajouter_critere.mode_eval.label }}
         {{ form_ajouter_critere.mode_eval(class_="form-control") }}
 

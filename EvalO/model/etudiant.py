@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+from EvalO.model.bonus import Bonus
+from EvalO.model.critere import Critere
+from EvalO.model.livrable import Livrable
+
+#from .. import Evaluation
 from ..app import db, session
 from sqlalchemy.orm import relationship
 from sqlalchemy import or_
 from EvalO.model.ressource import Ressource
 from EvalO.model.competence import Competence
+from EvalO.model.obtenir_total import ObtenirTotal
 from hashlib import sha256
 from flask_login import UserMixin
 
@@ -201,3 +207,31 @@ class Etudiant(db.Model, UserMixin):
 
     def get_id(self):
         return f"etudiant:{self.id_etudiant}"
+    
+
+    def get_pts_individuel(self, evaluation: Evaluation):
+        total_etudiant = 0.0
+        total = 0.0
+
+        total_pts_etudiant_critere, total_pts_critere = Critere.get_points_individuel(evaluation, self)
+        total_etudiant += total_pts_etudiant_critere
+        total += total_pts_critere
+
+        total_pts_etudiant_livrable, total_pts_livrable = Livrable.get_points_individuel(evaluation, self)
+        total_etudiant += total_pts_etudiant_livrable
+        total += total_pts_livrable
+
+        total_pts_etudiant_bonus, _ = Bonus.get_points_individuel(evaluation, self)
+        total_etudiant += total_pts_etudiant_bonus
+
+        obtenir_total = ObtenirTotal.get_one(evaluation.get_num_evaluation(), self.id_etudiant)
+
+        if obtenir_total and obtenir_total.get_note_git_etudiant() is None:
+            total_etudiant += obtenir_total.get_note_git_etudiant()
+
+        return total_etudiant, total
+    
+
+
+
+    

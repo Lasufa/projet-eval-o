@@ -271,13 +271,15 @@ def inserer_sae(promo_cible, key_evaluation):
                 # par se que ça marche pour je ne sait quelle raison avec celui là
                 db.session.execute(
                     delete(ObtenirCritere).where(
-                        ObtenirCritere.id_critere == critere_to_delete.id_critere
+                        (ObtenirCritere.id_critere == critere_to_delete.id_critere)&
+                        (ObtenirCritere.num_evaluation == critere_to_delete.num_evaluation)
                     )
                 )
 
                 db.session.execute(
                     delete(ObtenirCritereGroupe).where(
-                        ObtenirCritereGroupe.id_critere == critere_to_delete.id_critere
+                        (ObtenirCritereGroupe.id_critere == critere_to_delete.id_critere) &
+                        (ObtenirCritereGroupe.num_evaluation == critere_to_delete.num_evaluation)
                     )
                 )
 
@@ -285,8 +287,11 @@ def inserer_sae(promo_cible, key_evaluation):
 
                 print(critere_to_delete.get_relation_obtenir_critere_etudiant())
 
+            for critere_to_delete in set_critere_old - set_critere_new:
                 db.session.delete(critere_to_delete)
                 db.session.flush()
+
+            print("là")
 
             for critere in set_critere_new - set_critere_old:
                 critere.set_num_evaluation(existing_eval.get_num_evaluation())
@@ -367,7 +372,19 @@ def inserer_sae(promo_cible, key_evaluation):
                 db.session.add(new_bonus)
                 db.session.flush()
 
-            session.commit()
+            session.flush()
+
+            new_evaluation = Evaluation.get_one(existing_eval.get_num_evaluation())
+
+            # if not new_evaluation.get_ressource().ressource_est_en_groupe():
+            #     new_evaluation.update_note_inidviduel()
+            # else:
+            #     new_evaluation.update_note_groupe()
+
+            if not new_evaluation.get_ressource().ressource_est_en_groupe():
+                new_evaluation.update_note_inidviduel()
+            else:
+                new_evaluation.update_note_groupe()
 
             flash("modifiction effective.", "success")
         except Exception as e:
