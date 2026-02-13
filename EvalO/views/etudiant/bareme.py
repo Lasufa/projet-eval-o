@@ -2,7 +2,7 @@ from EvalO.app import app, db
 from EvalO.model import *
 from EvalO.forms import *
 
-from flask import render_template, redirect, url_for, flash
+from flask import render_template, redirect, url_for, flash, request
 
 from EvalO.model.authentification import etudiant_required
 
@@ -129,7 +129,8 @@ def bareme_evaluation(id_etudiant, num_evaluation, vue_associee):
         notes_bonus=notes_bonus,
         notes_bonus_groupe=notes_bonus_groupe,
         donnees_globales=donnees_globales,
-        total_bareme=total_bareme_brut
+        total_bareme=total_bareme_brut,
+        ObtenirCritere=ObtenirCritere,
     )
 
 @app.route("/etudiant/<int:id_etudiant>/<string:vue_associee>/bareme-apercu/<int:num_evaluation>")
@@ -167,3 +168,21 @@ def bareme_apercu(num_evaluation, id_etudiant, vue_associee):
                            etudiant=etudiant,groupe=groupe, membres_groupe=membres_groupe,
                            id_etudiant=id_etudiant, title="Barème ", subtitle=evaluation.get_nom_evaluation(),
                            vue_associee=vue_associee)
+
+
+@app.route("/etudiant/<int:id_etudiant>/<string:vue_associee>/evaluation/<int:num_evaluation>/critere/<int:id_critere>/feedback")
+def consulter_feedback_critere(vue_associee, id_critere, id_etudiant, num_evaluation):
+
+    etudiant = Etudiant.get_one(id_etudiant)
+    print(num_evaluation)
+    print(id_critere)
+    critere = Critere.get_one(num_evaluation, id_critere)
+
+    print(critere)
+    evaluation = Evaluation.get_one(num_evaluation)
+
+    return render_template("etudiant/evaluations/consulter_feedback_critere.html",
+                           vue_associe=vue_associee,
+                           etudiant=etudiant, critere=critere,
+                           evaluation=evaluation,
+                           ObtenirCritere=ObtenirCritere)

@@ -67,7 +67,17 @@
                 </td>
                 {% endfor %}
 
-                <td><a href="#" class="btn btn-lavande">Feedback</a></td>
+
+
+                <td>
+                    {% set note_critere = ObtenirCritere.get_one(etudiant.get_id_etudiant(), evaluation.get_num_evaluation() ,critere.get_id_critere()) %}
+                    {% if note_critere and note_critere.get_feedback_critere() %}
+                    <a href="{{url_for('consulter_feedback_critere', vue_associee=vue_associee, id_critere=critere.get_id_critere(), 
+                                id_etudiant=etudiant.get_id_etudiant(), num_evaluation = evaluation.get_num_evaluation())}}" class="btn btn-lavande">Feedback
+                     </a>
+                    {% endif %}
+                
+                </td>
             </tr>
             {% endfor %}
             {% endfor %}
