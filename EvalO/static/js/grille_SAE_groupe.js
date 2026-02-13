@@ -1,4 +1,13 @@
-document.addEventListener('submit', function(e) {
+
+allInputs = document.querySelectorAll('input[type="number"]');
+
+
+for (input of allInputs){
+    input.addEventListener('change', function(e){ updateGrilleJS(e)});
+}
+    
+    
+function updateGrilleJS(e) {
     e.preventDefault();
     
     const grille_rempli = {
@@ -156,7 +165,6 @@ document.addEventListener('submit', function(e) {
     .then(data => {
         if (data.success) {
             console.log('Grille sauvegardée');
-            alert('Grille sauvegardée avec succès !');
         } else {
             console.error('Erreur:', data.error);
             alert("Erreur serveur : " + data.error);
@@ -166,4 +174,4 @@ document.addEventListener('submit', function(e) {
         console.error('Fetch error:', error);
         alert('Erreur de connexion');
     });
-});
+};

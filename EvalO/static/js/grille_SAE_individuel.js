@@ -1,4 +1,13 @@
-document.addEventListener('submit', function(e) {
+
+
+allInputs = document.querySelectorAll('input[type="number"]');
+
+for (input of allInputs){
+    input.addEventListener('change', function(e){ updateGrilleJS(e)});
+}
+
+
+function updateGrilleJS(e) {
         e.preventDefault();
         // Récupérer toutes les entrées de notes
         const grille_rempli = {
@@ -118,7 +127,7 @@ document.addEventListener('submit', function(e) {
         })
         .catch(error => console.error('Fetch error:', error));
 
-        });
+        };
 
 
 
