@@ -365,6 +365,9 @@ def noter_grille_SAE_individuel(num_evaluation, id_etudiant):
 @app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/etudiant/<int:id_groupe>", methods=["POST","GET"])
 @enseignant_required()
 def noter_grille_SAE_groupe(num_evaluation, id_groupe):
+
+    print("yay")
+    print(id_groupe)
     evaluation = Evaluation.get_one(num_evaluation)
     groupes = session.query(Groupe).filter_by(num_evaluation=num_evaluation).all()
     groupe_a_retier =  {groupe.get_id_groupe() for groupe in groupes if groupe.get_note_groupe() is not None}
@@ -655,17 +658,28 @@ def noter_evaluation_menu(promo_cible):
                            promo_cible=promo_cible)
 
 
+
 @app.route("/professeur/evaluations/<int:num_evaluation>/criteres/<int:id_critere>/groupes/<int:id_groupe>/etudiants/<int:id_etudiant>/note-SAE/feedback"
            , methods=["GET"])
+@app.route("/professeur/evaluations/<int:num_evaluation>/criteres/<int:id_critere>/etudiants/<int:id_etudiant>/note-SAE/feedback", defaults={'id_groupe':None}, methods=["GET"])
 def feedback_SAE_individuel(num_evaluation, id_groupe , id_critere, id_etudiant):
+
+    print("la")
+    print(id_groupe)
+
     evaluation = Evaluation.get_one(num_evaluation)
     groupe = Groupe.get_one(id_groupe)
+    print(groupe)
     critere = Critere.get_one(num_evaluation, id_critere)
     etudiant = Etudiant.get_one(id_etudiant)
 
     if evaluation.get_ressource().ressource_est_en_groupe():
         route_retour = url_for('noter_grille_SAE_groupe', id_groupe=id_groupe, num_evaluation=num_evaluation)
-        form = FeedbackForm(ObtenirCritere.get_one(id_etudiant, num_evaluation, id_critere).get_feedback_critere())
+        obtenir_critere = ObtenirCritere.get_one(id_etudiant, num_evaluation, id_critere)
+        if obtenir_critere:
+            form = FeedbackForm(obtenir_critere.get_feedback_critere())
+        else:
+            form = FeedbackForm()
     else:
         route_retour = url_for('noter_grille_SAE_individuel', id_etudiant=id_etudiant, num_evaluation=num_evaluation)
         # form = FeedbackForm(ObtenirCritereGroupe.get_one(id_groupe, num_evaluation, id_critere))
@@ -673,22 +687,29 @@ def feedback_SAE_individuel(num_evaluation, id_groupe , id_critere, id_etudiant)
                            groupe=groupe, critere=critere, etudiant=etudiant, evaluation=evaluation,
                            form=form)
 
+@app.route("/professeur/evaluations/<int:num_evaluation>/criteres/<int:id_critere>/etudiants/<int:id_etudiant>/note-SAE/feedback", defaults={'id_groupe':None}, methods=["POST"])
 @app.route("/professeur/evaluations/<int:num_evaluation>/criteres/<int:id_critere>/groupes/<int:id_groupe>/etudiants/<int:id_etudiant>/note-SAE/feedback",
            methods=["POST"])
 def submit_feedback_SAE_individuel(num_evaluation, id_critere, id_etudiant, id_groupe):
-    form = FeedbackForm()
+
+    obtenir_critere = ObtenirCritere.get_one(id_etudiant, num_evaluation, id_critere)
+
+    if obtenir_critere:
+        form = FeedbackForm(obtenir_critere.get_feedback_critere())
+    else:
+        form = FeedbackForm()
 
     if form.validate_on_submit():
         feedback = form.feedback.data.strip()
+
         try:
-            obtenir_critere = ObtenirCritere.get_one(id_etudiant, num_evaluation, id_critere)
             if obtenir_critere:
                 obtenir_critere.set_feedback_critere(feedback)
                 db.session.commit() 
                 flash("Feedback mis à jour avec succès.", "success")
 
             else:
-                new_obtenir_critere = ObtenirCritere(id_etudiant=id_etudiant, id_critere=id_critere, num_evaluation=num_evaluation, feedback=feedback,
+                new_obtenir_critere = ObtenirCritere(id_etudiant=id_etudiant, id_critere=id_critere, num_evaluation=num_evaluation, feedback_critere=feedback,
                                                      note_critere_etudiant=0)
                 db.session.add(new_obtenir_critere)
                 db.session.commit()
@@ -696,5 +717,5 @@ def submit_feedback_SAE_individuel(num_evaluation, id_critere, id_etudiant, id_g
         except Exception as e:
             db.session.rollback() 
             flash("Erreur lors de l'enregistrement du feedback : " + str(e), "danger") 
-        return redirect(url_for('feedback_SAE_individuel', num_evaluation=num_evaluation, id_groupe=id_groupe, id_critere=id_critere, id_etudiant=id_etudiant))
+    return redirect(url_for('feedback_SAE_individuel', num_evaluation=num_evaluation, id_critere=id_critere, id_etudiant=id_etudiant, id_groupe=id_groupe))
 

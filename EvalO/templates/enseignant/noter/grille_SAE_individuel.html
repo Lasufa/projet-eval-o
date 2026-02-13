@@ -68,7 +68,11 @@
                         >
                     </td>
 
-                    <td class="table-light"><a href="" class="btn btn-lavande">faire un feedback</a></td>
+                    <td class="table-light">
+                        <a {% if note_critere and note_critere.get_feedback_critere() %} class="btn btn-primary" {% else %} class="btn btn-lavande" {% endif %}
+                        href="{{url_for('feedback_SAE_individuel', num_evaluation=evaluation.num_evaluation, id_critere=critere.get_id_critere()
+                    , id_etudiant= etudiant.id_etudiant)}}">
+                    </td>
                 </tr>
                 {% endfor %}
                 {% endfor %}

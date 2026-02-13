@@ -35,7 +35,8 @@ class FeedbackForm(FlaskForm):
 
     def __init__(self, registered_feedback=None, *args, **kwargs):
         super().__init__(*args, **kwargs)  
-        self.feedback.data = registered_feedback
+        if registered_feedback and not self.is_submitted():
+            self.feedback.data = registered_feedback
         
     feedback = TextAreaField('Votre feedback', validators=[DataRequired()],
                              render_kw={"class": "form-control", "rows": 6, "placeholder": "Écrivez votre feedback..."})
