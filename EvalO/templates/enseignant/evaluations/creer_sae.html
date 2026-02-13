@@ -5,6 +5,7 @@
 <script id="acs-data" type="application/json">
     {{ tous_les_acs | tojson }}
 </script>
+<input type="hidden" id="promo-cible" value="{{ promo_cible }}">
 {% if sae_is_new %}
 <div class="container-btn-promo">
     <a href="{{ url_for('creer_sae_menu', promo_cible=1)}}"
