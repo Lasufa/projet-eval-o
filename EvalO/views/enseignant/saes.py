@@ -271,24 +271,24 @@ def inserer_sae(promo_cible, key_evaluation):
                 # par se que ça marche pour je ne sait quelle raison avec celui là
                 db.session.execute(
                     delete(ObtenirCritere).where(
-                        (ObtenirCritere.id_critere == crit_to_delete.id_critere)&
-                        (ObtenirCritere.num_evaluation == crit_to_delete.num_evaluation)
+                        (ObtenirCritere.id_critere == critere_to_delete.id_critere)&
+                        (ObtenirCritere.num_evaluation == critere_to_delete.num_evaluation)
                     )
                 )
 
                 db.session.execute(
                     delete(ObtenirCritereGroupe).where(
-                        (ObtenirCritereGroupe.id_critere == crit_to_delete.id_critere) &
-                        (ObtenirCritereGroupe.num_evaluation == crit_to_delete.num_evaluation)
+                        (ObtenirCritereGroupe.id_critere == critere_to_delete.id_critere) &
+                        (ObtenirCritereGroupe.num_evaluation == critere_to_delete.num_evaluation)
                     )
                 )
 
                 db.session.commit()
 
-                print(crit_to_delete.get_relation_obtenir_critere_etudiant())
+                print(critere_to_delete.get_relation_obtenir_critere_etudiant())
 
-            for crit_to_delete in set_critere_old - set_critere_new:
-                db.session.delete(crit_to_delete)
+            for critere_to_delete in set_critere_old - set_critere_new:
+                db.session.delete(critere_to_delete)
                 db.session.flush()
 
             print("là")
