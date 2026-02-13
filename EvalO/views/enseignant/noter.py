@@ -673,16 +673,18 @@ def feedback_SAE_individuel(num_evaluation, id_groupe , id_critere, id_etudiant)
     critere = Critere.get_one(num_evaluation, id_critere)
     etudiant = Etudiant.get_one(id_etudiant)
 
+    obtenir_critere = ObtenirCritere.get_one(id_etudiant, num_evaluation, id_critere)
+    if obtenir_critere:
+        form = FeedbackForm(obtenir_critere.get_feedback_critere())
+    else:
+        form = FeedbackForm()
+
     if evaluation.get_ressource().ressource_est_en_groupe():
         route_retour = url_for('noter_grille_SAE_groupe', id_groupe=id_groupe, num_evaluation=num_evaluation)
-        obtenir_critere = ObtenirCritere.get_one(id_etudiant, num_evaluation, id_critere)
-        if obtenir_critere:
-            form = FeedbackForm(obtenir_critere.get_feedback_critere())
-        else:
-            form = FeedbackForm()
+        
     else:
         route_retour = url_for('noter_grille_SAE_individuel', id_etudiant=id_etudiant, num_evaluation=num_evaluation)
-        # form = FeedbackForm(ObtenirCritereGroupe.get_one(id_groupe, num_evaluation, id_critere))
+
     return render_template("enseignant/noter/feedback_SAE_individuel.html", route_retour=route_retour, 
                            groupe=groupe, critere=critere, etudiant=etudiant, evaluation=evaluation,
                            form=form)
@@ -691,6 +693,8 @@ def feedback_SAE_individuel(num_evaluation, id_groupe , id_critere, id_etudiant)
 @app.route("/professeur/evaluations/<int:num_evaluation>/criteres/<int:id_critere>/groupes/<int:id_groupe>/etudiants/<int:id_etudiant>/note-SAE/feedback",
            methods=["POST"])
 def submit_feedback_SAE_individuel(num_evaluation, id_critere, id_etudiant, id_groupe):
+
+    evaluation = Evaluation.get_one(num_evaluation)
 
     obtenir_critere = ObtenirCritere.get_one(id_etudiant, num_evaluation, id_critere)
 
@@ -717,5 +721,11 @@ def submit_feedback_SAE_individuel(num_evaluation, id_critere, id_etudiant, id_g
         except Exception as e:
             db.session.rollback() 
             flash("Erreur lors de l'enregistrement du feedback : " + str(e), "danger") 
-    return redirect(url_for('feedback_SAE_individuel', num_evaluation=num_evaluation, id_critere=id_critere, id_etudiant=id_etudiant, id_groupe=id_groupe))
+    
+    if evaluation.get_ressource().ressource_est_en_groupe():
+        return redirect(url_for('feedback_SAE_individuel', num_evaluation=num_evaluation, id_critere=id_critere, id_etudiant=id_etudiant, id_groupe=id_groupe))
+    else:
+        return redirect(url_for('feedback_SAE_individuel', num_evaluation=num_evaluation, id_critere=id_critere, id_etudiant=id_etudiant))
+
+
 

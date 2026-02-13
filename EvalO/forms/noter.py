@@ -38,7 +38,7 @@ class FeedbackForm(FlaskForm):
         if registered_feedback and not self.is_submitted():
             self.feedback.data = registered_feedback
         
-    feedback = TextAreaField('Votre feedback', validators=[DataRequired()],
+    feedback = TextAreaField('Votre feedback', validators=[],
                              render_kw={"class": "form-control", "rows": 6, "placeholder": "Écrivez votre feedback..."})
     
     

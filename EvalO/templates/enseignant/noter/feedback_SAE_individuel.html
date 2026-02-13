@@ -11,9 +11,18 @@
                 {% endif %}
     {% endwith %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/form.css') }}">
-    <form action="{{url_for('submit_feedback_SAE_individuel', id_etudiant=etudiant.get_id_etudiant(),  num_evaluation=evaluation.get_num_evaluation(),
+    <form 
+    
+    {% if groupe %}
+        action="{{url_for('submit_feedback_SAE_individuel', id_etudiant=etudiant.get_id_etudiant(),  num_evaluation=evaluation.get_num_evaluation(),
                                                                 id_critere = critere.get_id_critere(),
-                                                                id_groupe = groupe.get_id_groupe())}}" method="post">
+                                                                id_groupe = groupe.get_id_groupe())}}" method="post"
+    {% else %}
+        action="{{url_for('submit_feedback_SAE_individuel', id_etudiant=etudiant.get_id_etudiant(),  num_evaluation=evaluation.get_num_evaluation(),
+                                                                id_critere = critere.get_id_critere())}}" method="post"
+    {% endif %}
+    >
+
     {{form.hidden_tag()}}
     <p>feedback pour {{etudiant.get_nom_etudiant()}} {{etudiant.get_prenom_etudiant()}} sur le critere {{critere.get_nom_critere()}}
         de l'Evaluation {{evaluation.get_nom_evaluation()}}</p>
