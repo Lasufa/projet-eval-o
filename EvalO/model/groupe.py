@@ -102,7 +102,22 @@ class Groupe(db.Model):
         db.session.add(self)
 
     def delete(self):
+        relation_obtenir_bonus_groupe = self.get_relation_obtenir_bonus_groupe()
+        relation_obtenir_critere_groupe = self.get_relation_obtenir_critere_groupe()
+        relation_obtenir_livrable_groupe = self.get_relation_obtenir_livrable_groupe()
+
+        for relation in relation_obtenir_bonus_groupe:
+            db.session.delete(relation)
+            
+        
+        for relation in relation_obtenir_critere_groupe:
+            db.session.delete(relation)
+
+        for relation in relation_obtenir_livrable_groupe:
+            db.session.delete(relation)
+
         db.session.delete(self)
+        db.session.commit()
 
     def get_relation_evaluation(self):
         return self.relation_evaluation
@@ -128,6 +143,15 @@ class Groupe(db.Model):
 
     def get_relation_appartenir(self):
         return self.relation_appartenir
+    
+    def get_relation_obtenir_bonus_groupe(self):
+        return self.relation_obtenir_bonus_groupe
+    
+    def get_relation_obtenir_critere_groupe(self):
+        return self.relation_obtenir_critere_groupe
+    
+    def get_relation_obtenir_livrable_groupe(self):
+        return self.relation_obtenir_livrable_groupe
     
     def get_pts_groupe(self, evaluation):
         total_groupe = 0.0
