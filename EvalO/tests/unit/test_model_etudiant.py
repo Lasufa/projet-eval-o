@@ -20,8 +20,8 @@ def testapp():
         db.drop_all()
 
 
-def make_etu(name="Doe", first="John", year=2025):
-    etu = Etudiant(name, first, year)
+def make_etu(name="Doe", first="John", year=2025, password="1234"):
+    etu = Etudiant(name, first, year, password)
     etu.add()
     db.session.commit()
     return etu

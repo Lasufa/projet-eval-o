@@ -51,18 +51,18 @@ def test_ajouter_retirer_critere(testapp):
             id_critere=1,
             nom_critere="Crit 1",
             bareme_critere=10,
-            critere_individuel=True,
             num_apprentissage=a.get_num_apprentissage(),
-            num_evaluation=1
+            num_evaluation=1,
+            mode_evaluation="individuel"
         )
 
         c2 = Critere(
             id_critere=2,
             nom_critere="Crit 2",
             bareme_critere=5,
-            critere_individuel=True,
             num_apprentissage=a.get_num_apprentissage(),
-            num_evaluation=1
+            num_evaluation=1,
+            mode_evaluation="groupe"
         )
 
         a.ajouter_critere(c1)

@@ -283,6 +283,12 @@ RESSOURCE:
 
 
   # Promo 2
+  - nomRessource: "SAE cybersecurité"
+    promoCible: 2
+    estSAE: true
+    estEnGroupe: true
+    semestreRessource: 4
+
   - nomRessource: "R3.01 Développement orienté objet"
     promoCible: 2
     estSAE: false
@@ -399,7 +405,7 @@ EVALUATION:
     dateCreation: "2025-10-10"
     coefEvaluation: 4.0
     gitDemande: true
-    idRessource: 7
+    idRessource: 11
   - nomEvaluation: "Projet Mobile Avancé"
     descriptionEvaluation: "Optimisation des performances"
     dateCreation: "2025-11-01"
@@ -411,11 +417,17 @@ EVALUATION:
     dateCreation: "2025-11-20"
     coefEvaluation: 3.0
     gitDemande: true
-    idRessource: 7
+    idRessource: 11
   - nomEvaluation: "Projet Final Innovation"
     descriptionEvaluation: "Présentation d’un projet innovant"
     dateCreation: "2025-12-05"
     coefEvaluation: 3.5
+    gitDemande: true
+    idRessource: 11
+  - nomEvaluation: "Cybersecurité Avancée"
+    descriptionEvaluation: "Mise en place des mesures de sécurité avancées"
+    dateCreation: "2025-12-15"
+    coefEvaluation: 2.0
     gitDemande: true
     idRessource: 7
 
@@ -449,6 +461,22 @@ ETUDIANT:
     prenomEtudiant: "Hugo"
     anneeBUT: 1
     motDePasse: "lol"
+  - nomEtudiant: "Dal"
+    prenomEtudiant: "Cricri"
+    anneeBUT: 2
+    motDePasse: "dal"
+  - nomEtudiant: "Fabre"
+    prenomEtudiant: "Marie"
+    anneeBUT: 2
+    motDePasse: "marie123"
+  - nomEtudiant: "Martin"
+    prenomEtudiant: "Thomas"
+    anneeBUT: 2
+    motDePasse: "thomas123"
+  - nomEtudiant: "Dupont"
+    prenomEtudiant: "Emma"
+    anneeBUT: 2
+    motDePasse: "emma123"
 
 ENSEIGNANT:
   - idEnseignant: 1
@@ -493,6 +521,12 @@ GROUPE:
     lienGithub: "https://github.com/mobile-elite/app-final"
     noteGroupe: 17.0
     noteGit: 2
+  - nomGroupe: "Cricri, Marie, Thomas, Emma"
+    nbEtuMaxGroupe: 4
+    numEvaluation: 11
+    lienGithub: "https://github.com/security-masters/secure-app"
+    noteGroupe: null
+    noteGit: null
 
 CRITERE:
   - idCritere: 1
@@ -563,6 +597,26 @@ CRITERE:
     baremeCritere: 8.0
     modeEvaluation: "mixte"
 
+  - idCritere: 10
+    numEvaluation: 11
+    nomCritere: "Documentation complète"
+    numApprentissage: "AC25.02"
+    baremeCritere: 10.0
+    modeEvaluation: "mixte"
+
+  - idCritere: 11
+    numEvaluation: 11
+    nomCritere: "Présentation orale claire"
+    numApprentissage: "AC25.04"
+    baremeCritere: 10.0
+    modeEvaluation: "individuel"
+  
+  - idCritere: 12
+    numEvaluation: 11
+    nomCritere: "Developpement efficace"
+    numApprentissage: "AC22.01"
+    baremeCritere: 15.0
+    modeEvaluation: "groupe"
 
 BONUS:
   - idBonus: 1
@@ -585,6 +639,11 @@ BONUS:
     descriptionBonus: "Monitoring avec Grafana"
     baremeBonus: 2.0
     modeEvaluation: "mixte"
+  - idBonus: 5
+    numEvaluation: 11
+    descriptionBonus: "Trigger sql pour alertes de sécurité"
+    baremeBonus: 3.0
+    modeEvaluation: "groupe"
 
 
 LIVRABLE:
@@ -618,6 +677,21 @@ LIVRABLE:
     descriptionLivrable: "Infrastructure as Code + démo vidéo"
     baremeLivrable: 20.0
     modeEvaluation: "mixte"
+  - idLivrable: 7
+    numEvaluation: 11
+    descriptionLivrable: "Documentation complète"
+    baremeLivrable: 10.0
+    modeEvaluation: "mixte"
+  - idLivrable: 8
+    numEvaluation: 11
+    descriptionLivrable: "Présentation orale"
+    baremeLivrable: 10.0
+    modeEvaluation: "individuel"
+  - idLivrable: 9
+    numEvaluation: 11
+    descriptionLivrable: "Rapport d'audit"
+    baremeLivrable: 15.0
+    modeEvaluation: "groupe"
 
 
 POSSEDER:
@@ -642,6 +716,9 @@ POSSEDER:
   - numCompetence: 3
     idRessource: 7
     coeffRessource: 1.5
+  - numCompetence: 4
+    idRessource: 13
+    coeffRessource: 2
 
 REMPLIR:
   - numEvaluation: 1
@@ -847,6 +924,14 @@ APPARTENIR:
     idGroupe: 3
   - idEtudiant: 4
     idGroupe: 4
+  - idEtudiant: 8
+    idGroupe: 5
+  - idEtudiant: 9
+    idGroupe: 5
+  - idEtudiant: 10
+    idGroupe: 5
+  - idEtudiant: 11
+    idGroupe: 5
 
 RECEVOIR:
   - numEvaluation: 2

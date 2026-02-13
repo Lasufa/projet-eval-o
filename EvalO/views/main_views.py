@@ -14,14 +14,14 @@ from EvalO.model.authentification import etudiant_required
 def main_page() -> str:
     return render_template("index.html")
 
-@app.route("/login-enseignant/", methods=["GET", "POST"])
-def login_enseignant() -> str:
+@app.route("/login-enseignant", methods=["GET", "POST"])
     """
         Affiche la page de connexion pour les enseignants.
 
     Returns:
         str: Redirige vers la page de l'enseignant si l'authentification est réussie, sinon affiche un message d'erreur.
     """
+def login_enseignant():
     un_form=LoginEnseignantForm()
     if not un_form.is_submitted():
         un_form.next.data = request.args.get('next')

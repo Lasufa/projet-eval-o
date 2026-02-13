@@ -219,7 +219,8 @@ def donner_note_final_individuel(num_evaluation, id_etudiant):
     return redirect(url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=num_evaluation))
 
 @app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/groupe/<int:id_groupe>/etudiant/<int:id_etudiant>/type-notation/<string:type_notation>", methods=("POST","GET"))
-def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant, id_groupe):
+@enseignant_required()
+def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant,  id_groupe):
     id_enseignant = current_user.get_id_enseignant()
 
     form_bareme = BaremeForm(evaluation=Evaluation.get_one(num_evaluation))
@@ -230,26 +231,29 @@ def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant, id_
                 total_pts_groupe = form_bareme.total_groupe
                 note_groupe_sur_20 = (groupe.get_note_groupe() / total_pts_groupe) * 20 if total_pts_groupe != 0 else 0
 
-                total_commits_groupe = groupe.get_note_git_groupe() if groupe.get_note_git_groupe() is not None else 0
+                obtenir_total_etudiant = ObtenirTotal.get_one(id_etudiant, num_evaluation)
+                total_pts_individuel = form_bareme.total_individuel
+                note_individuelle_sur_20 = 0
+                if obtenir_total_etudiant and obtenir_total_etudiant.get_note_etudiant() is not None:
+                    note_individuelle_sur_20 = (obtenir_total_etudiant.get_note_etudiant() / total_pts_individuel) * 20 if total_pts_individuel != 0 else 0
 
+                total_commits_groupe = groupe.get_note_git_groupe() if groupe.get_note_git_groupe() is not None else 0
                 appartenir = session.query(Appartenir).filter_by(id_groupe=id_groupe).all()
                 nb_membres = len(appartenir)
 
                 if nb_membres > 0 and total_commits_groupe > 0:
                     moyenne_commits = total_commits_groupe / nb_membres
-
-                    obtenir_total_etudiant = ObtenirTotal.get_one(id_etudiant, num_evaluation)
                     nb_commits_etudiant = 0
                     if obtenir_total_etudiant and obtenir_total_etudiant.get_note_git_etudiant() is not None:
                         nb_commits_etudiant = obtenir_total_etudiant.get_note_git_etudiant()
 
-                    proportion = nb_commits_etudiant / moyenne_commits
-                    if proportion >= 1:
-                        note_finale = note_groupe_sur_20
+                    if nb_commits_etudiant >= moyenne_commits:
+                        note_finale = (note_groupe_sur_20 + note_individuelle_sur_20) / 2
                     else:
-                        note_finale = note_groupe_sur_20 * proportion
+                        coefficient = 0.5 * (1 + (nb_commits_etudiant / total_commits_groupe))
+                        note_finale = ((coefficient * note_groupe_sur_20) + note_individuelle_sur_20) / 2
                 else:
-                    note_finale = note_groupe_sur_20
+                    note_finale = (note_groupe_sur_20 + note_individuelle_sur_20) / 2
             else:
                 flash("Aucune note trouvée pour ce groupe.", "danger")
                 return redirect(url_for('noter_grille_SAE_groupe',
