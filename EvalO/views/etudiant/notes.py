@@ -12,20 +12,16 @@ from EvalO.model.authentification import etudiant_required
 @app.route("/etudiant/sae/<int:id_etudiant>/git/<int:num_evaluation>", methods=["POST", "GET"])
 @etudiant_required()
 def envoi_git(id_etudiant, num_evaluation):
-    """L'etudiant peut envoyer son lien git pour une sae
-
-    Args:
-        id_etudiant (int): L'id de l'etudiant
-        num_evaluation (int): L'identifiant de l'evaluation
-
-    Returns:
-        render_template: la page d'envoi du lien git une fois le bouton confirmer cliqué
-        si l'operation a reussi ou non
-    """
     form_lien_git = FormLienGit(num_evaluation)
     etudiant = Etudiant.get_one(id_etudiant)
-    groupes = etudiant.get_relation_appartenir()
-    appartenances = db.session.query(Appartenir).join(Groupe).filter(Appartenir.id_etudiant == id_etudiant, Groupe.num_evaluation == num_evaluation).first()
+
+    appartenances = db.session.query(Appartenir).join(Groupe).filter(
+        Appartenir.id_etudiant == id_etudiant, 
+        Groupe.num_evaluation == num_evaluation
+    ).first()
+    
+    groupes = [appartenances] if appartenances else []
+    
     if form_lien_git.validate_on_submit():
         try:
             if appartenances:
@@ -38,12 +34,18 @@ def envoi_git(id_etudiant, num_evaluation):
         except Exception as e:
             db.session.rollback()
             flash("Erreur lors de l'insertion du lien git : " + str(e), "danger")
-
+        
         return redirect(url_for("envoi_git", id_etudiant=id_etudiant, num_evaluation=num_evaluation))
-
-    return render_template("etudiant/evaluations/envoi_git.html", form=form_lien_git, title="Envoyer votre git",
-                           subtitle="", groupes=groupes, etudiant=etudiant, id_etudiant=id_etudiant,
-                           num_evaluation=num_evaluation, est_etudiant=isinstance(current_user, Etudiant))
+    
+    return render_template("etudiant/evaluations/envoi_git.html", 
+                         form=form_lien_git, 
+                         title="Envoyer votre git",
+                         subtitle="", 
+                         groupes=groupes, 
+                         etudiant=etudiant, 
+                         id_etudiant=id_etudiant,
+                         num_evaluation=num_evaluation, 
+                         est_etudiant=isinstance(current_user, Etudiant))
 
 @app.route("/etudiant/<int:id_etudiant>/notes-par-competences")
 @etudiant_required()
