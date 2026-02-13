@@ -176,6 +176,83 @@ from unittest.mock import MagicMock, patch
 #     assert f"/professeur/noter-sae-groupe/{num_eval}" in response.location
 #     assert recevoir is None
 
+def test_noter_grille_SAE_individuel(testapp):
+    """Teste le rendu de la vue noter_grille_sae_individuel sans passer par le décorateur d'authentification."""
+    with testapp.app_context():
+        # Créer une évaluation et un étudiant pour le test
+        res = Ressource("SAE Test", 2, True, False, 1)
+        db.session.add(res)
+        db.session.commit()
+        evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+        db.session.add(evaluation)
+        db.session.commit()
+        num_eval = evaluation.get_num_evaluation()
+        recevoir = Recevoir(id_etudiant=1, num_evaluation=num_eval, note_finale=10)
+        db.session.add(recevoir)
+        db.session.commit()
+
+        with testapp.test_request_context(f"/professeur/noter-grille-sae-individuel/{num_eval}/etudiant/1"):
+            with patch("EvalO.views.enseignant.noter.BaremeForm") as MockBaremeForm, \
+                 patch("EvalO.views.enseignant.noter.render_template", return_value="ok") as mock_render:
+                mock_bareme = MagicMock()
+                mock_bareme.total_individuel = 20
+                MockBaremeForm.return_value = mock_bareme
+
+                response = noter_grille_SAE_individuel.__wrapped__(num_evaluation=num_eval, id_etudiant=1)
+                assert mock_render.called
+
+    assert response == "ok"
+
+def test_noter_grille_SAE_individuel_else_redirect(testapp):
+    """Teste la branche else (id_etudiant=None) avec formulaire non valide."""
+    with testapp.app_context():
+        res = Ressource("SAE Test", 2, True, False, 1)
+        db.session.add(res)
+        db.session.commit()
+        evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+        db.session.add(evaluation)
+        db.session.commit()
+        num_eval = evaluation.get_num_evaluation()
+
+        with testapp.test_request_context(f"/professeur/noter-sae-individuel/{num_eval}", method="GET"):
+            with patch("EvalO.views.enseignant.noter.ChoisirEtudiantForm") as MockChoisirEtudiantForm:
+                mock_form = MagicMock()
+                mock_form.validate_on_submit.return_value = False
+                MockChoisirEtudiantForm.return_value = mock_form
+
+                response = noter_grille_SAE_individuel.__wrapped__(
+                    num_evaluation=num_eval, id_etudiant=None
+                )
+
+    assert response.status_code == 302
+    assert f"/professeur/noter-etudiant-SAE/menu/{num_eval}" in response.location
+
+def test_noter_grille_SAE_groupe(testapp):
+    """Teste le rendu de la vue noter_grille_sae_groupe sans passer par le décorateur d'authentification."""
+    with testapp.app_context():
+        # Créer une évaluation et un groupe pour le test
+        res = Ressource("SAE Test", 2, True, False, 1)
+        db.session.add(res)
+        db.session.commit()
+        evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+        db.session.add(evaluation)
+        db.session.commit()
+        num_eval = evaluation.get_num_evaluation()
+        groupe = Groupe("Groupe Test", 2, num_eval)
+        db.session.add(groupe)
+        db.session.commit()
+        appartenir = Appartenir(id_groupe=groupe.id_groupe, id_etudiant=1)
+        db.session.add(appartenir)
+        db.session.commit()
+
+        with testapp.test_request_context(f"/professeur/noter-grille-sae-groupe/{num_eval}/groupe/{groupe.id_groupe}"):
+            with patch("EvalO.views.enseignant.noter.render_template", return_value="ok") as mock_render:
+                response = noter_grille_SAE_groupe.__wrapped__(num_evaluation=num_eval, id_groupe=groupe.id_groupe)
+                assert mock_render.called
+
+    assert response == "ok"
+
+
 # def test_noter_etudiant(testapp):
 #     """Teste le rendu de la vue noter_etudiant_menu sans passer par le décorateur d'authentification."""
 #     with testapp.app_context():
