@@ -1,0 +1,297 @@
+from EvalO.app import app
+from EvalO.views.enseignant.noter import *
+from datetime import date
+from unittest.mock import MagicMock, patch
+
+# def test_update_grille():
+#     """Teste le premier if de update_grille: aucune donnée JSON reçue."""
+#     with app.test_request_context(
+#         "/update_grille", method="POST", data="null", content_type="application/json"
+#     ):
+#         response = update_grille.__wrapped__()
+
+#     assert response.status_code == 200
+#     assert response.get_json() == {"success": False}
+
+# def test_donner_note_final_individuel(testapp):
+#     with testapp.app_context():
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+
+#         evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+#         db.session.add(evaluation)
+#         db.session.commit()
+#         num_eval = evaluation.get_num_evaluation()
+
+#         db.session.add(ObtenirTotal(id_etudiant=1, num_evaluation=num_eval, note_etu=10))
+#         db.session.commit()
+
+#         with testapp.test_request_context(
+#             f"/professeur/noter-sae-individuel/{num_eval}/etudiant/1/note-final",
+#             method="POST",
+#         ):
+#             with patch("EvalO.views.enseignant.noter.BaremeForm") as MockBaremeForm:
+#                 mock_bareme = MagicMock()
+#                 mock_bareme.total_individuel = 20
+#                 MockBaremeForm.return_value = mock_bareme
+
+#                 response = donner_note_final_individuel.__wrapped__(
+#                     num_evaluation=num_eval, id_etudiant=1
+#                 )
+
+#         recevoir = Recevoir.get_one(1, num_eval)
+
+#     assert response.status_code == 302
+#     assert f"/professeur/noter-etudiant-SAE/menu/{num_eval}" in response.location
+#     assert recevoir is not None
+#     assert recevoir.get_note_finale() == 10
+
+# def test_donner_note_final_individuel_exception(testapp):
+#     with testapp.app_context():
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+
+#         evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+#         db.session.add(evaluation)
+#         db.session.commit()
+#         num_eval = evaluation.get_num_evaluation()
+
+#         db.session.add(ObtenirTotal(id_etudiant=1, num_evaluation=num_eval, note_etu=10))
+#         db.session.commit()
+
+#         with testapp.test_request_context(
+#             f"/professeur/noter-sae-individuel/{num_eval}/etudiant/1/note-final",
+#             method="POST",
+#         ):
+#             with patch("EvalO.views.enseignant.noter.BaremeForm") as MockBaremeForm, \
+#                  patch("EvalO.views.enseignant.noter.db.session.commit", side_effect=Exception("db error")):
+#                 mock_bareme = MagicMock()
+#                 mock_bareme.total_individuel = 20
+#                 MockBaremeForm.return_value = mock_bareme
+
+#                 response = donner_note_final_individuel.__wrapped__(
+#                     num_evaluation=num_eval, id_etudiant=1
+#                 )
+
+#         recevoir = Recevoir.get_one(1, num_eval)
+
+#     assert response.status_code == 302
+#     assert f"/professeur/noter-etudiant-SAE/menu/{num_eval}" in response.location
+#     assert recevoir is None
+
+# def test_donner_note_final_SAE_groupe(testapp):
+#     with testapp.app_context():
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+
+#         evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+#         db.session.add(evaluation)
+#         db.session.commit()
+#         num_eval = evaluation.get_num_evaluation()
+
+#         groupe = Groupe("Groupe Test", 2, num_eval)
+#         db.session.add(groupe)
+#         db.session.commit()
+
+#         appartenir = Appartenir(id_groupe=groupe.id_groupe, id_etudiant=1)
+#         db.session.add(appartenir)
+#         db.session.commit()
+
+#         db.session.add(ObtenirTotal(id_etudiant=1, num_evaluation=num_eval, note_etu=10))
+#         db.session.commit()
+
+#         with testapp.test_request_context(
+#             f"/professeur/noter-sae-groupe/{num_eval}/groupe/{groupe.id_groupe}/etudiant/1/type-notation/individuelle",
+#             method="POST",
+#         ):
+#             with patch("EvalO.views.enseignant.noter.BaremeForm") as MockBaremeForm, \
+#                  patch("EvalO.views.enseignant.noter.current_user") as MockCurrentUser:
+#                 mock_bareme = MagicMock()
+#                 mock_bareme.total_individuel = 20
+#                 MockBaremeForm.return_value = mock_bareme
+#                 MockCurrentUser.get_id_enseignant.return_value = 1
+
+#                 response = donner_note_final_SAE_groupe.__wrapped__(
+#                     num_evaluation=num_eval,
+#                     type_notation="individuelle",
+#                     id_etudiant=1,
+#                     id_groupe=groupe.id_groupe,
+#                 )
+
+#         recevoir = Recevoir.get_one(1, num_eval)
+
+#     assert response.status_code == 302
+#     assert f"/professeur/noter-sae-groupe/{num_eval}" in response.location
+#     assert recevoir is not None
+#     assert recevoir.get_note_finale() == 10
+
+
+# def test_donner_note_final_SAE_groupe_exception(testapp):
+#     with testapp.app_context():
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+
+#         evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+#         db.session.add(evaluation)
+#         db.session.commit()
+#         num_eval = evaluation.get_num_evaluation()
+
+#         groupe = Groupe("Groupe Test", 2, num_eval)
+#         db.session.add(groupe)
+#         db.session.commit()
+
+#         appartenir = Appartenir(id_groupe=groupe.id_groupe, id_etudiant=1)
+#         db.session.add(appartenir)
+#         db.session.commit()
+
+#         db.session.add(ObtenirTotal(id_etudiant=1, num_evaluation=num_eval, note_etu=10))
+#         db.session.commit()
+
+#         with testapp.test_request_context(
+#             f"/professeur/noter-sae-groupe/{num_eval}/groupe/{groupe.id_groupe}/etudiant/1/type-notation/individuelle",
+#             method="POST",
+#         ):
+#             with patch("EvalO.views.enseignant.noter.BaremeForm") as MockBaremeForm, \
+#                  patch("EvalO.views.enseignant.noter.current_user") as MockCurrentUser, \
+#                  patch("EvalO.views.enseignant.noter.db.session.commit", side_effect=Exception("db error")):
+#                 mock_bareme = MagicMock()
+#                 mock_bareme.total_individuel = 20
+#                 MockBaremeForm.return_value = mock_bareme
+#                 MockCurrentUser.get_id_enseignant.return_value = 1
+
+#                 response = donner_note_final_SAE_groupe.__wrapped__(
+#                     num_evaluation=num_eval,
+#                     type_notation="individuelle",
+#                     id_etudiant=1,
+#                     id_groupe=groupe.id_groupe,
+#                 )
+
+#         recevoir = Recevoir.get_one(1, num_eval)
+
+#     assert response.status_code == 302
+#     assert f"/professeur/noter-sae-groupe/{num_eval}" in response.location
+#     assert recevoir is None
+
+# def test_noter_etudiant(testapp):
+#     """Teste le rendu de la vue noter_etudiant_menu sans passer par le décorateur d'authentification."""
+#     with testapp.app_context():
+#         # Créer une évaluation et un étudiant pour le test
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+#         evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+#         db.session.add(evaluation)
+#         db.session.commit()
+#         num_eval = evaluation.get_num_evaluation()
+#         recevoir = Recevoir(id_etudiant=1, num_evaluation=num_eval)
+#         db.session.add(recevoir)
+#         db.session.commit()
+
+#         with testapp.test_request_context(f"/professeur/noter-etudiant/{num_eval}"):
+#             response = noter_etudiant.__wrapped__(num_evaluation=num_eval)
+
+#     assert isinstance(response, str)
+#     assert "Eval Test" in response
+#     assert "Etudiant" in response
+
+# def test_noter_groupe(testapp):
+#     """Teste le rendu de la vue noter_groupe_menu sans passer par le décorateur d'authentification."""
+#     with testapp.app_context():
+#         # Créer une évaluation et un groupe pour le test
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+#         evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+#         db.session.add(evaluation)
+#         db.session.commit()
+#         num_eval = evaluation.get_num_evaluation()
+#         groupe = Groupe("Groupe Test", 2, num_eval)
+#         db.session.add(groupe)
+#         db.session.commit()
+#         appartenir = Appartenir(id_groupe=groupe.id_groupe, id_etudiant=1)
+#         db.session.add(appartenir)
+#         db.session.commit()
+
+#         with testapp.test_request_context(f"/professeur/noter-groupe/{num_eval}"):
+#             response = noter_groupe.__wrapped__(num_evaluation=num_eval)
+
+#     assert isinstance(response, str)
+#     assert "Eval Test" in response
+#     assert "Groupe" in response
+
+# def test_submit_feedback(testapp):
+#     """Teste le comportement de submit_feedback avec des données valides."""
+#     with testapp.app_context():
+#         # Créer une évaluation et un étudiant pour le test
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+#         evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+#         db.session.add(evaluation)
+#         db.session.commit()
+#         num_eval = evaluation.get_num_evaluation()
+#         recevoir = Recevoir(id_etudiant=1, num_evaluation=num_eval)
+#         db.session.add(recevoir)
+#         db.session.commit()
+
+#         with testapp.test_request_context(
+#             f"/feedback/submit/{num_eval}/etudiant/1", method="POST"
+#         ):
+#             with patch('EvalO.views.enseignant.noter.FeedbackForm') as MockForm:
+#                 mock_form = MagicMock()
+#                 mock_form.validate_on_submit.return_value = True
+#                 mock_form.get_feedback.return_value = "F c'est pas bon"
+#                 MockForm.return_value = mock_form
+
+#                 response = submit_feedback.__wrapped__(num_evaluation=num_eval, id_etudiant=1)
+
+#     assert response.status_code == 302
+
+# def test_submit_feedback_invalide(testapp):
+#     """Teste le comportement de submit_feedback avec des données invalides."""
+#     with testapp.app_context():
+#         # Créer une évaluation et un étudiant pour le test
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+#         evaluation = Evaluation("Eval Test", "desc", date.today(), 1, False, res.id_ressource)
+#         db.session.add(evaluation)
+#         db.session.commit()
+#         num_eval = evaluation.get_num_evaluation()
+#         recevoir = Recevoir(id_etudiant=1, num_evaluation=num_eval)
+#         db.session.add(recevoir)
+#         db.session.commit()
+
+#         with testapp.test_request_context(
+#             f"/feedback/submit/{num_eval}/etudiant/1", method="POST"
+#         ):
+#             with patch('EvalO.views.enseignant.noter.FeedbackForm') as MockForm:
+#                 mock_form = MagicMock()
+#                 mock_form.validate_on_submit.return_value = False
+#                 MockForm.return_value = mock_form
+
+#                 response = submit_feedback.__wrapped__(num_evaluation=num_eval, id_etudiant=1)
+
+#         recevoir_db = Recevoir.get_one(1, num_eval)
+
+#     assert response.status_code == 302
+#     assert f"/professeur/noter-etudiant/{num_eval}" in response.location
+#     assert recevoir_db.get_feedback() is None
+
+# def test_noter_evaluation_menu(testapp):
+#     """Teste le rendu de la vue sans passer par le décorateur d'authentification."""
+#     with testapp.app_context():
+#         # Créer une ressource pour le test
+#         res = Ressource("SAE Test", 2, True, False, 1)
+#         db.session.add(res)
+#         db.session.commit()
+
+#         with testapp.test_request_context('/professeur/noter-evaluation/2'):
+#             response = noter_evaluation_menu.__wrapped__(promo_cible = 2)
+#             assert isinstance(response, str)
+#             assert "SAE Test" in response
+#             assert "BUT-2" in response
