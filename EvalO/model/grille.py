@@ -1,8 +1,5 @@
+from __future__ import annotations
 from abc import ABC,  abstractmethod
-
-from EvalO.model import Apprentissage
-from EvalO.model.critere import Critere
-from EvalO.model.competence import Competence
 
 class Grille(ABC):
     @classmethod

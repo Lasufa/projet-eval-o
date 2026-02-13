@@ -1,3 +1,5 @@
+from EvalO.model.obtenir_livrable import ObtenirLivrable
+from EvalO.model.obtenir_livrable_groupe import ObtenirLivrableGroupe
 from ..app import db, cache
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.schema import ForeignKey
@@ -83,6 +85,38 @@ class Livrable(db.Model):
             else:
                 break
         return min_id_disponible
+    
+    @classmethod
+    def get_points_individuel(cls, evaluation, etudiant):
+        total_etudiant = 0.0
+        total = 0.0
+
+        all_livrable = evaluation.get_relation_livrables()
+        
+        for livrable in all_livrable:
+            obtenir_livrable = ObtenirLivrable.get_one(etudiant.get_id_etudiant(), livrable.get_id_livrable())
+            if obtenir_livrable is not None:
+                total_etudiant += obtenir_livrable.get_note_livrable_etudiant()
+            if livrable.get_mode_evaluation() in ['individuel', 'mixte']:
+                total += livrable.get_bareme_livrable()
+
+        return total_etudiant, total
+    
+    @classmethod
+    def get_points_groupe(cls, evaluation, groupe):
+        total_etudiant = 0.0
+        total = 0.0
+
+        all_livrable = evaluation.get_relation_livrables()
+        
+        for livrable in all_livrable:
+            obtenir_livrable_groupe = ObtenirLivrableGroupe.get_one(groupe.get_id_groupe(), livrable.get_id_livrable())
+            if obtenir_livrable_groupe is not None:
+                total_etudiant += obtenir_livrable_groupe.get_note_critere_groupe()
+            if livrable.get_mode_evaluation() in ['groupe', 'mixte']:
+                total += livrable.get_bareme_livrable()
+
+        return total_etudiant, total
     
     def __eq__(self, value):
         super().__eq__(value)

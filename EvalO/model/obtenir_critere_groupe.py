@@ -2,15 +2,25 @@ from ..app import db
 from sqlalchemy.orm import relationship, InstrumentedAttribute
 from sqlalchemy.sql.schema import ForeignKey
 from EvalO.model.groupe import Groupe
+from sqlalchemy import ForeignKeyConstraint
 
 class ObtenirCritereGroupe(db.Model):
 
     __tablename__ = "OBTENIR_CRITERE_GROUPE"
 
     id_groupe = db.Column(db.Integer, ForeignKey("GROUPE.id_groupe"), primary_key=True)
-    num_evaluation = db.Column(db.Integer, ForeignKey("CRITERE.num_evaluation"), primary_key=True)
-    id_critere = db.Column(db.Integer, ForeignKey("CRITERE.id_critere"), primary_key=True)
+    num_evaluation = db.Column(db.Integer, primary_key=True)
+    id_critere = db.Column(db.Integer, primary_key=True)
     note_critere_groupe = db.Column(db.Float)
+
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["id_critere", "num_evaluation"],
+            ["CRITERE.id_critere", "CRITERE.num_evaluation"],
+            ondelete="CASCADE"
+        ),
+    )
 
     relation_groupe = relationship("Groupe", back_populates="relation_obtenir_critere_groupe")
     relation_critere = relationship("Critere", back_populates="relation_obtenir_critere_groupe", foreign_keys=[id_critere])
