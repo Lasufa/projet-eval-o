@@ -23,6 +23,9 @@ class BaremeForm(FlaskForm):
         self.total_groupe = self._total(('groupe', 'mixte'))
         self.total_individuel = self._total(('individuel', 'mixte'))
 
+    def get_evaluation(self):
+        return self.evaluation
+
     def _organiser_criteres(self):
         organisation = {}
 

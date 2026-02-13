@@ -46,25 +46,28 @@ def test_put_in_grille_notes_etudiant(testapp):
         eval1.add()
         db.session.commit()
 
-        critere = Critere(1, "Lisibilité", 10.0, True, "A1", 1)
+        critere = Critere(1, "Lisibilité", 10.0, "mixte", "A1", 1)
         critere.add()
         db.session.commit()
 
-        etudiant=Etudiant("Kinder", "Pingui", 2, 10)
+        etudiant=Etudiant("Kinder", "Pingui", 2, "1234")
         etudiant.add()
         db.session.commit()
 
-        obtention = ObtenirCritere(10, critere.get_id_critere(), 15, 1)
+        obtention = ObtenirCritere(1, critere.get_id_critere(), 15, 1)
+        db.session.add(obtention)
+        db.session.commit()
         note_critere_etudiant = NoteCritere()
         note_critere_etudiant.put_note_etudiant(obtention.get_id_etudiant(), obtention.get_note_critere_etudiant())
         critere.set_relation_obtenir_critere([obtention])
+        db.session.commit()
 
-        grille.put_in_grille_notes_etudiant(10, critere)
+        grille.put_in_grille_notes_etudiant(1, critere)
 
         assert 1 in grille.get_grille_notes()
-        assert 'A1' in grille.get_grille_notes()[1]
-        assert len(grille.get_grille_notes()[1]['A1']) == 1
-        assert grille.get_grille_notes()[1]['A1'][critere].get_note_etudiant(obtention.get_id_etudiant()) == note_critere_etudiant.get_note_etudiant(obtention.get_id_etudiant())
+        assert 'A1' in grille.get_grille_notes()[c1.get_nom_competence()]
+        assert len(grille.get_grille_notes()[c1.get_nom_competence()]['A1']) == 1
+        assert grille.get_grille_notes()[c1.get_nom_competence()]['A1'][critere].get_note_etudiant(obtention.get_id_etudiant()) == note_critere_etudiant.get_note_etudiant(obtention.get_id_etudiant())
 
 
 def test_put_in_grille_notes_groupe(testapp):
@@ -80,8 +83,8 @@ def test_put_in_grille_notes_groupe(testapp):
         g.add()
         db.session.commit()
 
-        e1 = Etudiant("Dupont", "Jean", 2025)
-        e2 = Etudiant("Martin", "Paul", 2025)
+        e1 = Etudiant("Dupont", "Jean", 2025, "1234")
+        e2 = Etudiant("Martin", "Paul", 2025, "1234")
         Etudiant.add_all([e1, e2])
         db.session.commit()
 
@@ -100,7 +103,7 @@ def test_put_in_grille_notes_groupe(testapp):
         db.session.commit()
         grille.set_grille_notes({c2.get_num_competence(): {apprentissage.get_num_apprentissage(): {}}})
 
-        critere = Critere(1, "Structure", 5.0, False, "AC2", 1)
+        critere = Critere(1, "Structure", 5.0, "groupe", "AC2", 1)
         critere.add()
         db.session.commit()
 
@@ -116,10 +119,11 @@ def test_put_in_grille_notes_groupe(testapp):
         critere.set_relation_obtenir_critere_groupe([obtention_groupe])
 
         grille.put_in_grille_notes_groupe(g.get_id_groupe(), critere)
+        print(grille.get_grille_notes())
 
-        assert 2 in grille.get_grille_notes()
-        assert 'AC2' in grille.get_grille_notes()[2]
-        assert len(grille.get_grille_notes()[2]['AC2']) == 1
+        assert c2.get_nom_competence() in grille.get_grille_notes()
+        assert 'AC2' in grille.get_grille_notes()[c2.get_nom_competence()]
+        assert len(grille.get_grille_notes()[c2.get_nom_competence()]['AC2']) == 1
 
 
 def test_put_critere(testapp):
@@ -141,7 +145,7 @@ def test_put_critere(testapp):
         db.session.commit()
         grille.set_grille_info({c1.get_num_competence(): {a1.get_num_apprentissage(): []}})
 
-        critere = Critere(1, "Lisibilité", 10.0, True, "AC3", 1)
+        critere = Critere(1, "Lisibilité", 10.0, "groupe", "AC3", 1)
         critere.add()
         db.session.commit()
 

@@ -7,7 +7,7 @@ from EvalO.model.bonus import Bonus
 
 def test_bonus_init(testapp):
     with testapp.app_context():
-        b = Bonus(1, "Desc Bonus", 10.0, 1, False)
+        b = Bonus(1, "Desc Bonus", 10.0, 1, "individuel")
 
         assert b.get_description_bonus() == "Desc Bonus"
         assert b.get_bareme_bonus() == 10.0
@@ -17,7 +17,7 @@ def test_bonus_init(testapp):
 
 def test_bonus_repr(testapp):
     with testapp.app_context():
-        b = Bonus(1, "Bonus Test", 10.0, 1, True)
+        b = Bonus(1, "Bonus Test", 10.0, 1, "groupe")
         assert repr(b) == "<Bonus Bonus Test>"
 
 
@@ -44,7 +44,7 @@ def test_bonus_db(testapp):
         evalo.add()
         db.session.commit()
 
-        b = Bonus(1, "DB Test Bonus", 5.0, evalo.get_num_evaluation(), False)
+        b = Bonus(1, "DB Test Bonus", 5.0, evalo.get_num_evaluation(), "mixte")
         b.add()
         db.session.commit()
 

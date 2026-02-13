@@ -219,7 +219,8 @@ def donner_note_final_individuel(num_evaluation, id_etudiant):
     return redirect(url_for('noter_etudiant_menu_SAE_individuel', num_evaluation=num_evaluation))
 
 @app.route("/professeur/noter-sae-groupe/<int:num_evaluation>/groupe/<int:id_groupe>/etudiant/<int:id_etudiant>/type-notation/<string:type_notation>", methods=("POST","GET"))
-def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant, id_groupe):
+@enseignant_required()
+def donner_note_final_SAE_groupe(num_evaluation, type_notation, id_etudiant,  id_groupe):
     id_enseignant = current_user.get_id_enseignant()
 
     form_bareme = BaremeForm(evaluation=Evaluation.get_one(num_evaluation))
