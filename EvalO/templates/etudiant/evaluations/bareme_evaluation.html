@@ -22,6 +22,7 @@
     </div>
     {% endif %}
 
+    <div class="table-responsive">
     <table class="table table-bordered">
         <thead class="table-light">
             <tr>
@@ -257,6 +258,7 @@
 
         </tbody>
     </table>
+    </div>
 
     <p><strong>Mode de notation :</strong>
         {{ "Note de groupe" if formulaire_evaluation.choix_note_groupe() else "Note individuelle" }}

@@ -92,7 +92,7 @@ def test_donner_note_final_SAE_groupe(testapp):
         db.session.commit()
         num_eval = evaluation.get_num_evaluation()
 
-        groupe = Groupe("Groupe Test", 2, num_eval)
+        groupe = Groupe("Groupe Test", 2, num_eval, note_groupe=10)
         db.session.add(groupe)
         db.session.commit()
 
@@ -108,9 +108,10 @@ def test_donner_note_final_SAE_groupe(testapp):
             method="POST",
         ):
             with patch("EvalO.views.enseignant.noter.BaremeForm") as MockBaremeForm, \
-                 patch("EvalO.views.enseignant.noter.current_user") as MockCurrentUser:
+                 patch("EvalO.views.enseignant.noter.current_user", new_callable=MagicMock) as MockCurrentUser:
                 mock_bareme = MagicMock()
                 mock_bareme.total_individuel = 20
+                mock_bareme.total_groupe = 20
                 MockBaremeForm.return_value = mock_bareme
                 MockCurrentUser.get_id_enseignant.return_value = 1
 
@@ -140,7 +141,7 @@ def test_donner_note_final_SAE_groupe_exception(testapp):
         db.session.commit()
         num_eval = evaluation.get_num_evaluation()
 
-        groupe = Groupe("Groupe Test", 2, num_eval)
+        groupe = Groupe("Groupe Test", 2, num_eval, note_groupe=10)
         db.session.add(groupe)
         db.session.commit()
 
@@ -156,10 +157,11 @@ def test_donner_note_final_SAE_groupe_exception(testapp):
             method="POST",
         ):
             with patch("EvalO.views.enseignant.noter.BaremeForm") as MockBaremeForm, \
-                 patch("EvalO.views.enseignant.noter.current_user") as MockCurrentUser, \
+                 patch("EvalO.views.enseignant.noter.current_user", new_callable=MagicMock) as MockCurrentUser, \
                  patch("EvalO.views.enseignant.noter.db.session.commit", side_effect=Exception("db error")):
                 mock_bareme = MagicMock()
                 mock_bareme.total_individuel = 20
+                mock_bareme.total_groupe = 20
                 MockBaremeForm.return_value = mock_bareme
                 MockCurrentUser.get_id_enseignant.return_value = 1
 

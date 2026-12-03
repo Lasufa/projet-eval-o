@@ -9,9 +9,11 @@
         <p>{{ etudiant.get_prenom_etudiant() }} {{ etudiant.get_nom_etudiant() }}</p>
         <p>BUT {{ etudiant.get_annee_but() }}</p>
     </section>
-    {% for ressource in ressources %}
-    {%if ressource.ressource_est_sae() == True%}
-    <div class="title-block">{{ressource.get_nom_ressource()}}</div>
+</div>
+{% for ressource in ressources %}
+{%if ressource.ressource_est_sae() == True%}
+<div class="title-block">{{ressource.get_nom_ressource()}}</div>
+<div class="table-responsive">
     <table class="table table-striped table-bordered table-hover">
         <thead>
             <tr>
@@ -64,9 +66,9 @@
             {% endfor %}
         </tbody>
     </table>
-    {% endif %}
-    {% endfor %}
 </div>
+{% endif %}
+{% endfor %}
 
 {% block popup %}
 {% endblock %}

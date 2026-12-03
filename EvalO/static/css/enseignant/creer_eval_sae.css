@@ -1,13 +1,12 @@
-
-
 .container-sae {
-    display:flex;
+    display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.5rem;
 }
 
-
-form {
-    border: 2px solid #000000;
-    padding: 10px;
+.container-sae form {
+    border: 1px solid var(--iut-lavande-border);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    background-color: var(--bg-surface);
 }

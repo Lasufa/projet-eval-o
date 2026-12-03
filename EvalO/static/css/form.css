@@ -1,41 +1,44 @@
-
 .icon {
     display: block;
-    font-size: 2.5rem;
+    font-size: 2rem;
     width: auto;
     height: auto;
     padding-right: 10px;
+    color: var(--iut-violet);
 }
 
 .icon-box {
-    border-color: black;
+    border-color: var(--border-light);
 }
 
 .container-etu {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 1rem;
 }
 
 .container-btn {
     display: flex;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
 }
 
-button {
-    background-color: #c17eca;
-    color: white;
-    border-radius: 10%;
-    margin-top: 5px;
+button:not(.btn):not(.btn-close) {
+    background-color: var(--iut-violet);
+    color: #ffffff;
+    border: 1px solid var(--iut-violet);
+    border-radius: var(--radius-sm);
+    padding: 0.42rem 0.85rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
 }
 
-button:hover {
-    background-color: #dbccdd;
+button:not(.btn):not(.btn-close):hover {
+    background-color: var(--iut-violet-dark);
 }
 
 p {
     margin-bottom: 0.5rem;
-}
-
-.container-btn{
-    margin: 1px;
 }

@@ -1,145 +1,514 @@
+/* ==========================================================================
+   Eval'O — Charte graphique IUT d'Orléans (Département Informatique)
+   Style sobre, lisible et structuré
+   ========================================================================== */
+
+:root {
+    /* Couleurs IUT d'Orléans / Département Informatique (logo Eval'O INFO) */
+    --iut-violet: #6f1d6e;
+    --iut-violet-dark: #531452;
+    --iut-violet-mid: #8b2f8a;
+    --iut-lavande: #b7a2d6;
+    --iut-lavande-soft: #f3eef9;
+    --iut-lavande-border: #d9cce9;
+
+    /* Bleu institutionnel Université d'Orléans (accent secondaire) */
+    --uo-bleu: #24364b;
+
+    /* Surfaces & textes */
+    --bg-page: #f7f6f9;
+    --bg-surface: #ffffff;
+    --border-light: #e3dfea;
+    --text-main: #22262e;
+    --text-muted: #5c6370;
+
+    /* Couleurs sémantiques sobres */
+    --success-bg: #2e7d32;
+    --success-hover: #226026;
+    --danger-bg: #c62828;
+    --danger-hover: #9f1e1e;
+
+    /* Rayons & ombres */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --shadow-sm: 0 1px 3px rgba(36, 54, 75, 0.08);
+    --shadow-md: 0 4px 12px rgba(36, 54, 75, 0.12);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background-color: #ffffff;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--text-main);
+    background-color: var(--bg-page);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    padding-top: 100px;
 }
 
 li {
     list-style-type: none;
 }
 
-nav {
+/* ==========================================================================
+   En-tête (Navbar) — respect du logo sans déformation + aucun chevauchement
+   ========================================================================== */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    box-shadow: var(--shadow-sm);
+}
+
+header nav.navbar {
+    position: static;
+    background-color: var(--bg-surface);
+    border-bottom: 2px solid var(--iut-lavande-border);
+    min-height: 66px;
+    padding: 0.45rem 1.5rem;
+}
+
+header nav.navbar .container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: nowrap;
+}
+
+header nav.navbar .navbar-brand-link {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 2px 6px;
+}
+
+header nav.navbar img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+header nav.navbar h2 {
+    position: static !important;
+    transform: none !important;
+    margin: 0;
+    color: var(--iut-violet);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.user-profile {
+    flex-shrink: 0;
+    font-size: 0.875rem;
+    color: var(--uo-bleu);
+    background-color: var(--iut-lavande-soft);
+    border: 1px solid var(--iut-lavande-border);
+    border-radius: var(--radius-sm);
+    padding: 0.35rem 0.75rem;
+    white-space: nowrap;
+}
+
+.user-profile:empty {
+    display: none;
+}
+
+/* Barre de navigation horizontale supérieure (violet IUT) */
+.top-subnav {
+    background-color: var(--iut-violet);
+    padding: 0.45rem 1.5rem;
+}
+
+.top-subnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.top-nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+}
+
+.top-nav-link {
+    display: inline-block;
+    color: rgba(255, 255, 255, 0.92);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.top-nav-link:hover,
+.top-nav-link:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+.top-nav-link.active {
     background-color: #ffffff;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    height : 10vh;
+    color: var(--iut-violet-dark);
+    font-weight: 600;
+}
+
+.top-nav-logout {
+    display: inline-flex;
+    align-items: center;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.38rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.top-nav-logout:hover,
+.top-nav-logout:focus {
+    background-color: var(--danger-bg);
+    border-color: var(--danger-bg);
+    color: #ffffff;
 }
 
 #menu-toggle {
     cursor: pointer;
 }
 
+/* ==========================================================================
+   Layout principal (pleine largeur centrée, sans sidebar latérale)
+   ========================================================================== */
+
+.form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+main#main {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    padding: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Page d'accueil sans wrapper .form */
+body > main#main {
+    margin: 2rem auto;
+    width: calc(100% - 2rem);
+    max-width: 680px;
+    flex: 0 1 auto;
+}
+
+/* ==========================================================================
+   Pied de page
+   ========================================================================== */
+
+footer {
+    padding: 0.85rem 1rem;
+    background-color: var(--iut-violet);
+    margin-top: auto;
+    color: #ffffff;
+    width: 100%;
+    font-size: 0.85rem;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* ==========================================================================
+   Titres, blocs de profil & séparateurs
+   ========================================================================== */
+
+h1, h2, h3, h4 {
+    color: var(--uo-bleu);
+}
+
+.title-block {
+    text-align: left;
+    margin: 1.25rem 0 0.75rem 0;
+    padding: 0.6rem 1rem;
+    color: #ffffff;
+    background-color: var(--iut-violet);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.container-profil {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+    background-color: var(--iut-lavande-soft);
+    border-left: 4px solid var(--iut-violet);
+    border-radius: var(--radius-sm);
+}
+
+.container-profil > .title-block,
+.container-profil > table,
+.container-profil > .table-responsive {
+    flex-basis: 100%;
+    width: 100%;
+}
+
+.icon-profil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background-color: var(--iut-violet);
+    color: #ffffff;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.infos-profil p {
+    margin: 0;
+    font-weight: 600;
+    color: var(--uo-bleu);
+}
+
+/* ==========================================================================
+   Boutons — palette IUT harmonisée
+   ========================================================================== */
+
+.btn {
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    font-size: 0.875rem;
+    padding: 0.42rem 0.85rem;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-primary {
+    background-color: var(--iut-violet);
+    border-color: var(--iut-violet);
+    color: #ffffff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--iut-violet-dark);
+    border-color: var(--iut-violet-dark);
+    color: #ffffff;
+}
+
 .btn-violet {
-    background-color: #98269c;
-    color: white;
-    border-color: white;
-    border: 1px solid;
-    border-radius: 10%;
-    margin-top: 5px;
+    background-color: var(--iut-violet);
+    color: #ffffff;
+    border: 1px solid var(--iut-violet);
+    border-radius: var(--radius-sm);
 }
 
-.btn-vert {
-    background-color: #47d31d;
-    color: white;
-    border-color: white;
-    border: 1px solid;
-    border-radius: 10%;
-    margin-top: 5px;
+.btn-violet:hover,
+.btn-violet:focus {
+    background-color: var(--iut-violet-dark);
+    border-color: var(--iut-violet-dark);
+    color: #ffffff;
 }
 
-.btn-violet-blanc {
+.btn-violet-blanc,
+.btn-blanc {
     background-color: #ffffff;
-    color: #98269c;
-    border-color: #98269c;
-    border: 1px solid;
-    border-radius: 10%;
-    margin-top: 5px;
+    color: var(--iut-violet);
+    border: 1px solid var(--iut-violet);
+    border-radius: var(--radius-sm);
+}
+
+.btn-violet-blanc:hover,
+.btn-violet-blanc:focus,
+.btn-blanc:hover,
+.btn-blanc:focus {
+    background-color: var(--iut-lavande-soft);
+    color: var(--iut-violet-dark);
+    border-color: var(--iut-violet-dark);
 }
 
 .btn-lavande {
-    background-color: #d4c9e3;
-    color: black;
-    border-color: black;
-    border: 1px solid;
-    border-radius: 10%;
-    margin-top: 5px;
+    background-color: var(--iut-lavande-soft);
+    color: var(--iut-violet-dark);
+    border: 1px solid var(--iut-lavande);
+    border-radius: var(--radius-sm);
 }
 
-.btn-blanc {
-    background-color: #ffffff;
-    color: 98269c;
-    border-color: 98269c;
-    border: 1px solid;
-    border-radius: 10%;
-    margin-top: 5px;
+.btn-lavande:hover,
+.btn-lavande:focus {
+    background-color: var(--iut-lavande);
+    color: #ffffff;
+    border-color: var(--iut-lavande);
 }
 
-
-.title-block {
-    text-align: center;
-    margin-bottom: 20px;
-    color: white;
-    background-color : #98269c;
+.btn-vert,
+.btn-success {
+    background-color: var(--success-bg);
+    color: #ffffff;
+    border: 1px solid var(--success-bg);
+    border-radius: var(--radius-sm);
 }
 
-
-.container-retour {
-    display: flex;
-    justify-content: flex-end;
-    margin: 20px;
+.btn-vert:hover,
+.btn-vert:focus,
+.btn-success:hover,
+.btn-success:focus {
+    background-color: var(--success-hover);
+    border-color: var(--success-hover);
+    color: #ffffff;
 }
 
-nav h2{
-    color: #98269c;
-    font-weight: bold;
+.btn-danger {
+    background-color: var(--danger-bg);
+    border-color: var(--danger-bg);
+    color: #ffffff;
 }
 
-.container-fluid > img {
-    height: 8vh;
-    width: 15vh;
-}
-
-footer {
-    padding: 10px 0;
-    background-color: #b445af;
-    margin-top: auto;
-    color: #fff;
-    width: 100%;
+.btn-danger:hover,
+.btn-danger:focus {
+    background-color: var(--danger-hover);
+    border-color: var(--danger-hover);
+    color: #ffffff;
 }
 
 .btn-default-lien {
     display: block;
-    background-color: #ac8da5;
-    color: white;
-    border: none;
-    border-radius: 10px;
-    padding: 12px 24px;
+    background-color: var(--iut-violet);
+    color: #ffffff;
+    border: 1px solid var(--iut-violet);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1.5rem;
     font-size: 1rem;
-    font-weight: bold;
+    font-weight: 600;
     cursor: pointer;
-    width: 300px;
+    width: 100%;
+    max-width: 340px;
     text-align: center;
     text-decoration: none;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.btn-default-lien:hover {
-    background-color: #9a7c93;
-    transform: scale(1.02);
-    transition: 0.2s ease;
+.btn-default-lien:hover,
+.btn-default-lien:focus {
+    background-color: var(--iut-violet-dark);
+    color: #ffffff;
+    box-shadow: var(--shadow-sm);
 }
+
+.container-retour {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
+.container-retour a.btn:not([class*="btn-"]) {
+    background-color: #ffffff;
+    color: var(--iut-violet);
+    border: 1px solid var(--iut-violet);
+}
+
+.container-retour a.btn:not([class*="btn-"]):hover {
+    background-color: var(--iut-lavande-soft);
+}
+
+.btns-connexion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 0;
+}
+
+/* ==========================================================================
+   Tableaux — lisibles et sans débordement
+   ========================================================================== */
+
+.table {
+    width: 100%;
+    margin-bottom: 1.25rem;
+    border-color: var(--border-light);
+    background-color: var(--bg-surface);
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background-color: var(--iut-lavande-soft);
+    color: var(--uo-bleu);
+    font-weight: 600;
+    border-bottom: 2px solid var(--iut-lavande);
+    white-space: nowrap;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #faf8fc;
+}
+
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+}
+
+/* ==========================================================================
+   Formulaires & utilitaires
+   ========================================================================== */
 
 .container-form {
     display: flex;
-    justify-content: center;
-    
+    flex-direction: column;
+    gap: 0.75rem;
 }
 
-.form{
-    display: flex;
-    flex-wrap: nowrap;
+.form-group {
+    margin-bottom: 1rem;
 }
 
-aside {
-    width: auto;
-    background-color: antiquewhite;
-    min-height: 100vh;
-    border: solid;
-    border-radius: 20px;
-    margin-right: 10px;
+.form-group label {
+    font-weight: 600;
+    color: var(--uo-bleu);
+    margin-bottom: 0.35rem;
+    display: inline-block;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--iut-violet);
+    box-shadow: 0 0 0 0.2rem rgba(111, 29, 110, 0.18);
 }
 
 .svg {
@@ -147,15 +516,24 @@ aside {
     height: 20px;
 }
 
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
 
-aside a{
-    margin: 5px;
-}
+@media (max-width: 992px) {
+    .form {
+        padding: 1rem;
+    }
 
-.btns-connexion {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    margin-top: 40px;
+    header nav.navbar .container-fluid {
+        flex-wrap: wrap;
+    }
+
+    header nav.navbar h2 {
+        font-size: 1.15rem;
+    }
+
+    .top-subnav {
+        padding: 0.45rem 1rem;
+    }
 }

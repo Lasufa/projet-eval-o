@@ -1,5 +1,5 @@
 .container-btn-note {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
 }

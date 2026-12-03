@@ -35,6 +35,7 @@
             <thead>
                 <tr>
                     <th>Groupe</th>
+                    <th>Note /20</th>
                     <th>Actions disponibles</th>
                 </tr>
             </thead>
@@ -67,7 +68,7 @@
 
 
 <div class="container-retour">
-    <a href="{{url_for('noter_evaluation_menu', promo_cible=evaluation.get_ressource().get_promo_cible())}}" class="btn">Retour</a>
+    <a href="{{url_for('noter_evaluation_menu', promo_cible=evaluation.get_ressource().get_promo_cible())}}" class="btn btn-violet-blanc">Retour</a>
 </div>
 
 {% endblock %}

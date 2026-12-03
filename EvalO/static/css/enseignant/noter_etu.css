@@ -1,19 +1,52 @@
-
-
 .container-btn-promo {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
 }
 
 .btn-promo {
-    background-color: #c17eca;
-    color: white;
-    border-radius: 10%;
-    margin-top: 5px;
+    background-color: var(--iut-lavande-soft);
+    color: var(--iut-violet-dark);
+    border: 1px solid var(--iut-lavande);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.btn-promo:hover,
+.btn-promo:focus {
+    background-color: var(--iut-violet);
+    color: #ffffff;
+    border-color: var(--iut-violet);
 }
 
 .container-etudiant {
     display: flex;
-    justify-content: space-evenly;
-    margin-top: 20px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.container-etudiant > div:first-child {
+    flex: 1 1 280px;
+    max-width: 380px;
+}
+
+.container-etudiant > div:last-child {
+    flex: 2 1 420px;
+    min-width: 0;
+}
+
+.container-form input.btn[type="submit"] {
+    background-color: var(--iut-violet);
+    color: #ffffff;
+    border: 1px solid var(--iut-violet);
+    align-self: flex-start;
+}
+
+.container-form input.btn[type="submit"]:hover {
+    background-color: var(--iut-violet-dark);
 }

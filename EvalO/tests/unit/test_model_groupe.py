@@ -33,7 +33,7 @@ def test_groupe_init_getters_repr(testapp):
         assert "2" in repr_str
 
 
-def test_get_id_etudiants_with_mock(testapp):
+def test_get_id_etudiants_with_mock(testapp, monkeypatch):
     with testapp.app_context():
         g = Groupe("GroupeTest", nb_etu_max_groupe=3, num_evaluation=1)
         g.set_id_groupe(1)
@@ -49,7 +49,7 @@ def test_get_id_etudiants_with_mock(testapp):
                         return [EtudiantGroupeMock(), EtudiantGroupeMock()]
                 return AllMock()
         
-        Appartenir.query = QueryMock()
+        monkeypatch.setattr(Appartenir, "query", QueryMock())
         id_list = g.get_id_etudiants()
         assert id_list == [10, 10]
 

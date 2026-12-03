@@ -1,21 +1,12 @@
-.container-profil{
-    display: flex;
-    flex-wrap: wrap;
-}
-
-i{
-    display: block;
-}
-
-.infos-profil p{
+.infos-profil p {
     display: inline;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 .btns-gestion-evaluation {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
-    margin-top: 40px;
+    gap: 1rem;
+    margin-top: 1.5rem;
 }

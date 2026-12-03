@@ -1,17 +1,6 @@
-.container-profil{
+.container-envoi-git .groupe {
     display: flex;
     flex-wrap: wrap;
-}
-
-i{
-    display: block;
-}
-
-.infos-profil p{
-    font-weight: bold;
-}
-
-.container-envoi-git .groupe{
-    display: flex;
-    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
 }

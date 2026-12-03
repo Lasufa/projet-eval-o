@@ -65,7 +65,7 @@ def test_est_sae_et_en_groupe(testapp):
         assert not eval1.est_en_groupe()
 
 
-def test_get_coef_note_etudiant(testapp):
+def test_get_coef_note_etudiant(testapp, monkeypatch):
     with testapp.app_context():
         eval1 = Evaluation("DS1", "Desc", date(2025, 11, 5), 2, False, 0)
         assert eval1.get_coef() == 2
@@ -74,7 +74,6 @@ def test_get_coef_note_etudiant(testapp):
         eval1.num_evaluation = 1
 
         # Mock SQLAlchemy query
-        # TODO: Pk?
         class QueryMock:
             def filter_by(self, **kwargs):
                 class FirstMock:
@@ -83,12 +82,12 @@ def test_get_coef_note_etudiant(testapp):
                             return r1
                         return None
                 return FirstMock()
-        Recevoir.query = QueryMock()
+        monkeypatch.setattr(Recevoir, "query", QueryMock())
         assert eval1.note_etudiant(1) == 14.0
         assert eval1.note_etudiant(999) is None
 
 
-def test_competences_evaluation(testapp):
+def test_competences_evaluation(testapp, monkeypatch):
     with testapp.app_context():
         comp1 = Competence("Comp1"); comp1.num_competence = 1
         comp2 = Competence("Comp2"); comp2.num_competence = 2
@@ -109,10 +108,10 @@ def test_competences_evaluation(testapp):
                             return [poss1, poss2]
                         return []
                 return AllMock()
-        Posseder.query = QueryMock()
+        monkeypatch.setattr(Posseder, "query", QueryMock())
 
         # Mock db.session.get
-        db.session.get = lambda model, key: comp1 if key == 1 else comp2 if key == 2 else None
+        monkeypatch.setattr(db.session, "get", lambda model, key: comp1 if key == 1 else comp2 if key == 2 else None)
 
         comps = eval1.competences_evaluation()
         assert comp1 in comps
